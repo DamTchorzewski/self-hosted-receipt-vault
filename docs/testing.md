@@ -16,8 +16,13 @@ How the tests are organised and run. The rules behind them are in `standards/tes
   is shared per test run (`TestcontainersConfiguration`).
 - **Contract**: `OpenApiContractIT` fails when `web/src/api/openapi.json` differs from the running API; run
   `pnpm api:contract` and commit the result with the change.
-- **Space isolation** (from M1): every endpoint that reads space data has a test proving a member of another
-  space gets 404, for each role.
-- **e2e** answers every API call with fixtures (`mockApi` in `helpers.ts`), fails on any console error, checks
+- **Space isolation**: `SpaceIsolationIT` reads `/v3/api-docs` and, for every operation under
+  `/api/spaces/{spaceId}`, proves that a member of another space gets the same 404 as for a missing space, that
+  each role below the endpoint's `x-space-role` gets 403 and each role at or above it gets past the check, and
+  that nobody signed in gets in. A new endpoint is covered without writing a test. Fixtures are written with SQL
+  and sign in with API tokens (`SpaceFixtures`), so the hundred-odd cases run in seconds.
+- **Sign-in flows**: `AuthIT` drives the browser's way in with a cookie jar: first account, XSRF, password,
+  invitations, API tokens.
+- **e2e** answers every API call with a small fake API (`mockApi` in `helpers.ts`: signed in as Ada or not), fails on any console error, checks
   that no page scrolls sideways, and runs axe in light and dark.
 - No real network calls, clocks or random values in assertions; a fixed `Clock` bean in tests that need time.

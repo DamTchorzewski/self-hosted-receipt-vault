@@ -63,6 +63,14 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-ownledger}
       OWNLEDGER_SECRETS_DIR: /run/ownledger-secrets
       TZ: ${TZ:-Europe/Warsaw}
+      OWNLEDGER_SIGNUP: ${OWNLEDGER_SIGNUP:-invite}
+      OWNLEDGER_CURRENCY: ${OWNLEDGER_CURRENCY:-PLN}
+      OWNLEDGER_SESSION_IDLE_TIMEOUT: ${OWNLEDGER_SESSION_IDLE_TIMEOUT:-7d}
+      OWNLEDGER_SESSION_MAX_AGE: ${OWNLEDGER_SESSION_MAX_AGE:-30d}
+      OIDC_ISSUER_URI: ${OIDC_ISSUER_URI:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+      OIDC_LABEL: "${OIDC_LABEL:-Single sign-on}"
     volumes:
       - data:/data
       - secrets:/run/ownledger-secrets:ro
