@@ -30,6 +30,24 @@ spring:
   modulith:
     events:
       republish-outstanding-events-on-restart: true
+  session:
+    # Idle timeout; the hard limit is ownledger.auth.session-max-age.
+    timeout: ${OWNLEDGER_SESSION_IDLE_TIMEOUT:7d}
+    jdbc:
+      # The tables come from Flyway (V2__spaces_and_accounts.sql).
+      initialize-schema: never
+
+ownledger:
+  auth:
+    signup: ${OWNLEDGER_SIGNUP:invite}
+    session-max-age: ${OWNLEDGER_SESSION_MAX_AGE:30d}
+    oidc:
+      issuer-uri: ${OIDC_ISSUER_URI:}
+      client-id: ${OIDC_CLIENT_ID:}
+      client-secret: ${OIDC_CLIENT_SECRET:}
+      label: ${OIDC_LABEL:Single sign-on}
+  spaces:
+    currency: ${OWNLEDGER_CURRENCY:PLN}
 
 server:
   port: 8080
