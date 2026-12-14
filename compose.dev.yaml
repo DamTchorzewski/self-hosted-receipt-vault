@@ -1,0 +1,26 @@
+# Services for `pnpm dev:api` only: Spring Boot starts them and reads the connection from here. PostgreSQL
+# listens on 127.0.0.1 alone and trusts local connections, so there is no password to keep (never use this on a
+# server; docker-compose.yml is the deployment).
+name: ownledger-dev
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_DB: ownledger
+      POSTGRES_USER: ownledger
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-dev:/var/lib/postgresql
+
+  apprise:
+    image: caronc/apprise:2.4.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    labels:
+      org.springframework.boot.ignore: "true"
+
+volumes:
+  postgres-dev:

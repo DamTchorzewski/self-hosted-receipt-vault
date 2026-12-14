@@ -1,0 +1,89 @@
+# OwnLedger: `docker compose up -d` starts everything; open http://localhost:8080.
+# Optional: `docker compose --profile ai up -d` adds a local LLM (Ollama) for the extraction and the semantic
+# search. Settings come from `.env` (copy `.env.example`; every value is optional). docs/deployment.md.
+name: ownledger
+
+services:
+  # One-shot: writes the database password to the `secrets` volume the first time (random, or POSTGRES_PASSWORD
+  # from .env when set), so a fresh install needs no configuration and no default password exists.
+  init:
+    image: pgvector/pgvector:1.0.0-pg18
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        file=/secrets/postgres_password
+        if [ -n "$${POSTGRES_PASSWORD:-}" ]; then
+          printf '%s' "$$POSTGRES_PASSWORD" > "$$file"
+        elif [ ! -s "$$file" ]; then
+          head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40 > "$$file"
+        fi
+        chmod 0444 "$$file"
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - secrets:/secrets
+    restart: "no"
+
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ownledger}
+      POSTGRES_USER: ${POSTGRES_USER:-ownledger}
+      POSTGRES_PASSWORD_FILE: /run/ownledger-secrets/postgres_password
+    volumes:
+      - postgres:/var/lib/postgresql
+      - secrets:/run/ownledger-secrets:ro
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Sends the reminders to e-mail, Telegram, Discord, Gotify, ntfy and 90+ other channels.
+  apprise:
+    image: caronc/apprise:2.4.0
+    environment:
+      APPRISE_STATEFUL_MODE: disabled
+    restart: unless-stopped
+
+  app:
+    image: ghcr.io/damtchorzewski/ownledger:${OWNLEDGER_VERSION:-latest}
+    build:
+      context: .
+    ports:
+      - "${OWNLEDGER_PORT:-8080}:8080"
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-ownledger}
+      POSTGRES_USER: ${POSTGRES_USER:-ownledger}
+      OWNLEDGER_SECRETS_DIR: /run/ownledger-secrets
+      TZ: ${TZ:-Europe/Warsaw}
+    volumes:
+      - data:/data
+      - secrets:/run/ownledger-secrets:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      apprise:
+        condition: service_started
+    restart: unless-stopped
+
+  # Local LLM for the extraction and the semantic search: `docker compose --profile ai up -d`, then pull the
+  # models named in docs/configuration.md and set OLLAMA_URL=http://ollama:11434 in .env.
+  ollama:
+    image: ollama/ollama:0.40.22
+    profiles: [ai]
+    volumes:
+      - ollama:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  data:
+  secrets:
+  ollama:
