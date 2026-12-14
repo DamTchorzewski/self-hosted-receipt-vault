@@ -69,7 +69,7 @@ gh label create blocker --color 000000 --description "Blocks the release" --forc
 - [ ] **Code security**: _Private vulnerability reporting_ on; **CodeQL default setup** on (free once public).
 - [ ] **Pull request creation**: _All users_; fork pull requests from first-time contributors need approval to run
       workflows (Settings → Actions → General).
-- [ ] **GHCR package** `ownledger`: Package settings → Change visibility → **Public**; link it to this repository.
+- [ ] **GHCR package** `self-hosted-receipt-vault`: Package settings → Change visibility → **Public**; link it to this repository.
 - [ ] `gitleaks detect` over the whole history is clean.
 - [ ] **Visibility**: Settings → General → Danger Zone → Change visibility → Public.
 - [ ] Add OwnLedger to the `DamTchorzewski` profile README.

@@ -66,5 +66,28 @@ const page = await get(`${base}/items`);
 const html = page ? await page.text() : "";
 if (!page?.ok || !html.includes('<div id="app">')) fail("/items did not serve the web app");
 
-console.log(`- Stack: healthy, version ${info.version}, web app served on a client route`);
+// The first account on a fresh instance: proves the session tables, the CSRF cookie and Argon2 in the image.
+const options = await get(`${base}/api/auth/options`);
+const xsrf = /XSRF-TOKEN=([^;]+)/.exec(options?.headers.get("set-cookie") ?? "")?.[1];
+if ((await options?.json())?.signup !== "FIRST_ACCOUNT" || !xsrf)
+  fail("/api/auth/options on a new instance");
+const signup = await fetch(`${base}/api/auth/signup`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    Cookie: `XSRF-TOKEN=${xsrf}`,
+    "X-XSRF-TOKEN": decodeURIComponent(xsrf),
+  },
+  body: JSON.stringify({
+    email: "smoke@example.test",
+    displayName: "Smoke test",
+    password: "a smoke test password",
+  }),
+}).catch(() => undefined);
+const session = /ownledger_session=([^;]+)/.exec(signup?.headers.get("set-cookie") ?? "")?.[1];
+if (signup?.status !== 201 || !session) fail(`sign-up answered ${signup?.status ?? "nothing"}`);
+const me = await fetch(`${base}/api/me`, { headers: { Cookie: `ownledger_session=${session}` } });
+if ((await me.json())?.spaces?.length !== 1) fail("/api/me after sign-up has no space");
+
+console.log(`- Stack: healthy, version ${info.version}, web app served, first account signed in`);
 compose("down", "-v", "--remove-orphans");

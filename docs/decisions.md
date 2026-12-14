@@ -11,6 +11,7 @@ Index of the architecture decision records in [adr/](adr/) and the decisions tha
 | [0003](adr/0003-blob-storage-port.md)               | Files behind a BlobStore port, local file system by default | accepted |
 | [0004](adr/0004-vue-front-end.md)                   | Vue 3 web app shipped inside the API image                  | accepted |
 | [0005](adr/0005-generated-secrets-in-compose.md)    | Database password generated on the first start              | accepted |
+| [0006](adr/0006-sessions-spaces-and-roles.md)       | Cookie sessions, spaces with three roles, isolation tests   | accepted |
 
 ## Other decisions
 
