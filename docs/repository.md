@@ -1,6 +1,6 @@
 # Repository
 
-The GitHub repository `DamTchorzewski/ownledger`: what it says about itself and the settings that cannot live in
+The GitHub repository `DamTchorzewski/self-hosted-receipt-vault`: what it says about itself and the settings that cannot live in
 its files. The settings are **owner steps**: work through the checklist in order and tick each line. Standards:
 `standards/github-settings.md` and `standards/open-source.md`.
 
@@ -17,7 +17,7 @@ its files. The settings are **owner steps**: work through the checklist in order
 The description was set when the repository was created (2026-12-14). Topics:
 
 ```bash
-gh repo edit DamTchorzewski/ownledger --add-topic java,spring-boot,spring-ai,self-hosted,docker,ocr,ollama,postgresql,homelab,warranty-tracker,receipts,personal-finance
+gh repo edit DamTchorzewski/self-hosted-receipt-vault --add-topic java,spring-boot,spring-ai,self-hosted,docker,ocr,ollama,postgresql,homelab,warranty-tracker,receipts,personal-finance
 ```
 
 ## Checklist: now (private)
@@ -35,7 +35,7 @@ gh repo edit DamTchorzewski/ownledger --add-topic java,spring-boot,spring-ai,sel
   - Required checks (exact job names of `ci.yml` on a pull request):
     `Format, lint, types, unit tests, audit`, `Integration tests (PostgreSQL, Testcontainers)`,
     `End-to-end (desktop + mobile, WCAG 2.2 AA)`.
-  - Verify: `gh api repos/DamTchorzewski/ownledger/rules/branches/main`.
+  - Verify: `gh api repos/DamTchorzewski/self-hosted-receipt-vault/rules/branches/main`.
 - [ ] **3 Environments**: none needed (no deploy); `release.yml` uses only the built-in token.
 - [ ] **4 Actions** (Settings → Actions → General): _Require approval for all outside collaborators_; workflow
       permissions _Read repository contents and packages permissions_.
@@ -44,7 +44,7 @@ gh repo edit DamTchorzewski/ownledger --add-topic java,spring-boot,spring-ai,sel
       scanning and push protection (whatever the private Free plan allows). `.github/dependabot.yml` is in the
       repository (monthly, grouped, against `develop`).
 - [ ] **7 Pull request creation**: collaborators only while private:
-      `gh api -X PATCH repos/DamTchorzewski/ownledger -f pull_request_creation_policy=collaborators_only`.
+      `gh api -X PATCH repos/DamTchorzewski/self-hosted-receipt-vault -f pull_request_creation_policy=collaborators_only`.
 - [ ] **Features** (Settings → General → Features): Wiki **off**, Projects off, Sponsorships off, Issues on;
       Discussions on at the launch.
 - [ ] **About** (gear next to About): website, topics (command above); tick _Releases_ and _Packages_, untick
@@ -52,14 +52,14 @@ gh repo edit DamTchorzewski/ownledger --add-topic java,spring-boot,spring-ai,sel
 - [ ] **Labels** used by the issue forms and the changelog:
 
 ```bash
-gh label create bug --color d73a4a --description "Something does not work" --force -R DamTchorzewski/ownledger
-gh label create enhancement --color a2eeef --description "New feature or request" --force -R DamTchorzewski/ownledger
-gh label create documentation --color 0075ca --description "Docs only" --force -R DamTchorzewski/ownledger
-gh label create "good first issue" --color 7057ff --description "Good for newcomers" --force -R DamTchorzewski/ownledger
-gh label create "help wanted" --color 008672 --description "Extra attention is needed" --force -R DamTchorzewski/ownledger
-gh label create question --color d876e3 --description "Further information is requested" --force -R DamTchorzewski/ownledger
-gh label create breaking --color b60205 --description "Breaking change" --force -R DamTchorzewski/ownledger
-gh label create blocker --color 000000 --description "Blocks the release" --force -R DamTchorzewski/ownledger
+gh label create bug --color d73a4a --description "Something does not work" --force -R DamTchorzewski/self-hosted-receipt-vault
+gh label create enhancement --color a2eeef --description "New feature or request" --force -R DamTchorzewski/self-hosted-receipt-vault
+gh label create documentation --color 0075ca --description "Docs only" --force -R DamTchorzewski/self-hosted-receipt-vault
+gh label create "good first issue" --color 7057ff --description "Good for newcomers" --force -R DamTchorzewski/self-hosted-receipt-vault
+gh label create "help wanted" --color 008672 --description "Extra attention is needed" --force -R DamTchorzewski/self-hosted-receipt-vault
+gh label create question --color d876e3 --description "Further information is requested" --force -R DamTchorzewski/self-hosted-receipt-vault
+gh label create breaking --color b60205 --description "Breaking change" --force -R DamTchorzewski/self-hosted-receipt-vault
+gh label create blocker --color 000000 --description "Blocks the release" --force -R DamTchorzewski/self-hosted-receipt-vault
 ```
 
 ## Checklist: at the launch (v1.0.0)

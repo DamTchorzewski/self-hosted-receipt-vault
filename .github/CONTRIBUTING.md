@@ -34,4 +34,4 @@ expenses`); a hook checks them.
 - Architecture decisions are recorded in [docs/adr/](../docs/adr/); propose a new record for a structural change.
 
 Look for issues labelled `good first issue`. Questions go to
-[Discussions](https://github.com/DamTchorzewski/ownledger/discussions).
+[Discussions](https://github.com/DamTchorzewski/self-hosted-receipt-vault/discussions).

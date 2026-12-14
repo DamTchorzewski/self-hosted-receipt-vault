@@ -10,7 +10,7 @@ choice becomes an ADR in `docs/adr/` when it is built. Standards: `reops/standar
 and it reads the shop, date, total and line items for you, tracks warranty and service dates, adds up what each item
 really costs over its life, and reminds you before anything expires.
 
-- Repository: `ownledger`, MIT, holder DamReboot IT Damian Chabracki, private until `v1.0.0`.
+- Repository: `self-hosted-receipt-vault`, MIT, holder DamReboot IT Damian Chabracki, private until `v1.0.0`.
 - About: `Self-hosted receipt, warranty, and asset TCO tracker powered by OCR and local AI. Never miss a warranty expiration again.`
 - Topics: `java`, `spring-boot`, `spring-ai`, `self-hosted`, `docker`, `ocr`, `ollama`, `postgresql`, `homelab`,
   `warranty-tracker`, `receipts`, `personal-finance`.

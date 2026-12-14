@@ -32,7 +32,7 @@ FROM eclipse-temurin:25.0.5.1_2-jre-noble
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="OwnLedger" \
       org.opencontainers.image.description="Self-hosted receipt, warranty, and asset TCO tracker powered by OCR and local AI." \
-      org.opencontainers.image.source="https://github.com/DamTchorzewski/ownledger" \
+      org.opencontainers.image.source="https://github.com/DamTchorzewski/self-hosted-receipt-vault" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.vendor="DamReboot IT Damian Chabracki" \
       org.opencontainers.image.version="${VERSION}"

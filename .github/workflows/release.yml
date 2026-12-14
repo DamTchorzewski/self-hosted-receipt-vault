@@ -3,7 +3,7 @@
 # with the notes of that tag from git-cliff. A pre-release tag (v1.3.0-rc.1) does not move `latest` and creates
 # a pre-release.
 #
-# Tags pushed: ghcr.io/damtchorzewski/ownledger:<version>, :<major>.<minor> and :latest.
+# Tags pushed: ghcr.io/damtchorzewski/self-hosted-receipt-vault:<version>, :<major>.<minor> and :latest.
 # Triggers: push of a `v*` tag, manual run (with the tag to publish). Never a branch push.
 # Secrets: none besides the built-in GITHUB_TOKEN (packages: write, contents: write, attestations: write,
 # id-token: write, on the jobs that need them).
@@ -30,7 +30,7 @@ permissions:
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
-  IMAGE: ghcr.io/damtchorzewski/ownledger
+  IMAGE: ghcr.io/damtchorzewski/self-hosted-receipt-vault
 
 jobs:
   ci:

@@ -1,5 +1,5 @@
 {
-  "name": "ownledger",
+  "name": "self-hosted-receipt-vault",
   "version": "0.1.0",
   "description": "Self-hosted receipt, warranty, and asset TCO tracker powered by OCR and local AI.",
   "author": "DamReboot IT Damian Chabracki",
@@ -19,7 +19,7 @@
     "test:e2e": "pnpm --filter @ownledger/web test:e2e",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "build": "pnpm --filter @ownledger/web build && node scripts/gradle.mjs bootJar -PwebDist=../web/dist",
-    "build:image": "docker build -t ghcr.io/damtchorzewski/ownledger:dev .",
+    "build:image": "docker build -t ghcr.io/damtchorzewski/self-hosted-receipt-vault:dev .",
     "test:stack": "node scripts/stack-smoke.mjs",
     "api:contract": "node scripts/gradle.mjs integrationTest --tests *OpenApiContractIT -PupdateContract && pnpm --filter @ownledger/web api:types",
     "deps:lock": "node scripts/gradle.mjs resolveAndLockAll --write-locks --no-configuration-cache",
