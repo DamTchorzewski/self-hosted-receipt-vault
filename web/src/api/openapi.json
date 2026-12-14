@@ -744,7 +744,8 @@
             "type": "string",
             "enum": ["VIEWER", "EDITOR", "OWNER"]
           }
-        }
+        },
+        "required": ["currency", "id", "name", "role"]
       },
       "InvitationRequest": {
         "type": "object",
@@ -781,7 +782,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": ["createdAt", "expiresAt", "id", "role"]
       },
       "NewInvitation": {
         "type": "object",
@@ -792,7 +794,8 @@
           "token": {
             "type": "string"
           }
-        }
+        },
+        "required": ["invitation", "token"]
       },
       "TokenRequest": {
         "type": "object",
@@ -820,7 +823,8 @@
           "secret": {
             "type": "string"
           }
-        }
+        },
+        "required": ["secret", "token"]
       },
       "TokenView": {
         "type": "object",
@@ -847,7 +851,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": ["createdAt", "id", "name", "prefix"]
       },
       "SignupRequest": {
         "type": "object",
@@ -899,7 +904,8 @@
               "$ref": "#/components/schemas/SpaceView"
             }
           }
-        }
+        },
+        "required": ["displayName", "email", "hasPassword", "id", "instanceAdmin", "spaces"]
       },
       "LoginRequest": {
         "type": "object",
@@ -963,7 +969,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": ["displayName", "email", "joinedAt", "role", "userId"]
       },
       "ProfileChange": {
         "type": "object",
@@ -985,7 +992,8 @@
           "version": {
             "type": "string"
           }
-        }
+        },
+        "required": ["name", "version"]
       },
       "InvitationPreview": {
         "type": "object",
@@ -1004,7 +1012,8 @@
             "type": "string",
             "format": "date-time"
           }
-        }
+        },
+        "required": ["expiresAt", "invitedBy", "role", "spaceName"]
       },
       "AuthOptions": {
         "type": "object",
@@ -1016,7 +1025,8 @@
           "oidc": {
             "$ref": "#/components/schemas/OidcOption"
           }
-        }
+        },
+        "required": ["signup"]
       },
       "OidcOption": {
         "type": "object",
@@ -1027,7 +1037,8 @@
           "url": {
             "type": "string"
           }
-        }
+        },
+        "required": ["label", "url"]
       }
     }
   }

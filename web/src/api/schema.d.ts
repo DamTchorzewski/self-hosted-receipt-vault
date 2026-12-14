@@ -330,11 +330,11 @@ export interface components {
         };
         SpaceView: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            currency?: string;
+            id: string;
+            name: string;
+            currency: string;
             /** @enum {string} */
-            role?: "VIEWER" | "EDITOR" | "OWNER";
+            role: "VIEWER" | "EDITOR" | "OWNER";
         };
         InvitationRequest: {
             /** @enum {string} */
@@ -344,17 +344,17 @@ export interface components {
         };
         InvitationView: {
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** @enum {string} */
-            role?: "VIEWER" | "EDITOR" | "OWNER";
+            role: "VIEWER" | "EDITOR" | "OWNER";
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string;
         };
         NewInvitation: {
-            invitation?: components["schemas"]["InvitationView"];
-            token?: string;
+            invitation: components["schemas"]["InvitationView"];
+            token: string;
         };
         TokenRequest: {
             name: string;
@@ -362,16 +362,16 @@ export interface components {
             expiresInDays?: number;
         };
         NewToken: {
-            token?: components["schemas"]["TokenView"];
-            secret?: string;
+            token: components["schemas"]["TokenView"];
+            secret: string;
         };
         TokenView: {
             /** Format: uuid */
-            id?: string;
-            name?: string;
-            prefix?: string;
+            id: string;
+            name: string;
+            prefix: string;
             /** Format: date-time */
-            createdAt?: string;
+            createdAt: string;
             /** Format: date-time */
             lastUsedAt?: string;
             /** Format: date-time */
@@ -386,12 +386,12 @@ export interface components {
         };
         Me: {
             /** Format: uuid */
-            id?: string;
-            email?: string;
-            displayName?: string;
-            instanceAdmin?: boolean;
-            hasPassword?: boolean;
-            spaces?: components["schemas"]["SpaceView"][];
+            id: string;
+            email: string;
+            displayName: string;
+            instanceAdmin: boolean;
+            hasPassword: boolean;
+            spaces: components["schemas"]["SpaceView"][];
         };
         LoginRequest: {
             /** Format: email */
@@ -408,37 +408,37 @@ export interface components {
         };
         MemberView: {
             /** Format: uuid */
-            userId?: string;
-            email?: string;
-            displayName?: string;
+            userId: string;
+            email: string;
+            displayName: string;
             /** @enum {string} */
-            role?: "VIEWER" | "EDITOR" | "OWNER";
+            role: "VIEWER" | "EDITOR" | "OWNER";
             /** Format: date-time */
-            joinedAt?: string;
+            joinedAt: string;
         };
         ProfileChange: {
             displayName: string;
         };
         SystemInfo: {
-            name?: string;
-            version?: string;
+            name: string;
+            version: string;
         };
         InvitationPreview: {
-            spaceName?: string;
+            spaceName: string;
             /** @enum {string} */
-            role?: "VIEWER" | "EDITOR" | "OWNER";
-            invitedBy?: string;
+            role: "VIEWER" | "EDITOR" | "OWNER";
+            invitedBy: string;
             /** Format: date-time */
-            expiresAt?: string;
+            expiresAt: string;
         };
         AuthOptions: {
             /** @enum {string} */
-            signup?: "FIRST_ACCOUNT" | "OPEN" | "INVITE";
+            signup: "FIRST_ACCOUNT" | "OPEN" | "INVITE";
             oidc?: components["schemas"]["OidcOption"];
         };
         OidcOption: {
-            label?: string;
-            url?: string;
+            label: string;
+            url: string;
         };
     };
     responses: never;
