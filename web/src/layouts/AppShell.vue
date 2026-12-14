@@ -1,12 +1,23 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from "vue-router";
+import { LogOut } from "lucide-vue-next";
+import { RouterLink, RouterView, useRouter } from "vue-router";
+import SpaceSwitcher from "@/components/SpaceSwitcher.vue";
 import ThemeToggle from "@/components/ThemeToggle.vue";
 import Wordmark from "@/components/Wordmark.vue";
+import { useMe, useSignOut } from "@/api/account";
 import { useSystemInfo } from "@/api/system";
 import { NAVIGATION } from "@/lib/navigation";
 
 const system = useSystemInfo();
+const me = useMe();
+const signOut = useSignOut();
+const router = useRouter();
 const primary = NAVIGATION.filter((entry) => entry.primary);
+
+async function leave() {
+  await signOut.mutateAsync().catch(() => {});
+  await router.replace("/sign-in");
+}
 </script>
 
 <template>
@@ -21,7 +32,9 @@ const primary = NAVIGATION.filter((entry) => entry.primary);
     <aside class="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:px-4 lg:py-5">
       <RouterLink to="/" class="rounded-control px-2 py-1"><Wordmark /></RouterLink>
 
-      <nav class="mt-8" aria-label="Sections">
+      <div class="mt-6 px-2"><SpaceSwitcher /></div>
+
+      <nav class="mt-6" aria-label="Sections">
         <ul class="space-y-0.5">
           <li v-for="entry in NAVIGATION" :key="entry.name">
             <RouterLink
@@ -35,17 +48,47 @@ const primary = NAVIGATION.filter((entry) => entry.primary);
         </ul>
       </nav>
 
-      <div class="mt-auto flex items-center justify-between px-2 text-xs text-ink-soft">
+      <div v-if="me.data.value" class="mt-auto border-t border-board-edge px-2 pt-3">
+        <p class="truncate text-sm font-semibold text-ink">{{ me.data.value.displayName }}</p>
+        <p class="truncate text-xs text-ink-soft">{{ me.data.value.email }}</p>
+      </div>
+      <div
+        class="flex items-center justify-between px-2 pt-2 text-xs text-ink-soft"
+        :class="{ 'mt-auto': !me.data.value }"
+      >
         <span class="figures">{{ system.data.value ? `v${system.data.value.version}` : "" }}</span>
-        <ThemeToggle />
+        <span class="flex items-center">
+          <ThemeToggle />
+          <button
+            v-if="me.data.value"
+            type="button"
+            class="inline-flex size-9 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-board-edge/60 hover:text-ink"
+            aria-label="Sign out"
+            @click="leave"
+          >
+            <LogOut class="size-[1.125rem]" aria-hidden="true" />
+          </button>
+        </span>
       </div>
     </aside>
 
     <!-- Phone and tablet: a top bar and a bottom bar with the four main sections. -->
     <header class="flex items-center justify-between px-4 pb-2 pt-3 lg:hidden">
       <RouterLink to="/" class="rounded-control"><Wordmark /></RouterLink>
-      <ThemeToggle />
+      <span class="flex items-center">
+        <ThemeToggle />
+        <button
+          v-if="me.data.value"
+          type="button"
+          class="inline-flex size-9 items-center justify-center rounded-control text-ink-soft hover:text-ink"
+          aria-label="Sign out"
+          @click="leave"
+        >
+          <LogOut class="size-[1.125rem]" aria-hidden="true" />
+        </button>
+      </span>
     </header>
+    <div class="px-4 pb-2 lg:hidden"><SpaceSwitcher /></div>
 
     <main
       id="main"
