@@ -1,11 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { ROUTES, mockApi } from "./helpers";
+import { ENTRY_ROUTES, ROUTES, mockApi } from "./helpers";
 
 for (const scheme of ["light", "dark"] as const) {
-  for (const route of ROUTES) {
+  for (const route of [...ROUTES, ...ENTRY_ROUTES]) {
     test(`${route.path} meets WCAG 2.2 AA (${scheme})`, async ({ page }) => {
-      await mockApi(page);
+      await mockApi(page, {
+        signedIn: !route.path.startsWith("/sign") && !route.path.startsWith("/invite"),
+      });
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await page.goto(route.path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -1,5 +1,8 @@
+import type { QueryClient } from "@tanstack/vue-query";
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
+import { ME_KEY, fetchMe } from "@/api/account";
 import AppShell from "@/layouts/AppShell.vue";
+import AuthLayout from "@/layouts/AuthLayout.vue";
 import SectionPage from "@/pages/SectionPage.vue";
 
 const sections: RouteRecordRaw[] = [
@@ -71,19 +74,36 @@ const sections: RouteRecordRaw[] = [
   {
     path: "settings",
     name: "settings",
-    component: SectionPage,
-    props: {
-      title: "Settings",
-      lead: "Your account, your spaces and who can see them, and where reminders are sent.",
-      emptyTitle: "Settings are on their way",
-      emptyBody: "Spaces, members and notification channels are set up here.",
-    },
+    component: () => import("@/pages/settings/SettingsPage.vue"),
     meta: { title: "Settings" },
+  },
+];
+
+/** Pages for someone who is not signed in; `public` skips the sign-in check. */
+const entry: RouteRecordRaw[] = [
+  {
+    path: "/sign-in",
+    name: "sign-in",
+    component: () => import("@/pages/auth/SignInPage.vue"),
+    meta: { title: "Sign in", public: true, guestOnly: true },
+  },
+  {
+    path: "/sign-up",
+    name: "sign-up",
+    component: () => import("@/pages/auth/SignUpPage.vue"),
+    meta: { title: "Create an account", public: true, guestOnly: true },
+  },
+  {
+    path: "/invite/:token",
+    name: "invite",
+    component: () => import("@/pages/auth/InvitePage.vue"),
+    meta: { title: "Invitation", public: true },
   },
 ];
 
 export const routes: RouteRecordRaw[] = [
   { path: "/", component: AppShell, children: sections },
+  { path: "/", component: AuthLayout, children: entry },
   {
     path: "/:pathMatch(.*)*",
     component: AppShell,
@@ -103,6 +123,26 @@ export const router = createRouter({
   routes,
   scrollBehavior: () => ({ top: 0 }),
 });
+
+/**
+ * Signed-out visitors go to the sign-in page (and come back afterwards); signed-in ones skip it. The answer of
+ * `/api/me` is cached by TanStack Query, so this asks the API once, not on every navigation.
+ */
+export function installAuthGuard(queryClient: QueryClient): void {
+  router.beforeEach(async (to) => {
+    if (to.name === "not-found") return true;
+    const me = await queryClient.fetchQuery({
+      queryKey: ME_KEY,
+      queryFn: fetchMe,
+      staleTime: 60_000,
+    });
+    if (!me && !to.meta.public) {
+      return { name: "sign-in", query: to.fullPath === "/" ? {} : { next: to.fullPath } };
+    }
+    if (me && to.meta.guestOnly) return "/";
+    return true;
+  });
+}
 
 router.afterEach((to) => {
   const title = typeof to.meta.title === "string" ? to.meta.title : undefined;
