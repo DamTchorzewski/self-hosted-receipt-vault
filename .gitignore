@@ -1,0 +1,34 @@
+# dependencies and build output
+node_modules/
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+web/dist/
+web/dev-dist/
+*.tsbuildinfo
+backend/bin/
+out/
+
+# test output
+test-results/
+playwright-report/
+coverage/
+
+# environment: only the example is tracked
+.env*
+!.env.example
+
+# IDE and OS
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# local data of `pnpm dev` and docker compose bind mounts
+/data/
+
+# local working files (renders, exports, archives, notes): never committed, same in every project
+/.scratch/
+/.claude/worktrees/

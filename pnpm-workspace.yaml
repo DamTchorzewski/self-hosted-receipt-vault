@@ -1,0 +1,7 @@
+packages:
+  - web
+
+# Packages allowed to run install scripts (pnpm blocks the rest).
+allowBuilds:
+  vue-demi: true
+  esbuild: true
