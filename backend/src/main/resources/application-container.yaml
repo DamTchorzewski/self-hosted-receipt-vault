@@ -1,0 +1,6 @@
+# Active inside the Docker image (SPRING_PROFILES_ACTIVE=container in the Dockerfile): JSON logs for the
+# log collector of the host, one object per line.
+logging:
+  structured:
+    format:
+      console: ecs
