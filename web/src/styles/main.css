@@ -1,0 +1,124 @@
+@import "tailwindcss";
+@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/spline-sans-mono";
+
+/*
+ * OwnLedger design tokens (docs/frontend.md). The palette comes from an archive: blue-grey archival board,
+ * bond paper, carbon-copy ink, manila folders and a rubber stamp. Light is the default; `.dark` on <html>
+ * (or the system preference, applied by src/lib/theme.ts) switches every token at once.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono Variable", ui-monospace, monospace;
+
+  --color-board: #e4e9ed;
+  --color-board-edge: #c9d2da;
+  --color-paper: #fbfbf8;
+  --color-ink: #1b2633;
+  --color-ink-soft: #4d5b6a;
+  --color-ink-faint: #7b8794;
+  --color-rule: #d8dee4;
+  --color-carbon: #1f3a5f;
+  --color-carbon-bright: #2f56a6;
+  --color-carbon-wash: #e5ebf6;
+  --color-manila: #e8cd84;
+  --color-manila-wash: #f8f0d8;
+  --color-manila-ink: #6b5212;
+  --color-stamp: #b8322a;
+  --color-stamp-wash: #f8e4e1;
+  --color-ledger-green: #2f6b4f;
+
+  --radius-sheet: 0.375rem;
+  --radius-control: 0.3125rem;
+
+  --shadow-sheet: 0 1px 0 rgb(27 38 51 / 0.06), 0 0 0 1px rgb(27 38 51 / 0.06);
+}
+
+@layer base {
+  .dark {
+    --color-board: #10171e;
+    --color-board-edge: #1f2a35;
+    --color-paper: #17212b;
+    --color-ink: #e2e8ee;
+    --color-ink-soft: #a9b5c1;
+    --color-ink-faint: #7a8896;
+    --color-rule: #263340;
+    --color-carbon: #9db4ea;
+    --color-carbon-bright: #b8caf3;
+    --color-carbon-wash: #1d2b40;
+    --color-manila: #d6b866;
+    --color-manila-wash: #2d2717;
+    --color-manila-ink: #ecd590;
+    --color-stamp: #f08074;
+    --color-stamp-wash: #3a1f1d;
+    --color-ledger-green: #79c19c;
+    --shadow-sheet: 0 0 0 1px rgb(0 0 0 / 0.35);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-board);
+    color: var(--color-ink);
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Amounts and dates line up in columns. */
+  .figures {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-carbon-bright);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * The index card: a library catalogue card with its red header rule and faint blue lines. Used only where the
+   * app introduces itself (sign-in, empty states), never as a generic container.
+   */
+  .index-card {
+    position: relative;
+    background-color: var(--color-paper);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(1.75rem - 1px),
+      color-mix(in oklab, var(--color-carbon-bright) 18%, transparent) calc(1.75rem - 1px),
+      color-mix(in oklab, var(--color-carbon-bright) 18%, transparent) 1.75rem
+    );
+    /* The ruled lines start under the red header rule; text sits on them (line-height = 1.75rem). */
+    background-position: 0 4.5rem;
+    background-size: 100% calc(100% - 4.5rem);
+    background-repeat: no-repeat;
+    border-radius: var(--radius-sheet);
+    box-shadow: var(--shadow-sheet);
+  }
+
+  .index-card::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 4.5rem;
+    height: 2px;
+    background: color-mix(in oklab, var(--color-stamp) 70%, transparent);
+  }
+}
