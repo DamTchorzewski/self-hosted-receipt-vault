@@ -52,7 +52,7 @@ services:
     restart: unless-stopped
 
   app:
-    image: ghcr.io/damtchorzewski/ownledger:${OWNLEDGER_VERSION:-latest}
+    image: ghcr.io/damtchorzewski/self-hosted-receipt-vault:${OWNLEDGER_VERSION:-latest}
     build:
       context: .
     ports:

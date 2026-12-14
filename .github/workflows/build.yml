@@ -52,7 +52,7 @@ jobs:
           context: .
           load: true
           push: false
-          tags: ghcr.io/damtchorzewski/ownledger:dev
+          tags: ghcr.io/damtchorzewski/self-hosted-receipt-vault:dev
           build-args: VERSION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -69,6 +69,6 @@ jobs:
         run: |
           {
             echo "### Image"
-            echo "Built \`ghcr.io/damtchorzewski/ownledger:dev\` at \`${GITHUB_SHA::7}\` (not pushed)."
+            echo "Built \`ghcr.io/damtchorzewski/self-hosted-receipt-vault:dev\` at \`${GITHUB_SHA::7}\` (not pushed)."
             echo "The compose stack started healthy from empty volumes."
           } >> "$GITHUB_STEP_SUMMARY"

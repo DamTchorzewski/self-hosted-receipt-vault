@@ -8,8 +8,8 @@ Requirements: Docker with the Compose plugin, 2 GB of RAM (8 GB more for the opt
 `linux/amd64` or `linux/arm64`.
 
 ```bash
-mkdir ownledger && cd ownledger
-curl -fsSLO https://github.com/DamTchorzewski/ownledger/releases/latest/download/docker-compose.yml
+mkdir ownledger && cd self-hosted-receipt-vault
+curl -fsSLO https://github.com/DamTchorzewski/self-hosted-receipt-vault/releases/latest/download/docker-compose.yml
 docker compose up -d
 ```
 
@@ -40,7 +40,7 @@ ownledger > ownledger.sql` and a copy of the `data` and `secrets` volumes.
    commit `chore(release): vX.Y.Z`, merge into `develop` with a pull request.
 2. Release pull request `develop` → `main` (merge commit), then tag the merge commit:
    `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`.
-3. `release.yml` runs CI, pushes `ghcr.io/damtchorzewski/ownledger:X.Y.Z`, `:X.Y` and `:latest` (amd64 + arm64,
+3. `release.yml` runs CI, pushes `ghcr.io/damtchorzewski/self-hosted-receipt-vault:X.Y.Z`, `:X.Y` and `:latest` (amd64 + arm64,
    SBOM, provenance) and creates the GitHub Release with `docker-compose.yml`, `.env.example` and checksums.
 
 Rollback: set `OWNLEDGER_VERSION` to the previous version and `docker compose up -d`. A release whose migration

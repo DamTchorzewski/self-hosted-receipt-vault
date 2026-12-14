@@ -5,7 +5,7 @@ Drop a photo or PDF; OwnLedger reads the shop, date, total and line items, track
 item really costs, and reminds you before anything expires.</p>
 
 <p align="center">
-  <a href="https://github.com/DamTchorzewski/ownledger/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/DamTchorzewski/ownledger/build.yml?branch=main&style=flat&label=build"></a>
+  <a href="https://github.com/DamTchorzewski/self-hosted-receipt-vault/actions/workflows/build.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/DamTchorzewski/self-hosted-receipt-vault/build.yml?branch=main&style=flat&label=build"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1f3a5f?style=flat"></a>
   <img alt="Java 25" src="https://img.shields.io/badge/Java-25-1f3a5f?style=flat">
   <img alt="Spring Boot 4.2" src="https://img.shields.io/badge/Spring%20Boot-4.2-1f3a5f?style=flat">
@@ -36,7 +36,7 @@ A comparison with Paperless-ngx and Homebox, checked on their sites, is added at
 ## Quick start
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/DamTchorzewski/ownledger/main/docker-compose.yml
+curl -fsSLO https://raw.githubusercontent.com/DamTchorzewski/self-hosted-receipt-vault/main/docker-compose.yml
 docker compose up -d   # then open http://localhost:8080
 ```
 
@@ -76,7 +76,7 @@ Code, documentation and commits are in English.
 | `pnpm test:it`      | integration tests against PostgreSQL (Testcontainers, needs Docker)        |
 | `pnpm test:e2e`     | Playwright, desktop and mobile, WCAG 2.2 AA                                |
 | `pnpm build`        | web app and the executable jar (`backend/build/libs/ownledger.jar`)        |
-| `pnpm build:image`  | Docker image `ghcr.io/damtchorzewski/ownledger:dev`                        |
+| `pnpm build:image`  | Docker image `ghcr.io/damtchorzewski/self-hosted-receipt-vault:dev`        |
 | `pnpm test:stack`   | `docker compose up` from empty volumes, then health, API and web checks    |
 | `pnpm api:contract` | rewrites the OpenAPI contract and the TypeScript types after an API change |
 
