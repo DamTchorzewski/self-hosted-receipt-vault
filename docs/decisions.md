@@ -1,0 +1,22 @@
+# Decisions
+
+Index of the architecture decision records in [adr/](adr/) and the decisions that are not architecture.
+
+## Architecture decision records
+
+| #                                                   | Decision                                                    | Status   |
+| --------------------------------------------------- | ----------------------------------------------------------- | -------- |
+| [0001](adr/0001-modular-monolith-on-spring-boot.md) | Modular monolith on Spring Boot 4 and Java 25               | accepted |
+| [0002](adr/0002-no-message-broker.md)               | Asynchronous work without a message broker                  | accepted |
+| [0003](adr/0003-blob-storage-port.md)               | Files behind a BlobStore port, local file system by default | accepted |
+| [0004](adr/0004-vue-front-end.md)                   | Vue 3 web app shipped inside the API image                  | accepted |
+| [0005](adr/0005-generated-secrets-in-compose.md)    | Database password generated on the first start              | accepted |
+
+## Other decisions
+
+| Date       | Decision                                                                                                                                              |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-14 | MIT license, holder DamReboot IT Damian Chabracki; repository private until `v1.0.0`.                                                                 |
+| 2026-12-14 | TypeScript pinned to 6.0: `vue-tsc` builds on the JavaScript compiler API, and TypeScript 7 is the native port; re-checked at each dependency update. |
+| 2026-12-14 | No `weekly.yml`: there is no hosted instance to check until the read-only demo (1.x).                                                                 |
+| 2026-12-14 | Images reach GHCR only from a version tag; `main` and `develop` build the image without pushing it.                                                   |
