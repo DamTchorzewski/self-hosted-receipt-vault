@@ -1,0 +1,41 @@
+{
+  "name": "ownledger",
+  "version": "0.1.0",
+  "description": "Self-hosted receipt, warranty, and asset TCO tracker powered by OCR and local AI.",
+  "author": "DamReboot IT Damian Chabracki",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:api": "node scripts/gradle.mjs bootRun",
+    "dev:web": "pnpm --filter @ownledger/web dev",
+    "format": "node scripts/gradle.mjs spotlessApply && prettier --write .",
+    "format:check": "node scripts/gradle.mjs spotlessCheck && prettier --check .",
+    "lint": "node scripts/gradle.mjs compileJava compileTestJava compileIntegrationTestJava && pnpm --filter @ownledger/web lint",
+    "lint:fix": "pnpm --filter @ownledger/web lint:fix",
+    "typecheck": "pnpm --filter @ownledger/web typecheck",
+    "test": "node scripts/gradle.mjs test && pnpm --filter @ownledger/web test",
+    "test:it": "node scripts/gradle.mjs integrationTest",
+    "test:e2e": "pnpm --filter @ownledger/web test:e2e",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "build": "pnpm --filter @ownledger/web build && node scripts/gradle.mjs bootJar -PwebDist=../web/dist",
+    "build:image": "docker build -t ghcr.io/damtchorzewski/ownledger:dev .",
+    "test:stack": "node scripts/stack-smoke.mjs",
+    "api:contract": "node scripts/gradle.mjs integrationTest --tests *OpenApiContractIT -PupdateContract && pnpm --filter @ownledger/web api:types",
+    "deps:lock": "node scripts/gradle.mjs resolveAndLockAll --write-locks --no-configuration-cache",
+    "changelog": "git-cliff -o CHANGELOG.md",
+    "prepare": "husky"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "packageManager": "pnpm@11.18.0",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "git-cliff": "^2.14.2",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2"
+  }
+}
