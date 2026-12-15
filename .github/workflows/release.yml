@@ -1,47 +1,122 @@
-# Release: publishes a version. For a `v*` tag on main it runs the full CI, pushes the multi-arch Docker image
-# (linux/amd64, linux/arm64) to GHCR with an SBOM and a provenance attestation, and creates the GitHub Release
-# with the notes of that tag from git-cliff. A pre-release tag (v1.3.0-rc.1) does not move `latest` and creates
-# a pre-release.
+# Release: publishes a version (standards/release.md). When a version reaches `main` (the merge commit of the release
+# PR) and its tag does not exist yet, this run tags that commit, runs the full CI, pushes the multi-arch Docker image
+# (linux/amd64, linux/arm64) to GHCR with an SBOM and a provenance attestation, and creates the GitHub Release with
+# the compose file, the backup scripts, checksums and the notes (docs/releases/v<version>.md + git-cliff).
+# A release candidate is tagged on the release commit by hand (`v1.0.0-rc.1` on a commit whose version is 1.0.0):
+# the same run then builds only `:1.0.0-rc.1` and a pre-release. A manual run rebuilds an existing tag.
 #
-# Tags pushed: ghcr.io/damtchorzewski/self-hosted-receipt-vault:<version>, :<major>.<minor> and :latest.
-# Triggers: push of a `v*` tag, manual run (with the tag to publish). Never a branch push.
-# Secrets: none besides the built-in GITHUB_TOKEN (packages: write, contents: write, attestations: write,
-# id-token: write, on the jobs that need them).
-# Standard: reops/standards/open-source.md (release.yml) and workflows.md (global, outside this repo)
+# Tags pushed: ghcr.io/damtchorzewski/self-hosted-receipt-vault:<version>, :<major>.<minor>, :<major> and :latest
+# (a pre-release: its own tag only).
+# Triggers: push to main, push of a pre-release tag `v*-*`, manual run (with the tag to rebuild).
+# Secrets: none besides the built-in GITHUB_TOKEN (contents: write to tag and release, packages: write,
+# attestations: write, id-token: write, on the jobs that need them).
+# Standard: reops/standards/release.md, open-source.md and workflows.md (global, outside this repo)
 
 name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+    tags: ["v*-*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: Tag to publish (e.g. v1.0.0)
+        description: Existing tag to build again (e.g. v1.0.0)
         required: true
         type: string
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 env:
-  TAG: ${{ inputs.tag || github.ref_name }}
   IMAGE: ghcr.io/damtchorzewski/self-hosted-receipt-vault
 
 jobs:
+  detect:
+    name: Version to release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      release: ${{ steps.version.outputs.release }}
+      new-tag: ${{ steps.version.outputs.new-tag }}
+      sha: ${{ steps.version.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+          fetch-depth: 0
+
+      - name: Read the version
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          case "$EVENT" in
+            workflow_dispatch) tag="$INPUT_TAG"; new=false ;;
+            push)
+              if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+                tag="$REF_NAME"; new=false
+              else
+                tag="v$(node scripts/release-version.mjs)"
+                if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then
+                  echo "The tag $tag exists: nothing to release." >> "$GITHUB_STEP_SUMMARY"
+                  echo "release=false" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+                new=true
+              fi ;;
+          esac
+          node scripts/release-version.mjs "$tag" > /dev/null
+          {
+            echo "tag=$tag"
+            echo "release=true"
+            echo "new-tag=$new"
+            echo "sha=$sha"
+          } >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag from ${sha::7}." >> "$GITHUB_STEP_SUMMARY"
+
   ci:
     name: CI
+    needs: detect
+    if: needs.detect.outputs.release == 'true'
     uses: ./.github/workflows/ci.yml
     with:
       e2e: true
 
+  tag:
+    name: Tag the release commit
+    needs: [detect, ci]
+    if: needs.detect.outputs.new-tag == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.detect.outputs.sha }}
+
+      - name: Tag and push
+        env:
+          TAG: ${{ needs.detect.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "$TAG"
+          git push origin "$TAG"
+
   image:
     name: Image (amd64 + arm64) to GHCR
-    needs: ci
+    needs: [detect, ci, tag]
+    if: ${{ !failure() && !cancelled() && needs.detect.outputs.release == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -52,7 +127,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ needs.detect.outputs.sha }}
 
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
@@ -69,9 +144,11 @@ jobs:
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.IMAGE }}
+          # semver patterns other than {{version}} are skipped for a pre-release, and latest=auto skips it too.
           tags: |
-            type=semver,pattern={{version}},value=${{ env.TAG }}
-            type=semver,pattern={{major}}.{{minor}},value=${{ env.TAG }}
+            type=semver,pattern={{version}},value=${{ needs.detect.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.detect.outputs.tag }}
+            type=semver,pattern={{major}},value=${{ needs.detect.outputs.tag }},enable=${{ !startsWith(needs.detect.outputs.tag, 'v0.') }}
           flavor: |
             latest=auto
 
@@ -98,7 +175,8 @@ jobs:
 
   github-release:
     name: GitHub Release
-    needs: image
+    needs: [detect, image]
+    if: ${{ !failure() && !cancelled() && needs.detect.outputs.release == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -106,28 +184,45 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          ref: ${{ needs.detect.outputs.sha }}
           fetch-depth: 0
 
-      - name: Release notes (git-cliff, this tag only)
+      # Everything since the last release. A pre-release tag is no release to git-cliff (tag_pattern), so its
+      # commits are listed as unreleased under its name.
+      - name: Changes (git-cliff)
         uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
         with:
           config: cliff.toml
-          args: --latest --strip header
+          args: --unreleased --tag ${{ needs.detect.outputs.tag }} --strip header
         env:
-          OUTPUT: RELEASE_NOTES.md
+          OUTPUT: CHANGES.md
+
+      - name: Release notes
+        env:
+          TAG: ${{ needs.detect.outputs.tag }}
+        run: |
+          notes="docs/releases/${TAG%%-*}.md"
+          {
+            if [ -f "$notes" ]; then tail -n +2 "$notes"; echo; fi
+            cat CHANGES.md
+          } > RELEASE_NOTES.md
 
       - name: Compose file and checksums
         run: |
           mkdir -p dist
-          cp docker-compose.yml .env.example dist/
-          (cd dist && sha256sum docker-compose.yml .env.example > SHA256SUMS.txt)
+          cp docker-compose.yml .env.example scripts/backup.sh scripts/restore.sh dist/
+          (cd dist && sha256sum docker-compose.yml .env.example backup.sh restore.sh > SHA256SUMS.txt)
 
       - name: Create the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.detect.outputs.tag }}
         run: |
-          prerelease=""
-          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "$TAG" dist/docker-compose.yml dist/.env.example dist/SHA256SUMS.txt \
-            --title "OwnLedger ${TAG#v}" --notes-file RELEASE_NOTES.md --verify-tag $prerelease
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+            exit 0
+          fi
+          kind="--latest"
+          case "$TAG" in *-*) kind="--prerelease" ;; esac
+          gh release create "$TAG" dist/docker-compose.yml dist/.env.example dist/backup.sh dist/restore.sh \
+            dist/SHA256SUMS.txt --title "OwnLedger ${TAG#v}" --notes-file RELEASE_NOTES.md --verify-tag "$kind"
