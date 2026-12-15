@@ -32,11 +32,11 @@ and an `internal` package; Spring Modulith and ArchUnit fail the build when a mo
 | `spaces`        | users, spaces, memberships, roles, sessions, API tokens                            | built (M1)                          |
 | `documents`     | upload, blob storage, thumbnails, text (PDFBox, Tesseract), tags, full-text search | built (M2)                          |
 | `extraction`    | rules → LLM pipeline, confidence, review queue, corrections                        | built (M3)                          |
-| `items`         | items, expenses, TCO and depreciation                                              | M4                                  |
-| `warranties`    | coverage periods, reminder schedule                                                | M5                                  |
-| `notifications` | rules, Apprise client, delivery log                                                | M5                                  |
-| `exports`       | claim/sale PDF and ZIP                                                             | M6                                  |
-| `search`        | full-text and semantic search                                                      | M6                                  |
+| `items`         | items, expenses, TCO and depreciation                                              | built (M4)                          |
+| `warranties`    | coverage periods, reminder schedule                                                | built (M5)                          |
+| `notifications` | rules, Apprise client, delivery log                                                | built (M5)                          |
+| `exports`       | claim/sale PDF and ZIP                                                             | built (M6)                          |
+| `search`        | semantic search: embeddings in pgvector, time phrases (full text: `documents`)     | built (M6)                          |
 
 `ModularityTest` writes the current module diagrams (PlantUML) to `backend/build/spring-modulith-docs/`.
 

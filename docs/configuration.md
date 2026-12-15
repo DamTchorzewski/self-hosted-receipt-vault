@@ -76,6 +76,18 @@ value to `.env` and run `docker compose up -d`.
   anywhere but the Ollama server you name. Models, hardware and accuracy: [extraction.md](extraction.md).
 - The header shows whether the local AI answers and whether the model is pulled.
 
+## Search by meaning
+
+| Name                           | Default          | What                                                                 |
+| ------------------------------ | ---------------- | -------------------------------------------------------------------- |
+| `OWNLEDGER_AI_EMBEDDING_MODEL` | `embeddinggemma` | the embedding model on the same Ollama (`OLLAMA_URL`); pull it first |
+
+- With `OLLAMA_URL` set, every document is embedded in the background (a few a minute) and **Search > Meaning**
+  finds documents by what they are about, in Polish and English. Time words narrow the dates: "last spring",
+  "zeszłej wiosny", "w marcu 2025", "in 2024", "last year" ([ADR 0011](adr/0011-exports-and-semantic-search.md)).
+- Changing the model embeds every document again; until then the page says how many are still being prepared.
+- `embeddinggemma` (300M parameters, about 600 MB) runs on a CPU; `nomic-embed-text` or `bge-m3` work too.
+
 ## Storage
 
 | Name                      | Default        | What                                                                       |

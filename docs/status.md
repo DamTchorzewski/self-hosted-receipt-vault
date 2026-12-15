@@ -12,7 +12,7 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 | M3  | extraction                   | done        |
 | M4  | items and TCO                | done        |
 | M5  | warranties and notifications | done        |
-| M6  | exports and semantic search  | not started |
+| M6  | exports and semantic search  | done        |
 | M7  | launch                       | not started |
 
 ## Works (M0)
@@ -93,9 +93,20 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 - Proven by `RemindersIT` against a fake Apprise around the daylight saving change in Warsaw, `ReminderTimesTest`,
   `WarrantiesIT` (roles and isolation) and the e2e tests of both pages.
 
+## Works (M6)
+
+- Claim and sale exports of one item or many: a ZIP with a summary PDF (purchase, serial number, warranties and
+  where each stands, service history, value today for a sale) and every receipt and document the items name; the
+  summary alone as a PDF. From the item page, or ticked in the items table.
+- Search by meaning with the local model: documents embedded in the background into pgvector, found by what they
+  are about in Polish or English; time words ("last spring", "zeszłej wiosny", "w marcu 2025") narrow the dates
+  ([ADR 0011](adr/0011-exports-and-semantic-search.md)).
+- Proven by snapshot tests of the PDF text, `ExportsIT` (contents, roles, isolation), `TimePhrasesTest`,
+  `SemanticSearchIT` against a fake Ollama, and e2e tests of both.
+
 ## Next
 
-- M6 exports and semantic search.
+- M7 launch.
 - Follow-ups: find the edges of a receipt in a camera photo before upload and mark the read lines on the scan
   (DESIGN.md asks for both; needs word positions from Tesseract); a Polish dictionary for search (ADR 0007);
   the holdout misses listed in extraction.md.
