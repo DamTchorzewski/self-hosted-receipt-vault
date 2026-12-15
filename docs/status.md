@@ -1,19 +1,19 @@
 # Status
 
-What works, what is next and what waits for the owner, as of **2026-12-15**. The plan is in [plan.md](plan.md).
+What works, what is next and what waits for the owner, as of **2026-12-16**. The plan is in [plan.md](plan.md).
 
 ## Milestones
 
-| #   | Milestone                    | State       |
-| --- | ---------------------------- | ----------- |
-| M0  | bootstrap                    | done        |
-| M1  | spaces and authentication    | done        |
-| M2  | documents                    | done        |
-| M3  | extraction                   | done        |
-| M4  | items and TCO                | done        |
-| M5  | warranties and notifications | done        |
-| M6  | exports and semantic search  | done        |
-| M7  | launch                       | not started |
+| #   | Milestone                    | State |
+| --- | ---------------------------- | ----- |
+| M0  | bootstrap                    | done  |
+| M1  | spaces and authentication    | done  |
+| M2  | documents                    | done  |
+| M3  | extraction                   | done  |
+| M4  | items and TCO                | done  |
+| M5  | warranties and notifications | done  |
+| M6  | exports and semantic search  | done  |
+| M7  | launch                       | done  |
 
 ## Works (M0)
 
@@ -117,15 +117,37 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 - Proven by `edges.test.ts`, `scan.test.ts`, `OcrLayoutTest`, `LemmasTest`, `LemmaSearchIT`, `DocumentsIT` and
   e2e tests of the photo review and the marked lines.
 
+## Works (M7)
+
+- Security headers on every response: a strict content security policy (no inline scripts), no framing,
+  same-origin referrers and openers, HSTS, and a permissions policy that allows the camera only to the page
+  itself. Sign-in, sign-up and invitation acceptance slow down after `OWNLEDGER_SIGNIN_ATTEMPTS` tries per
+  address ([security.md](security.md)).
+- `scripts/backup.sh` and `scripts/restore.sh` save and bring back the database and the files of a running
+  instance; `pnpm test:stack` proves a document deleted after a backup comes back byte for byte.
+- New documents are filed as a receipt, invoice, warranty or manual by their text on the first read.
+- `pnpm release <version>` prepares a release; `release.yml` tags it when it reaches `main` and publishes the
+  image (amd64, arm64) and a GitHub release with the compose file, the backup scripts and checksums. A
+  pre-release tag (`v1.0.0-rc.1`) publishes a pre-release image the same way.
+- README with the logo, hero GIF, screenshots in both themes, a comparison checked on 2026-12-16 and a social
+  preview, all made from a seeded instance of the real image by scripts in `scripts/`.
+- Proven by `SecurityIT`, `SignInLimiterTest`, `SecurityHeadersTest`, `KindsTest`, `DocumentsIT`, the stack
+  test with backup and restore, and all e2e tests running under the production policy.
+
 ## Next
 
-- M7 launch.
+- Release `v1.0.0` (the release pull request from `develop` to `main`), then the launch steps below.
 
 ## Known limits
 
 - The receipts the rules still misread are listed in [extraction.md](extraction.md); the local AI fills most
   of them, and each can be corrected on the review.
+- Backups of an instance that keeps files in S3-compatible storage cover the database only; the bucket is
+  backed up with the provider's tools ([deployment.md](deployment.md#backup-and-restore)).
 
 ## Waits for the owner
 
-- GitHub settings listed in [repository.md](repository.md) (rulesets, security features, labels, Discussions).
+- Saying "wydanie" to merge the release pull request into `main`.
+- The launch steps in [repository.md](repository.md#checklist-at-the-launch-v100): social preview upload,
+  Discussions, private vulnerability reporting, CodeQL, secret scanning, the fork policy, the GHCR package
+  visibility, switching the repository to public and the profile README.
