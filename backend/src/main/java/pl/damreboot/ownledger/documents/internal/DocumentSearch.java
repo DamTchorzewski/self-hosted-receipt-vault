@@ -99,7 +99,7 @@ class DocumentSearch {
         var total = jdbc.queryForObject("select count(*)" + from + " where " + where, params, Long.class);
         params.addValue("limit", size).addValue("offset", (long) page * size);
         var snippet = searching
-                ? "ts_headline('simple', coalesce(d.content, ''), q.query, 'MaxFragments=1, MaxWords=24, MinWords=10,"
+                ? "ts_headline('ownledger_simple_unaccent', coalesce(d.content, ''), q.query, 'MaxFragments=1, MaxWords=24, MinWords=10,"
                         + " StartSel=\"" + MATCH_START + "\", StopSel=\"" + MATCH_END + "\"')"
                 : "null";
         var order = searching
