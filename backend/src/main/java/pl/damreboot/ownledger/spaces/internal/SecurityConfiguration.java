@@ -22,6 +22,7 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.header.HeaderWriterFilter;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import tools.jackson.databind.ObjectMapper;
 
@@ -80,7 +81,11 @@ class SecurityConfiguration {
                                 "The request was refused (a missing or stale XSRF-TOKEN, or no permission).")))
                 .addFilterBefore(
                         new SessionExpiryFilter(properties.sessionMaxAge(), clock), SecurityContextHolderFilter.class)
-                .addFilterBefore(new ApiTokenFilter(tokens, json), AnonymousAuthenticationFilter.class);
+                .addFilterBefore(new ApiTokenFilter(tokens, json), AnonymousAuthenticationFilter.class)
+                .addFilterBefore(
+                        new SignInLimiter(properties.attempts(), clock, json), SecurityContextHolderFilter.class)
+                .headers(SecurityHeaders.all())
+                .addFilterBefore(new SwaggerUiPolicy(), HeaderWriterFilter.class);
 
         if (oidcClients.getIfAvailable() != null) {
             http.oauth2Login(oidc -> oidc.successHandler(oidcSignIn).failureHandler(oidcSignIn));
