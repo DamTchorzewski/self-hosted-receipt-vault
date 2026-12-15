@@ -20,6 +20,7 @@ metadata-extractor = "2.22.0"
 aws-sdk = "2.61.0"
 db-scheduler = "17.3.0"
 openpdf = "4.0.1"
+morfologik = "2.2.0"
 
 [libraries]
 spring-ai-bom = { module = "org.springframework.ai:spring-ai-bom", version.ref = "spring-ai" }
@@ -38,6 +39,7 @@ aws-sdk-bom = { module = "software.amazon.awssdk:bom", version.ref = "aws-sdk" }
 db-scheduler = { module = "com.github.kagkarlsson:db-scheduler-spring-boot-4-starter", version.ref = "db-scheduler" }
 openpdf = { module = "com.github.librepdf:openpdf", version.ref = "openpdf" }
 openpdf-fonts = { module = "com.github.librepdf:openpdf-fonts-extra", version.ref = "openpdf" }
+morfologik-polish = { module = "org.carrot2:morfologik-polish", version.ref = "morfologik" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 
 [plugins]
