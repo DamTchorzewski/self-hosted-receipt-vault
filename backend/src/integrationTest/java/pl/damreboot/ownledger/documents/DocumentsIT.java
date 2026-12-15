@@ -97,6 +97,8 @@ class DocumentsIT {
         assertThat(document.path("contentType").asString()).isEqualTo("application/pdf");
         assertThat(document.path("pageCount").asInt()).isEqualTo(1);
         assertThat(document.path("title").asString()).isEqualTo("invoice en");
+        // Filed by its own text on the first read: "Invoice INV-2026-0142".
+        assertThat(document.path("kind").asString()).isEqualTo("INVOICE");
         assertThat(document.path("content").asString())
                 .contains("Harbour Lane Hardware Ltd", "Invoice INV-2026-0142", "Total GBP", "144.00");
         assertThat(document.path("hasThumbnail").asBoolean()).isTrue();
