@@ -1,67 +1,70 @@
 @import "tailwindcss";
-@import "@fontsource-variable/schibsted-grotesk";
-@import "@fontsource-variable/spline-sans-mono";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
 
 /*
- * OwnLedger design tokens (docs/frontend.md). The palette comes from an archive: blue-grey archival board,
- * bond paper, carbon-copy ink, manila folders and a rubber stamp. Light is the default; `.dark` on <html>
- * (or the system preference, applied by src/lib/theme.ts) switches every token at once.
+ * OwnLedger design tokens: "Titanium Bronze" (DESIGN.md, docs/frontend.md). Warm charcoal and bronze, cool steel
+ * for neutral data. Light is the base; `.dark` on <html> (the system preference until the user picks, applied by
+ * public/theme-init.js) switches every token at once. Contrast is checked in docs/frontend.md: text >= 4.5:1,
+ * controls >= 3:1, in both themes.
  */
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Spline Sans Mono Variable", ui-monospace, monospace;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-board: #e4e9ed;
-  --color-board-edge: #c9d2da;
-  --color-paper: #fbfbf8;
-  --color-ink: #1b2633;
-  --color-ink-soft: #4d5b6a;
-  --color-ink-faint: #7b8794;
-  --color-rule: #d8dee4;
-  --color-carbon: #1f3a5f;
-  --color-carbon-bright: #2f56a6;
-  --color-carbon-wash: #e5ebf6;
-  --color-manila: #e8cd84;
-  --color-manila-wash: #f8f0d8;
-  --color-manila-ink: #6b5212;
-  --color-stamp: #b8322a;
-  --color-stamp-wash: #f8e4e1;
-  --color-ledger-green: #2f6b4f;
+  --color-bg: oklch(97.1% 0.006 84.6); /* #F7F5F1 */
+  --color-surface: oklch(100% 0 0); /* #FFFFFF */
+  --color-raised: oklch(94.1% 0.01 81.8); /* #EFEBE4 */
+  --color-border: oklch(87.9% 0.017 79.3); /* #DDD6CB */
+  --color-border-strong: oklch(60.5% 0.024 76.4); /* #8A8072 */
+  --color-text: oklch(20.6% 0.011 80.5); /* #1A1712 */
+  --color-muted: oklch(45.7% 0.02 75.9); /* #5E564B */
+  --color-primary: oklch(53.1% 0.117 64.3); /* #9A5B07 */
+  --color-primary-wash: oklch(94.4% 0.026 78.9); /* #F6EBDA */
+  --color-on-primary: oklch(100% 0 0); /* #FFFFFF */
+  --color-steel: oklch(45.6% 0.04 250); /* #46596D */
+  --color-success: oklch(46.9% 0.104 155.3); /* #196B40 */
+  --color-warning: oklch(53.1% 0.117 64.3); /* #9A5B07 */
+  --color-danger: oklch(50.1% 0.178 28.7); /* #B3261E */
+  --color-danger-wash: oklch(94.8% 0.02 25.2); /* #FBE9E7 */
+  --color-series-1: oklch(70.7% 0.038 249.7); /* #8FA3B8 */
+  --color-series-2: oklch(77.5% 0.142 76.3); /* #E9A83A */
+  --color-series-3: oklch(74.7% 0.046 142.1); /* #9DB59A */
+  --color-series-4: oklch(69.1% 0.088 48.1); /* #C98B6B */
+  --color-series-5: oklch(59.2% 0.045 258.8); /* #6E7F99 */
 
-  --radius-sheet: 0.375rem;
-  --radius-control: 0.3125rem;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
 
-  --shadow-sheet: 0 1px 0 rgb(27 38 51 / 0.06), 0 0 0 1px rgb(27 38 51 / 0.06);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 @layer base {
   .dark {
-    --color-board: #10171e;
-    --color-board-edge: #1f2a35;
-    --color-paper: #17212b;
-    --color-ink: #e2e8ee;
-    --color-ink-soft: #a9b5c1;
-    --color-ink-faint: #7a8896;
-    --color-rule: #263340;
-    --color-carbon: #9db4ea;
-    --color-carbon-bright: #b8caf3;
-    --color-carbon-wash: #1d2b40;
-    --color-manila: #d6b866;
-    --color-manila-wash: #2d2717;
-    --color-manila-ink: #ecd590;
-    --color-stamp: #f08074;
-    --color-stamp-wash: #3a1f1d;
-    --color-ledger-green: #79c19c;
-    --shadow-sheet: 0 0 0 1px rgb(0 0 0 / 0.35);
+    --color-bg: oklch(16.4% 0.004 84.6); /* #0F0E0C */
+    --color-surface: oklch(19.7% 0.007 78.2); /* #171512 */
+    --color-raised: oklch(22.8% 0.009 75.2); /* #1F1C18 */
+    --color-border: oklch(28.7% 0.012 78.1); /* #2E2A24 */
+    --color-border-strong: oklch(52.8% 0.024 79); /* #736A5C */
+    --color-text: oklch(94.5% 0.012 79.8); /* #F1ECE4 */
+    --color-muted: oklch(70.6% 0.021 77.3); /* #A89F92 */
+    --color-primary: oklch(77.5% 0.142 76.3); /* #E9A83A */
+    --color-primary-wash: oklch(25.4% 0.026 76.3); /* #2A2114 */
+    --color-on-primary: oklch(18.9% 0.028 79.8); /* #1A1205 */
+    --color-steel: oklch(70.7% 0.038 249.7); /* #8FA3B8 */
+    --color-success: oklch(75.5% 0.136 156.2); /* #5BC98B */
+    --color-warning: oklch(80.7% 0.137 78.2); /* #F0B44C */
+    --color-danger: oklch(68.4% 0.167 28.7); /* #EF6A5B */
+    --color-danger-wash: oklch(25% 0.042 18); /* #33191A */
   }
 
   html {
     font-family: var(--font-sans);
-    background: var(--color-board);
-    color: var(--color-ink);
-    font-feature-settings: "ss01";
+    background: var(--color-bg);
+    color: var(--color-text);
     -webkit-font-smoothing: antialiased;
     color-scheme: light;
   }
@@ -70,13 +73,13 @@
     color-scheme: dark;
   }
 
-  /* Amounts and dates line up in columns. */
+  /* Amounts, dates and ids line up in columns. */
   .figures {
     font-variant-numeric: tabular-nums lining-nums;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-carbon-bright);
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 
@@ -91,34 +94,50 @@
 }
 
 @layer components {
-  /*
-   * The index card: a library catalogue card with its red header rule and faint blue lines. Used only where the
-   * app introduces itself (sign-in, empty states), never as a generic container.
-   */
-  .index-card {
-    position: relative;
-    background-color: var(--color-paper);
-    background-image: repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent calc(1.75rem - 1px),
-      color-mix(in oklab, var(--color-carbon-bright) 18%, transparent) calc(1.75rem - 1px),
-      color-mix(in oklab, var(--color-carbon-bright) 18%, transparent) 1.75rem
-    );
-    /* The ruled lines start under the red header rule; text sits on them (line-height = 1.75rem). */
-    background-position: 0 4.5rem;
-    background-size: 100% calc(100% - 4.5rem);
-    background-repeat: no-repeat;
-    border-radius: var(--radius-sheet);
-    box-shadow: var(--shadow-sheet);
+  /* A KPI card's faint 24 px grid, as on a measuring mat. */
+  .grid-texture {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--color-border) 55%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--color-border) 55%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 24px 24px;
+    background-position: -1px -1px;
   }
 
-  .index-card::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 4.5rem;
-    height: 2px;
-    background: color-mix(in oklab, var(--color-stamp) 70%, transparent);
+  /*
+   * The scan frame: four bronze corner brackets, the frame the scanner draws around a detected receipt. The one
+   * ornament of the app; it marks where something is captured or about to be (sign-in, empty states, review).
+   */
+  .scan-frame {
+    --frame-size: 1.25rem;
+    --frame-line: 2px;
+    --frame-color: var(--color-primary);
+    position: relative;
+    background:
+      linear-gradient(var(--frame-color), var(--frame-color)) top left / var(--frame-size)
+        var(--frame-line),
+      linear-gradient(var(--frame-color), var(--frame-color)) top left / var(--frame-line)
+        var(--frame-size),
+      linear-gradient(var(--frame-color), var(--frame-color)) top right / var(--frame-size)
+        var(--frame-line),
+      linear-gradient(var(--frame-color), var(--frame-color)) top right / var(--frame-line)
+        var(--frame-size),
+      linear-gradient(var(--frame-color), var(--frame-color)) bottom left / var(--frame-size)
+        var(--frame-line),
+      linear-gradient(var(--frame-color), var(--frame-color)) bottom left / var(--frame-line)
+        var(--frame-size),
+      linear-gradient(var(--frame-color), var(--frame-color)) bottom right / var(--frame-size)
+        var(--frame-line),
+      linear-gradient(var(--frame-color), var(--frame-color)) bottom right / var(--frame-line)
+        var(--frame-size);
+    background-repeat: no-repeat;
+    padding: 0.75rem;
   }
 }

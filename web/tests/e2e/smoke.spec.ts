@@ -18,8 +18,8 @@ test("an unknown address shows the not-found page", async ({ page }) => {
   await mockApi(page);
   await page.goto("/no/such/page");
   await expect(page.getByRole("heading", { name: "No page at this address" })).toBeVisible();
-  await page.getByRole("link", { name: "Go to the inbox" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to the overview" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   expectNoErrors();
 });
 
@@ -31,4 +31,16 @@ test("the theme switch is remembered", async ({ page }) => {
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("the command palette jumps to a section", async ({ page }) => {
+  const expectNoErrors = trackErrors(page);
+  await mockApi(page);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Command" }).fill("warr");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Warranties" })).toBeVisible();
+  expectNoErrors();
 });

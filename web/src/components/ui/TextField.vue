@@ -27,7 +27,7 @@ const id = useId();
 
 <template>
   <div class="grid gap-1.5">
-    <label :for="id" class="text-sm font-semibold text-ink">{{ props.label }}</label>
+    <label :for="id" class="text-sm font-semibold text-text">{{ props.label }}</label>
     <input
       :id="id"
       v-model="model"
@@ -37,8 +37,8 @@ const id = useId();
       :minlength="props.minlength"
       :maxlength="props.maxlength"
       :aria-describedby="props.hint ? `${id}-hint` : undefined"
-      class="min-h-11 w-full rounded-control border border-board-edge bg-paper px-3 text-[0.9375rem] text-ink placeholder:text-ink-faint focus-visible:border-carbon-bright"
+      class="min-h-11 w-full rounded-control border border-border-strong bg-surface px-3 text-[0.9375rem] text-text placeholder:text-muted focus-visible:border-primary"
     />
-    <p v-if="props.hint" :id="`${id}-hint`" class="text-sm text-ink-soft">{{ props.hint }}</p>
+    <p v-if="props.hint" :id="`${id}-hint`" class="text-sm text-muted">{{ props.hint }}</p>
   </div>
 </template>

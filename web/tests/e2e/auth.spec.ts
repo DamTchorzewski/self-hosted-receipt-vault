@@ -49,7 +49,7 @@ test("the first account is created from the sign-in page", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("at least 10 characters");
   await page.getByLabel("Password").fill("correct horse battery");
   await page.getByRole("button", { name: "Create the account" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Overview" })).toBeVisible();
   expectNoErrors();
 });
 

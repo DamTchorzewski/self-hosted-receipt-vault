@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** What went wrong with a form, in the rubber-stamp colour; announced to screen readers. */
+/** What went wrong with a form, in the rubber-danger colour; announced to screen readers. */
 defineProps<{ message?: string | null }>();
 </script>
 
@@ -7,7 +7,7 @@ defineProps<{ message?: string | null }>();
   <p
     v-if="message"
     role="alert"
-    class="rounded-control border-l-4 border-stamp bg-stamp-wash px-3 py-2 text-sm text-ink"
+    class="rounded-control border-l-4 border-danger bg-danger-wash px-3 py-2 text-sm text-text"
   >
     {{ message }}
   </p>

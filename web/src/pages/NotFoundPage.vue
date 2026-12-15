@@ -11,8 +11,8 @@ import EmptyState from "@/components/EmptyState.vue";
   >
     <RouterLink
       to="/"
-      class="font-semibold text-carbon underline underline-offset-4 hover:text-carbon-bright"
-      >Go to the inbox</RouterLink
+      class="font-semibold text-primary underline underline-offset-4 hover:text-primary"
+      >Go to the overview</RouterLink
     >
   </EmptyState>
 </template>

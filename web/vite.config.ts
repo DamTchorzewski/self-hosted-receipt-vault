@@ -18,8 +18,8 @@ export default defineConfig({
         name: "OwnLedger",
         short_name: "OwnLedger",
         description: "Receipts, warranties and the things you own.",
-        theme_color: "#1f3a5f",
-        background_color: "#e4e9ed",
+        theme_color: "#171512",
+        background_color: "#0f0e0c",
         display: "standalone",
         start_url: "/",
         icons: [

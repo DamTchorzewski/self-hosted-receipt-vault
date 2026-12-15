@@ -18,7 +18,7 @@ const owner = computed(() => space.value?.role === "OWNER");
     title="Settings"
     lead="Your account, your spaces and who can see them, and tokens for scripts."
   />
-  <div v-if="me.data.value">
+  <div v-if="me.data.value" class="grid gap-5">
     <AccountSettings :me="me.data.value" />
     <SpaceSettings v-if="space" :space="space" :owner="owner" />
     <MembersSettings v-if="space" :space="space" :owner="owner" :me="me.data.value" />
