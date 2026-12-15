@@ -87,6 +87,12 @@ class Document {
     /** Where the lines of the first page are (JSON of {@link OcrLayout} without its text), or null. */
     private @Nullable String layout;
 
+    /** The Polish dictionary forms of the words in the title, tags and text ({@link Lemmas}), for search. */
+    private @Nullable String lemmas;
+
+    /** False for documents from before lemmas were kept, until the start-up pass ({@link LemmaBackfill}). */
+    private boolean lemmatized;
+
     @Column(name = "has_thumbnail")
     private boolean hasThumbnail;
 
@@ -156,6 +162,7 @@ class Document {
         this.textSource = source;
         this.content = text;
         this.layout = layout;
+        relemmatize();
         this.pageCount = pages;
         this.hasThumbnail = thumbnail;
         this.status = Status.READY;
@@ -176,6 +183,7 @@ class Document {
 
     void retitle(String title) {
         this.title = title.strip();
+        relemmatize();
     }
 
     void classify(Kind kind) {
@@ -184,6 +192,13 @@ class Document {
 
     void tag(List<String> tags) {
         this.tags = new ArrayList<>(tags);
+        relemmatize();
+    }
+
+    /** Called when the title, the tags or the text change, and for documents read before lemmas were kept. */
+    void relemmatize() {
+        this.lemmas = Lemmas.of(title, String.join(" ", tags), content);
+        this.lemmatized = true;
     }
 
     UUID id() {
@@ -236,6 +251,10 @@ class Document {
 
     @Nullable String layout() {
         return layout;
+    }
+
+    @Nullable String lemmas() {
+        return lemmatized ? lemmas : null;
     }
 
     boolean hasThumbnail() {

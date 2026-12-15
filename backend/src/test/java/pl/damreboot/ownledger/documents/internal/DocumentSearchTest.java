@@ -8,8 +8,8 @@ class DocumentSearchTest {
 
     @Test
     void turnsWordsIntoAPrefixQuery() {
-        assertThat(DocumentSearch.prefixQuery("Piła  łańcuch!")).isEqualTo("piła:* & łańcuch:*");
-        assertThat(DocumentSearch.prefixQuery("INV-2026")).isEqualTo("inv:* & 2026:*");
+        assertThat(DocumentSearch.prefixQuery("Piła  łańcuch!")).isEqualTo("(piła:* | pić) & łańcuch:*");
+        assertThat(DocumentSearch.prefixQuery("XQ-2026")).isEqualTo("xq:* & 2026:*");
     }
 
     @Test

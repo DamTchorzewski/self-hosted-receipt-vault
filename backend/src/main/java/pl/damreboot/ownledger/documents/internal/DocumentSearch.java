@@ -22,7 +22,8 @@ import pl.damreboot.ownledger.shared.SpaceId;
  * starts from {@code space_id = :space}.
  *
  * <p>A query matches words by prefix, without accents ({@code "pila"} finds "piła", {@code "biedr"} finds "Biedronka"),
- * and English words also by stem ({@code "batteries"} finds "battery").
+ * English words also by stem ({@code "batteries"} finds "battery"), and Polish words in any form through their
+ * dictionary forms ({@code "piłę"} finds "piły"; {@link Lemmas}).
  */
 @Component
 class DocumentSearch {
@@ -146,7 +147,26 @@ class DocumentSearch {
         while (matcher.find() && words.size() < MAX_WORDS) {
             words.add(matcher.group());
         }
-        return words.isEmpty() ? null : words.stream().map(w -> w + ":*").collect(Collectors.joining(" & "));
+        return words.isEmpty()
+                ? null
+                : words.stream().map(DocumentSearch::anyForm).collect(Collectors.joining(" & "));
+    }
+
+    /**
+     * A word by prefix, or any of its Polish dictionary forms: documents index the forms of their words, so "piłę"
+     * finds "piły" through "piła". Forms are letters only, so they are safe inside the query.
+     */
+    private static String anyForm(String word) {
+        if (word.length() < Lemmas.MIN_LETTERS) {
+            return word + ":*";
+        }
+        var forms = Lemmas.forWord(word).stream()
+                .filter(lemma -> !lemma.equals(word) && WORD.matcher(lemma).matches())
+                .toList();
+        if (forms.isEmpty()) {
+            return word + ":*";
+        }
+        return "(" + word + ":* | " + String.join(" | ", forms) + ")";
     }
 
     private static DocumentSummary row(ResultSet rs) throws SQLException {
