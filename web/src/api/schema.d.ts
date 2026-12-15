@@ -494,6 +494,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/spaces/{spaceId}/search/semantic": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Documents by meaning, e.g. "the drill I bought last spring" (needs the local model) */
+    get: operations["searchByMeaning"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/spaces/{spaceId}/members": {
     parameters: {
       query?: never;
@@ -537,6 +554,40 @@ export interface paths {
     };
     /** Documents whose details wait for a member, newest first */
     get: operations["extractionsToReview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/spaces/{spaceId}/exports/items.zip": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A ZIP with the summary PDF and every document of the items, for a claim or a sale */
+    get: operations["exportItemsZip"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/spaces/{spaceId}/exports/items.pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The summary PDF of the items alone, for a claim or a sale */
+    get: operations["exportItemsPdf"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1132,6 +1183,30 @@ export interface components {
       name: string;
       version: string;
       capabilities: components["schemas"]["CapabilityStatus"][];
+    };
+    Hit: {
+      /** Format: uuid */
+      id: string;
+      title: string;
+      snippet?: string;
+      /** Format: date */
+      datedOn?: string;
+      /** Format: double */
+      score: number;
+    };
+    Results: {
+      available: boolean;
+      when?: components["schemas"]["When"];
+      results: components["schemas"]["Hit"][];
+      /** Format: int64 */
+      waiting: number;
+    };
+    When: {
+      /** Format: date */
+      from: string;
+      /** Format: date */
+      to: string;
+      label: string;
     };
     ItemList: {
       items: components["schemas"]["ItemSummary"][];
@@ -2365,6 +2440,30 @@ export interface operations {
       };
     };
   };
+  searchByMeaning: {
+    parameters: {
+      query: {
+        q: string;
+      };
+      header?: never;
+      path: {
+        spaceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Results"];
+        };
+      };
+    };
+  };
   members: {
     parameters: {
       query?: never;
@@ -2429,6 +2528,56 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReviewQueue"];
+        };
+      };
+    };
+  };
+  exportItemsZip: {
+    parameters: {
+      query: {
+        item: string[];
+        purpose?: "CLAIM" | "SALE";
+      };
+      header?: never;
+      path: {
+        spaceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/zip": string;
+        };
+      };
+    };
+  };
+  exportItemsPdf: {
+    parameters: {
+      query: {
+        item: string[];
+        purpose?: "CLAIM" | "SALE";
+      };
+      header?: never;
+      path: {
+        spaceId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
         };
       };
     };
