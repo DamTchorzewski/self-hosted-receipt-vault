@@ -38,7 +38,12 @@ class DocumentContentsAdapter implements DocumentContents {
     public Optional<Text> text(SpaceId spaceId, UUID documentId) {
         return documents
                 .findByIdAndSpaceId(documentId, spaceId)
-                .map(d -> new Text(d.title(), d.content(), d.contentType(), d.textSource() == Document.TextSource.OCR));
+                .map(d -> new Text(
+                        d.title(),
+                        d.content(),
+                        d.contentType(),
+                        d.textSource() == Document.TextSource.OCR,
+                        d.uploadedAt()));
     }
 
     @Override
@@ -65,6 +70,14 @@ class DocumentContentsAdapter implements DocumentContents {
         } finally {
             Files.deleteIfExists(file);
         }
+    }
+
+    @Override
+    public Optional<Original> original(SpaceId spaceId, UUID documentId) {
+        return documents.findByIdAndSpaceId(documentId, spaceId).map(d -> {
+            var key = d.originalKey();
+            return new Original(d.title(), d.originalName(), d.contentType(), d.sizeBytes(), () -> blobs.open(key));
+        });
     }
 
     @Override

@@ -1,5 +1,6 @@
 package pl.damreboot.ownledger.warranties.internal;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -16,6 +17,8 @@ interface Coverages extends Repository<Coverage, UUID> {
     Optional<Coverage> findByIdAndSpaceId(UUID id, SpaceId spaceId);
 
     List<Coverage> findBySpaceIdOrderByEndsOnAsc(SpaceId spaceId);
+
+    List<Coverage> findBySpaceIdAndItemIdIn(SpaceId spaceId, Collection<UUID> itemIds);
 
     Optional<Coverage> findBySpaceIdAndDocumentIdAndKindAndSource(
             SpaceId spaceId, UUID documentId, CoverageKind kind, Coverage.Source source);

@@ -1,6 +1,8 @@
 package pl.damreboot.ownledger.documents.api;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
@@ -23,11 +25,28 @@ public interface DocumentContents {
     /** The titles of the documents of a space among {@code documentIds}; missing ones are left out. */
     Map<UUID, String> titles(SpaceId spaceId, Collection<UUID> documentIds);
 
+    /** The original file of a document as it was uploaded; empty when there is no such document in the space. */
+    Optional<Original> original(SpaceId spaceId, UUID documentId);
+
+    /**
+     * An uploaded file.
+     *
+     * @param open opens the file for reading; the caller closes the stream
+     */
+    record Original(String title, String fileName, String contentType, long sizeBytes, Opener open) {}
+
+    /** Opens a stored file. */
+    @FunctionalInterface
+    interface Opener {
+        InputStream open() throws IOException;
+    }
+
     /**
      * A document's title and text.
      *
      * @param content the text read from the document; {@code null} when it has none
      * @param fromOcr the text was read with OCR, so letters and digits may be misread
+     * @param uploadedAt when it was added to the space
      */
-    record Text(String title, @Nullable String content, String contentType, boolean fromOcr) {}
+    record Text(String title, @Nullable String content, String contentType, boolean fromOcr, Instant uploadedAt) {}
 }
