@@ -46,7 +46,7 @@ test("a document's title, kind and tags are edited and saved", async ({ page }) 
   await expect(
     page.getByRole("heading", { level: 1, name: "Cordless drill invoice" }),
   ).toBeVisible();
-  await expect(page.getByText("Harbour Lane Hardware Ltd")).toBeVisible();
+  await expect(page.locator("pre")).toContainText("Harbour Lane Hardware Ltd");
   await expect(page.getByText("From the PDF's own text")).toBeVisible();
 
   await page.getByLabel("Title").fill("Drill, 18 V");

@@ -1,17 +1,19 @@
 <script setup lang="ts">
 /**
- * Where documents come in: the drop zone (and the phone camera), then what is still being read or could not be read,
- * then what came in last.
+ * Where documents come in: the drop zone (and the phone camera), then the details waiting for review, what is still
+ * being read or could not be read, then what came in last.
  */
 import { Inbox } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { useMe } from "@/api/account";
 import { useDocuments } from "@/api/documents";
+import { useToReview } from "@/api/extraction";
 import EmptyState from "@/components/EmptyState.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import DocumentRow from "@/components/documents/DocumentRow.vue";
 import UploadZone from "@/components/documents/UploadZone.vue";
+import ReviewRow from "@/components/extraction/ReviewRow.vue";
 import { useCurrentSpace } from "@/lib/space";
 
 const me = useMe();
@@ -22,6 +24,8 @@ const canEdit = computed(() => space.value !== undefined && space.value.role !==
 const recent = useDocuments(spaceId, ref({}), 12);
 const items = computed(() => recent.data.value?.pages[0]?.items ?? []);
 const attention = computed(() => items.value.filter((d) => d.status !== "READY"));
+const review = useToReview(spaceId);
+const toReview = computed(() => review.data.value?.items ?? []);
 const done = computed(() => items.value.filter((d) => d.status === "READY").slice(0, 6));
 </script>
 
@@ -35,7 +39,7 @@ const done = computed(() => items.value.filter((d) => d.status === "READY").slic
     "
   />
 
-  <div v-if="spaceId" class="grid gap-10">
+  <div v-if="spaceId" class="grid grid-cols-[minmax(0,1fr)] gap-10">
     <UploadZone v-if="canEdit" :space-id="spaceId" />
     <EmptyState
       v-else
@@ -43,6 +47,21 @@ const done = computed(() => items.value.filter((d) => d.status === "READY").slic
       body="You can read everything in this space. Ask an owner to make you an editor to add receipts and documents."
       :icon="Inbox"
     />
+
+    <section v-if="toReview.length" aria-labelledby="review-title">
+      <div class="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id="review-title" class="text-lg font-bold">To review</h2>
+        <p class="figures text-sm text-muted">
+          {{ review.data.value?.total }}
+          {{ review.data.value?.total === 1 ? "document" : "documents" }}
+        </p>
+      </div>
+      <ul
+        class="divide-y divide-border overflow-hidden rounded-panel border border-border bg-surface"
+      >
+        <ReviewRow v-for="item in toReview" :key="item.documentId" :item="item" />
+      </ul>
+    </section>
 
     <section v-if="attention.length" aria-labelledby="attention-title">
       <h2 id="attention-title" class="mb-3 text-lg font-bold">Being read or not read</h2>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * One document: its first page in the scan frame (steel while it is being read, closing in once when reading ends),
- * the title, kind and tags to edit, the text that was read, and the file itself.
+ * the details read from it to review (shop, date, total, lines), the title, kind and tags to edit, the text that was
+ * read, and the file itself.
  */
 import { ArrowLeft, Download, ExternalLink, FileQuestion, RotateCw, Trash2 } from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
@@ -20,6 +21,7 @@ import {
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import DocumentStatusBadge from "@/components/documents/DocumentStatusBadge.vue";
+import ExtractionPanel from "@/components/extraction/ExtractionPanel.vue";
 import DocumentThumb from "@/components/documents/DocumentThumb.vue";
 import TagEditor from "@/components/documents/TagEditor.vue";
 import Button from "@/components/ui/Button.vue";
@@ -70,6 +72,12 @@ watch(
   },
   { immediate: true },
 );
+
+/** The details are read after the text, and the local AI can take minutes: a page opened soon after waits for them. */
+const readLately = computed(() => {
+  const at = document.data.value?.processedAt;
+  return at !== undefined && Date.now() - Date.parse(at) < 10 * 60_000;
+});
 
 const dirty = computed(() => {
   const value = document.data.value;
@@ -192,10 +200,19 @@ async function destroy(): Promise<void> {
         </Button>
       </div>
 
+      <ExtractionPanel
+        v-if="document.data.value.status !== 'FAILED'"
+        :space-id="spaceId"
+        :document-id="id"
+        :waiting="document.data.value.status === 'PROCESSING' || justRead || readLately"
+        :can-edit="canEdit"
+      />
+
+      <h2 v-if="canEdit" id="filing-title" class="mb-3 text-lg font-bold">How it is filed</h2>
       <form
         v-if="canEdit"
         class="grid gap-5 rounded-panel border border-border bg-surface p-5"
-        aria-label="Document details"
+        aria-labelledby="filing-title"
         @submit.prevent="save"
       >
         <TextField v-model="title" label="Title" :maxlength="200" />

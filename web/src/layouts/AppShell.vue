@@ -4,6 +4,7 @@ import { computed, ref } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import CommandPalette from "@/components/CommandPalette.vue";
 import SpaceSwitcher from "@/components/SpaceSwitcher.vue";
+import SystemStatus from "@/components/SystemStatus.vue";
 import ThemeToggle from "@/components/ThemeToggle.vue";
 import Wordmark from "@/components/Wordmark.vue";
 import { useMe, useSignOut } from "@/api/account";
@@ -59,10 +60,7 @@ async function leave() {
         >
       </button>
 
-      <p class="hidden items-center gap-2 text-sm xl:flex" role="status">
-        <span class="size-2 rounded-full bg-success" aria-hidden="true" />
-        <span class="text-muted">Running</span>
-      </p>
+      <SystemStatus />
       <RouterLink
         to="/inbox"
         class="hidden h-10 items-center gap-2 rounded-control bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary transition-[filter] duration-150 hover:brightness-110 sm:inline-flex"
