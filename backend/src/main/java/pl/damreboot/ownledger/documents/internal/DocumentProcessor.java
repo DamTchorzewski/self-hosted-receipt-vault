@@ -64,7 +64,12 @@ class DocumentProcessor {
             }
             update(spaceId, documentId, stored -> {
                 stored.read(
-                        result.source(), result.text(), result.pages(), result.thumbnail() != null, clock.instant());
+                        result.source(),
+                        result.text(),
+                        Layouts.write(result.layout()),
+                        result.pages(),
+                        result.thumbnail() != null,
+                        clock.instant());
                 events.publishEvent(new DocumentRead(spaceId, documentId));
             });
         } catch (Unreadable e) {

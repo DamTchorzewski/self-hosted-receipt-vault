@@ -45,8 +45,9 @@ class Ocr {
         return found;
     }
 
-    String read(Path image) throws IOException {
-        var process = start(List.of(reading.command(), image.toString(), "stdout", "-l", reading.languages()));
+    /** The text of the image and where each line is (Tesseract's TSV output). */
+    OcrLayout read(Path image) throws IOException {
+        var process = start(List.of(reading.command(), image.toString(), "stdout", "-l", reading.languages(), "tsv"));
         var output = CompletableFuture.supplyAsync(() -> readAll(process.getInputStream()), Thread::startVirtualThread);
         try {
             if (!process.waitFor(reading.timeout().toMillis(), TimeUnit.MILLISECONDS)) {
@@ -56,7 +57,7 @@ class Ocr {
             if (process.exitValue() != 0) {
                 throw new IOException("tesseract ended with exit code " + process.exitValue());
             }
-            return output.get();
+            return OcrLayout.parse(output.get());
         } catch (InterruptedException e) {
             process.destroyForcibly();
             Thread.currentThread().interrupt();

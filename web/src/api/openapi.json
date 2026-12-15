@@ -3262,6 +3262,9 @@
           },
           "failure": {
             "type": "string"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/Layout"
           }
         },
         "required": [
@@ -3277,6 +3280,51 @@
           "title",
           "uploadedAt"
         ]
+      },
+      "Layout": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScanLine"
+            }
+          }
+        },
+        "required": ["height", "lines", "width"]
+      },
+      "ScanLine": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "x": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "y": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "w": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "h": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["h", "text", "w", "x", "y"]
       },
       "TokenRequest": {
         "type": "object",

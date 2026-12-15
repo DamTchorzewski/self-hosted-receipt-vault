@@ -1086,6 +1086,25 @@ export interface components {
       processedAt?: string;
       content?: string;
       failure?: string;
+      layout?: components["schemas"]["Layout"];
+    };
+    Layout: {
+      /** Format: int32 */
+      width: number;
+      /** Format: int32 */
+      height: number;
+      lines: components["schemas"]["ScanLine"][];
+    };
+    ScanLine: {
+      text: string;
+      /** Format: int32 */
+      x: number;
+      /** Format: int32 */
+      y: number;
+      /** Format: int32 */
+      w: number;
+      /** Format: int32 */
+      h: number;
     };
     TokenRequest: {
       name: string;

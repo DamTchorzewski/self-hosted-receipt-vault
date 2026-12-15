@@ -74,7 +74,9 @@ class DocumentService {
             /* the text read from the file */
             @Nullable String content,
             /* why reading failed, for people */
-            @Nullable String failure) {
+            @Nullable String failure,
+            /* where the lines of the first page are, to mark them on the thumbnail */
+            Layouts.@Nullable Layout layout) {
 
         static DocumentDetail of(Document d) {
             return new DocumentDetail(
@@ -93,7 +95,8 @@ class DocumentService {
                     d.uploadedAt(),
                     d.processedAt(),
                     d.content(),
-                    d.failure());
+                    d.failure(),
+                    Layouts.read(d.layout()));
         }
     }
 
