@@ -28,6 +28,7 @@ Thumbs.db
 
 # local data of `pnpm dev` and docker compose bind mounts
 /data/
+/backend/data/
 
 # local working files (renders, exports, archives, notes): never committed, same in every project
 /.scratch/

@@ -27,7 +27,8 @@ RUN --mount=type=cache,id=gradle,target=/root/.gradle \
     sh gradlew --no-daemon -q :backend:bootJar -PwebDist=/web-dist \
     && java -Djarmode=tools -jar backend/build/libs/ownledger.jar extract --layers --launcher --destination /app
 
-# 3. The runtime: a JRE, curl for the health check, a non-root user.
+# 3. The runtime: a JRE, curl for the health check, Tesseract with Polish and English for OCR (ADR 0007),
+#    a non-root user.
 FROM eclipse-temurin:25.0.5.1_2-jre-noble
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="OwnLedger" \
@@ -37,7 +38,7 @@ LABEL org.opencontainers.image.title="OwnLedger" \
       org.opencontainers.image.vendor="DamReboot IT Damian Chabracki" \
       org.opencontainers.image.version="${VERSION}"
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends curl \
+    && apt-get install -y --no-install-recommends curl tesseract-ocr tesseract-ocr-pol tesseract-ocr-eng \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 ownledger \
     && useradd --system --uid 10001 --gid ownledger --home-dir /app --shell /usr/sbin/nologin ownledger \

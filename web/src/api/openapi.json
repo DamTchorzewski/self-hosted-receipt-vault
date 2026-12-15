@@ -18,6 +18,10 @@
       "description": "What the instance is and can do"
     },
     {
+      "name": "Documents",
+      "description": "Receipts, invoices and other files of a space, their text and tags"
+    },
+    {
       "name": "Account",
       "description": "The signed-in user, their spaces and API tokens"
     }
@@ -145,6 +149,182 @@
           }
         },
         "x-space-role": "OWNER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "Documents of the space, newest first, or the best matches of a full-text query",
+        "operationId": "listDocuments",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "maxLength": 200,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["RECEIPT", "INVOICE", "WARRANTY", "MANUAL", "OTHER"]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["PROCESSING", "READY", "FAILED"]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 24,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPage"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "post": {
+        "tags": ["Documents"],
+        "summary": "Upload a file (PDF, JPEG, PNG, TIFF, WebP); its text is read in the background",
+        "description": "409 `document-exists` with `documentId` when the same file is in the space already.",
+        "operationId": "uploadDocument",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}/read": {
+      "post": {
+        "tags": ["Documents"],
+        "summary": "Read the file again (text, OCR, thumbnail)",
+        "operationId": "readDocumentAgain",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
       }
     },
     "/api/me/tokens": {
@@ -468,6 +648,125 @@
         "x-space-role": "OWNER"
       }
     },
+    "/api/spaces/{spaceId}/documents/{documentId}": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "A document with the text read from it",
+        "operationId": "getDocument",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "delete": {
+        "tags": ["Documents"],
+        "summary": "Delete a document and its files",
+        "operationId": "deleteDocument",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "EDITOR"
+      },
+      "patch": {
+        "tags": ["Documents"],
+        "summary": "Change the title, kind or tags",
+        "operationId": "changeDocument",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
     "/api/me": {
       "get": {
         "tags": ["Account"],
@@ -558,6 +857,131 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/MemberView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}/thumbnail": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "A JPEG preview of the first page or the photo",
+        "operationId": "documentThumbnail",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}/file": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "The original file; `download=true` asks the browser to save it",
+        "operationId": "documentFile",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/tags": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "The tags used in the space, most used first",
+        "operationId": "documentTags",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagCount"
                   }
                 }
               }
@@ -797,6 +1221,83 @@
         },
         "required": ["invitation", "token"]
       },
+      "DocumentDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["RECEIPT", "INVOICE", "WARRANTY", "MANUAL", "OTHER"]
+          },
+          "originalName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PROCESSING", "READY", "FAILED"]
+          },
+          "pageCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "textSource": {
+            "type": "string",
+            "enum": ["TEXT_LAYER", "OCR", "NONE"]
+          },
+          "hasThumbnail": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content": {
+            "type": "string"
+          },
+          "failure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentType",
+          "hasThumbnail",
+          "id",
+          "kind",
+          "originalName",
+          "sha256",
+          "sizeBytes",
+          "status",
+          "tags",
+          "title",
+          "uploadedAt"
+        ]
+      },
       "TokenRequest": {
         "type": "object",
         "properties": {
@@ -972,6 +1473,30 @@
         },
         "required": ["displayName", "email", "joinedAt", "role", "userId"]
       },
+      "DocumentChange": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["RECEIPT", "INVOICE", "WARRANTY", "MANUAL", "OTHER"]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            "maxItems": 20,
+            "minItems": 0
+          }
+        }
+      },
       "ProfileChange": {
         "type": "object",
         "properties": {
@@ -994,6 +1519,105 @@
           }
         },
         "required": ["name", "version"]
+      },
+      "DocumentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": ["items", "total"]
+      },
+      "DocumentSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["RECEIPT", "INVOICE", "WARRANTY", "MANUAL", "OTHER"]
+          },
+          "originalName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PROCESSING", "READY", "FAILED"]
+          },
+          "pageCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "textSource": {
+            "type": "string",
+            "enum": ["TEXT_LAYER", "OCR", "NONE"]
+          },
+          "hasThumbnail": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snippet": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentType",
+          "hasThumbnail",
+          "id",
+          "kind",
+          "originalName",
+          "sizeBytes",
+          "status",
+          "tags",
+          "title",
+          "uploadedAt"
+        ]
+      },
+      "TagCount": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": ["count", "name"]
       },
       "InvitationPreview": {
         "type": "object",

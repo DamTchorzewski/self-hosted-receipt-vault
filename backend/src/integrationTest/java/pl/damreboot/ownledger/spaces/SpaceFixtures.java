@@ -13,16 +13,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * Accounts, spaces and API tokens written straight to the database, so a test can set up dozens of them without paying
  * for an Argon2 hash or a sign-in each.
  */
-final class SpaceFixtures {
+public final class SpaceFixtures {
 
     private final JdbcTemplate jdbc;
 
-    SpaceFixtures(JdbcTemplate jdbc) {
+    public SpaceFixtures(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
     /** A user without a password, signed in by the returned API token. */
-    Caller user(String name) {
+    public Caller user(String name) {
         var id = UUID.randomUUID();
         jdbc.update(
                 "insert into user_account (id, email, display_name, created_at) values (?, ?, ?, ?)",
@@ -42,14 +42,14 @@ final class SpaceFixtures {
         return new Caller(id, secret);
     }
 
-    UUID space(String name, Caller owner) {
+    public UUID space(String name, Caller owner) {
         var id = UUID.randomUUID();
         jdbc.update("insert into space (id, name, currency, created_at) values (?, ?, 'PLN', ?)", id, name, now());
         member(id, owner, "OWNER");
         return id;
     }
 
-    void member(UUID spaceId, Caller caller, String role) {
+    public void member(UUID spaceId, Caller caller, String role) {
         jdbc.update(
                 "insert into membership (space_id, user_id, role, joined_at) values (?, ?, ?, ?)",
                 spaceId,
@@ -58,8 +58,8 @@ final class SpaceFixtures {
                 now());
     }
 
-    record Caller(UUID id, String token) {
-        String bearer() {
+    public record Caller(UUID id, String token) {
+        public String bearer() {
             return "Bearer " + token;
         }
     }

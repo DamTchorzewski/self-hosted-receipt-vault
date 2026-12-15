@@ -56,6 +56,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/spaces/{spaceId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documents of the space, newest first, or the best matches of a full-text query */
+        get: operations["listDocuments"];
+        put?: never;
+        /**
+         * Upload a file (PDF, JPEG, PNG, TIFF, WebP); its text is read in the background
+         * @description 409 `document-exists` with `documentId` when the same file is in the space already.
+         */
+        post: operations["uploadDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/documents/{documentId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the file again (text, OCR, thumbnail) */
+        post: operations["readDocumentAgain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/tokens": {
         parameters: {
             query?: never;
@@ -179,6 +217,25 @@ export interface paths {
         patch: operations["changeRole"];
         trace?: never;
     };
+    "/api/spaces/{spaceId}/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A document with the text read from it */
+        get: operations["getDocument"];
+        put?: never;
+        post?: never;
+        /** Delete a document and its files */
+        delete: operations["deleteDocument"];
+        options?: never;
+        head?: never;
+        /** Change the title, kind or tags */
+        patch: operations["changeDocument"];
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -223,6 +280,57 @@ export interface paths {
         };
         /** The members of a space */
         get: operations["members"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/documents/{documentId}/thumbnail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A JPEG preview of the first page or the photo */
+        get: operations["documentThumbnail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/documents/{documentId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The original file; `download=true` asks the browser to save it */
+        get: operations["documentFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/documents/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The tags used in the space, most used first */
+        get: operations["documentTags"];
         put?: never;
         post?: never;
         delete?: never;
@@ -356,6 +464,32 @@ export interface components {
             invitation: components["schemas"]["InvitationView"];
             token: string;
         };
+        DocumentDetail: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @enum {string} */
+            kind: "RECEIPT" | "INVOICE" | "WARRANTY" | "MANUAL" | "OTHER";
+            originalName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            sha256: string;
+            /** @enum {string} */
+            status: "PROCESSING" | "READY" | "FAILED";
+            /** Format: int32 */
+            pageCount?: number;
+            /** @enum {string} */
+            textSource?: "TEXT_LAYER" | "OCR" | "NONE";
+            hasThumbnail: boolean;
+            tags: string[];
+            /** Format: date-time */
+            uploadedAt: string;
+            /** Format: date-time */
+            processedAt?: string;
+            content?: string;
+            failure?: string;
+        };
         TokenRequest: {
             name: string;
             /** Format: int32 */
@@ -416,12 +550,52 @@ export interface components {
             /** Format: date-time */
             joinedAt: string;
         };
+        DocumentChange: {
+            title?: string;
+            /** @enum {string} */
+            kind?: "RECEIPT" | "INVOICE" | "WARRANTY" | "MANUAL" | "OTHER";
+            tags?: string[];
+        };
         ProfileChange: {
             displayName: string;
         };
         SystemInfo: {
             name: string;
             version: string;
+        };
+        DocumentPage: {
+            items: components["schemas"]["DocumentSummary"][];
+            /** Format: int64 */
+            total: number;
+        };
+        DocumentSummary: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            /** @enum {string} */
+            kind: "RECEIPT" | "INVOICE" | "WARRANTY" | "MANUAL" | "OTHER";
+            originalName: string;
+            contentType: string;
+            /** Format: int64 */
+            sizeBytes: number;
+            /** @enum {string} */
+            status: "PROCESSING" | "READY" | "FAILED";
+            /** Format: int32 */
+            pageCount?: number;
+            /** @enum {string} */
+            textSource?: "TEXT_LAYER" | "OCR" | "NONE";
+            hasThumbnail: boolean;
+            tags: string[];
+            /** Format: date-time */
+            uploadedAt: string;
+            /** Format: date-time */
+            processedAt?: string;
+            snippet?: string;
+        };
+        TagCount: {
+            name: string;
+            /** Format: int64 */
+            count: number;
         };
         InvitationPreview: {
             spaceName: string;
@@ -539,6 +713,87 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NewInvitation"];
+                };
+            };
+        };
+    };
+    listDocuments: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                tag?: string | null;
+                kind?: "RECEIPT" | "INVOICE" | "WARRANTY" | "MANUAL" | "OTHER" | null;
+                status?: "PROCESSING" | "READY" | "FAILED" | null;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentPage"];
+                };
+            };
+        };
+    };
+    uploadDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDetail"];
+                };
+            };
+        };
+    };
+    readDocumentAgain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDetail"];
                 };
             };
         };
@@ -791,6 +1046,77 @@ export interface operations {
             };
         };
     };
+    getDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDetail"];
+                };
+            };
+        };
+    };
+    deleteDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentDetail"];
+                };
+            };
+        };
+    };
     me: {
         parameters: {
             query?: never;
@@ -873,6 +1199,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberView"][];
+                };
+            };
+        };
+    };
+    documentThumbnail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    documentFile: {
+        parameters: {
+            query?: {
+                download?: boolean;
+            };
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    documentTags: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TagCount"][];
                 };
             };
         };

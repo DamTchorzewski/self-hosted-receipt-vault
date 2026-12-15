@@ -24,7 +24,19 @@ testing {
         register<JvmTestSuite>("integrationTest") {
             useJUnitJupiter()
             dependencies { implementation(project()) }
-            targets { all { testTask.configure { shouldRunAfter(tasks.named("test")) } } }
+            targets {
+                all {
+                    testTask.configure {
+                        shouldRunAfter(tasks.named("test"))
+                        // Files of the tests stay in the build directory; the job queue looks for work every second.
+                        systemProperty(
+                            "ownledger.storage.path",
+                            layout.buildDirectory.dir("it-blobs").get().asFile.absolutePath,
+                        )
+                        systemProperty("db-scheduler.polling-interval", "1s")
+                    }
+                }
+            }
         }
     }
 }
@@ -40,6 +52,7 @@ dependencies {
         platform(SpringBootPlugin.BOM_COORDINATES),
         platform(libs.spring.ai.bom),
         platform(libs.spring.modulith.bom),
+        platform(libs.aws.sdk.bom),
     )
     boms.forEach {
         implementation(it)
@@ -64,6 +77,15 @@ dependencies {
     implementation(libs.jspecify)
     // Argon2id password hashes (Spring Security's Argon2PasswordEncoder needs Bouncy Castle).
     implementation(libs.bouncycastle.bcprov)
+    // Documents (ADR 0007): file type detection, PDF text and rendering, JPEG decoding and photo
+    // orientation (OCR runs the tesseract binary), the S3-compatible blob store, the job queue (ADR 0002).
+    implementation(libs.tika.core)
+    implementation(libs.pdfbox)
+    implementation(libs.twelvemonkeys.jpeg)
+    implementation(libs.twelvemonkeys.webp)
+    implementation(libs.metadata.extractor)
+    implementation("software.amazon.awssdk:s3") { exclude(group = "software.amazon.awssdk", module = "netty-nio-client") }
+    implementation(libs.db.scheduler)
     runtimeOnly("org.postgresql:postgresql")
 
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")
