@@ -39,8 +39,12 @@ never hold the same file twice. Search has to find Polish words typed without di
 ## Consequences
 
 - One container still does everything; the image grows by about 30 MB for Tesseract and its two languages.
-- Polish words are matched by prefix, not by lemma: "pił" finds "piła" and "piłę", "pile" does not. A Polish
-  dictionary (Hunspell files) can replace `simple` later without changing the API.
+- Polish words are matched by prefix: "pił" finds "piła" and "piłę".
+- Update 2026-12-15: Polish words are also matched by lemma. PostgreSQL still has no Polish dictionary, so the
+  app keeps the dictionary forms of each document's words (Morfologik's Polish dictionary, BSD-licensed, used by
+  LanguageTool and Lucene) in a `lemmas` column that feeds the same `tsvector`, and a query word matches its own
+  forms too: "piłę" finds "piły", "łańcuchem" finds "łańcuchy". Words under three letters keep their form (they are
+  mostly abbreviations). The API did not change.
 - OCR quality depends on the photo; the user can always read the original and correct the title and tags.
 - CI installs Tesseract for the integration tests and fails when it is missing (`OWNLEDGER_REQUIRE_OCR`);
   locally the OCR cases are skipped without it.

@@ -104,12 +104,27 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 - Proven by snapshot tests of the PDF text, `ExportsIT` (contents, roles, isolation), `TimePhrasesTest`,
   `SemanticSearchIT` against a fake Ollama, and e2e tests of both.
 
+## Works (scan review and Polish search)
+
+- A camera photo is straightened before upload: the receipt's edges are found on the phone, its four corners
+  can be dragged or moved with the arrow keys, and the photo is warped to a flat rectangle (or sent as taken).
+- The document page draws the scan with every read line outlined and the lines the details came from filled
+  in bronze, with a list of them for screen readers. Line positions come from Tesseract (TSV) and PDF text
+  layers.
+- Search finds Polish words in any form: documents keep the dictionary forms of their words (Morfologik's
+  Polish dictionary), so "piłę" finds "piły" and "łańcuchem" finds "łańcuchy". Older documents get them in a
+  one-off pass at start-up.
+- Proven by `edges.test.ts`, `scan.test.ts`, `OcrLayoutTest`, `LemmasTest`, `LemmaSearchIT`, `DocumentsIT` and
+  e2e tests of the photo review and the marked lines.
+
 ## Next
 
 - M7 launch.
-- Follow-ups: find the edges of a receipt in a camera photo before upload and mark the read lines on the scan
-  (DESIGN.md asks for both; needs word positions from Tesseract); a Polish dictionary for search (ADR 0007);
-  the holdout misses listed in extraction.md.
+
+## Known limits
+
+- The receipts the rules still misread are listed in [extraction.md](extraction.md); the local AI fills most
+  of them, and each can be corrected on the review.
 
 ## Waits for the owner
 
