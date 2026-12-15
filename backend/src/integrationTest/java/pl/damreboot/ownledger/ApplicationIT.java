@@ -41,13 +41,14 @@ class ApplicationIT {
                 .exists();
     }
 
+    /** Signed out, even a path that does not exist answers 401: the API reveals nothing before sign-in. */
     @Test
     void answersUnknownApiPathsWithProblemDetail() {
         http.get()
                 .uri("/api/does-not-exist")
                 .exchange()
                 .expectStatus()
-                .isNotFound()
+                .isUnauthorized()
                 .expectHeader()
                 .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON);
     }
