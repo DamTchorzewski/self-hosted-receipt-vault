@@ -101,6 +101,71 @@ export function sampleDocuments() {
 
 export type SampleDocument = ReturnType<typeof sampleDocuments>[number];
 
+const finding = (
+  value: string,
+  confidence: "HIGH" | "CHECK" | "LOW",
+  source: "RULES" | "AI" | "MEMORY" | "USER",
+  reason: string,
+) => ({ value, confidence, source, reason });
+
+/** The details read from the sample documents: the Polish receipt waits for review, the invoice is confirmed. */
+export function sampleExtractions(): Record<string, Record<string, unknown>> {
+  return {
+    "0193f2a0-0000-7000-8000-0000000000d1": {
+      documentId: "0193f2a0-0000-7000-8000-0000000000d1",
+      status: "TO_REVIEW",
+      lowest: "LOW",
+      method: "RULES_AND_AI",
+      model: "qwen3-vl:4b",
+      extractedAt: "2026-12-10T10:00:20Z",
+      fields: {
+        vendor: finding(
+          "Sklep Narzędziowy Żuraw",
+          "HIGH",
+          "RULES",
+          "The rules and the local AI read the same.",
+        ),
+        taxId: finding("5260250995", "HIGH", "RULES", "A Polish tax id with a valid checksum."),
+        date: finding("2026-12-09", "CHECK", "AI", "Only the local AI read this; check it."),
+        total: finding("707.99", "HIGH", "RULES", "The rules and the local AI read the same."),
+        currency: finding("PLN", "HIGH", "RULES", "Printed next to the total."),
+        vat: finding("132.39", "LOW", "RULES", "The VAT does not fit the total and the rates."),
+        product: finding(
+          "Piła łańcuchowa",
+          "CHECK",
+          "AI",
+          "Only the local AI read this; check it.",
+        ),
+        warrantyMonths: finding("24", "HIGH", "RULES", "Printed as 24 miesiące gwarancji."),
+        lines: {
+          items: [
+            { name: "Piła łańcuchowa", quantity: "1", unitPrice: "649.00", amount: "649.00" },
+            { name: "Olej do łańcucha 1L", quantity: "2", unitPrice: "29.50", amount: "59.00" },
+          ],
+          confidence: "CHECK",
+          source: "RULES",
+          reason: "The lines add up to 708.00, not the total 707.99.",
+        },
+      },
+    },
+    "0193f2a0-0000-7000-8000-0000000000d2": {
+      documentId: "0193f2a0-0000-7000-8000-0000000000d2",
+      status: "CONFIRMED",
+      lowest: "HIGH",
+      method: "RULES",
+      extractedAt: "2026-12-08T09:00:20Z",
+      confirmedAt: "2026-12-08T09:10:00Z",
+      fields: {
+        vendor: finding("Harbour Lane Hardware Ltd", "HIGH", "USER", "Confirmed by you."),
+        date: finding("2026-12-08", "HIGH", "USER", "Confirmed by you."),
+        total: finding("144.00", "HIGH", "USER", "Confirmed by you."),
+        currency: finding("GBP", "HIGH", "USER", "Confirmed by you."),
+        lines: { items: [], confidence: "LOW", source: "RULES", reason: "No lines were found." },
+      },
+    },
+  };
+}
+
 export interface FakeApi {
   /** The calls the page made, as "METHOD /path". */
   calls: string[];
@@ -108,6 +173,12 @@ export interface FakeApi {
   documents: SampleDocument[];
   /** The bodies of PATCH requests to documents. */
   patches: unknown[];
+  /** The details read from documents, by document id. */
+  extractions: Record<string, Record<string, unknown>>;
+  /** The bodies of PUT requests to extractions. */
+  confirmations: unknown[];
+  /** The answer for the header's status chips. */
+  capabilities: { id: string; label: string; state: "ON" | "OFF" | "PROBLEM"; detail: string }[];
 }
 
 interface Options {
@@ -126,6 +197,22 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
     signedIn: options.signedIn ?? true,
     documents: sampleDocuments(),
     patches: [],
+    extractions: sampleExtractions(),
+    confirmations: [],
+    capabilities: [
+      {
+        id: "ai",
+        label: "Local AI",
+        state: "ON",
+        detail: "qwen3-vl:4b reads the details of documents on this server.",
+      },
+      {
+        id: "ocr",
+        label: "OCR",
+        state: "ON",
+        detail: "Photos and scans are read in Polish and English.",
+      },
+    ],
   };
   const problem = (route: Route, status: number, code: string, detail: string) =>
     route.fulfill({
@@ -147,13 +234,41 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
         json: url.pathname.endsWith("/tags") ? [] : { items: [], total: 0 },
       });
     }
+    if (url.pathname === `/api/spaces/${HOME}/extractions/to-review`) {
+      const items = state.documents
+        .filter((d) => state.extractions[d.id]?.status === "TO_REVIEW")
+        .map((d) => {
+          const e = state.extractions[d.id] as {
+            fields: Record<string, { value: string } | undefined>;
+          } & Record<string, unknown>;
+          return {
+            documentId: d.id,
+            title: d.title,
+            vendor: e.fields.vendor?.value,
+            date: e.fields.date?.value,
+            total: e.fields.total ? Number(e.fields.total.value) : undefined,
+            currency: e.fields.currency?.value,
+            lowest: e.lowest,
+            extractedAt: e.extractedAt,
+          };
+        });
+      return route.fulfill({ json: { items, total: items.length } });
+    }
+    if (url.pathname.startsWith(`/api/spaces/${ADA.spaces[1]?.id}/extractions`)) {
+      return route.fulfill({ json: { items: [], total: 0 } });
+    }
+    if (url.pathname.startsWith(DOCUMENTS_PATH) && url.pathname.includes("/extraction")) {
+      return extraction(route, request.method(), url, body);
+    }
     if (url.pathname.startsWith(DOCUMENTS_PATH)) {
       return documents(route, request.method(), url, body, multipart);
     }
 
     switch (call) {
       case "GET /api/system/info":
-        return route.fulfill({ json: { name: "OwnLedger", version: "0.1.0" } });
+        return route.fulfill({
+          json: { name: "OwnLedger", version: "0.1.0", capabilities: state.capabilities },
+        });
       case "GET /api/auth/options":
         return route.fulfill({
           json: {
@@ -322,6 +437,69 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
     return route.fulfill({ json: document });
   }
 
+  function extraction(
+    route: Route,
+    method: string,
+    url: URL,
+    body: Record<string, unknown> | null,
+  ) {
+    const [, id, , action] = url.pathname.slice(DOCUMENTS_PATH.length).split("/");
+    const current = id ? state.extractions[id] : undefined;
+    if (action === "read") {
+      if (current) current.extractedAt = new Date().toISOString();
+      return route.fulfill({ status: 202, body: "" });
+    }
+    if (method === "PUT" && id) {
+      state.confirmations.push(body);
+      const user = (value: unknown) =>
+        typeof value === "string" || typeof value === "number"
+          ? finding(String(value), "HIGH", "USER", "Typed by you.")
+          : undefined;
+      const b = body ?? {};
+      const confirmed = {
+        documentId: id,
+        status: "CONFIRMED",
+        lowest: "HIGH",
+        method: current?.method ?? "RULES",
+        model: current?.model,
+        extractedAt: current?.extractedAt ?? "2026-12-10T10:00:20Z",
+        confirmedAt: "2026-12-15T12:00:00Z",
+        fields: {
+          vendor: user(b.vendor),
+          taxId: user(b.taxId),
+          number: user(b.number),
+          date: user(b.date),
+          total: user(b.total),
+          currency: user(b.currency),
+          vat: user(b.vat),
+          warrantyMonths: user(b.warrantyMonths),
+          product: user(b.product),
+          serialNumber: user(b.serialNumber),
+          lines: {
+            items: (b.lines as unknown[] | undefined) ?? [],
+            confidence: "HIGH",
+            source: "USER",
+            reason: "Confirmed by you.",
+          },
+        },
+      };
+      state.extractions[id] = confirmed;
+      return route.fulfill({ json: confirmed });
+    }
+    if (!current) {
+      return route.fulfill({
+        status: 404,
+        contentType: "application/problem+json",
+        json: {
+          status: 404,
+          code: "extraction-not-found",
+          detail: "The details are not read yet.",
+        },
+      });
+    }
+    return route.fulfill({ json: current });
+  }
+
   return state;
 }
 
@@ -330,7 +508,10 @@ export function trackErrors(page: Page): () => void {
   const errors: string[] = [];
   page.on("console", (message) => {
     // A 401 from /api/me is how a signed-out visitor is recognised; the browser logs it as a failed load.
-    if (message.type() === "error" && !message.text().includes("401")) errors.push(message.text());
+    if (message.type() !== "error" || message.text().includes("401")) return;
+    // So is a 404 for the details of a document that is still being read.
+    if (message.text().includes("404") && message.location().url.includes("/extraction")) return;
+    errors.push(message.text());
   });
   page.on("pageerror", (error) => errors.push(error.message));
   return () => expect(errors, "console errors").toEqual([]);

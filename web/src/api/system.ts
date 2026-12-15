@@ -9,6 +9,8 @@ export function useSystemInfo() {
       if (error) throw new Error("The server did not answer.");
       return data;
     },
-    staleTime: Infinity,
+    // The status of OCR and the local AI can change while the app is open.
+    staleTime: 60_000,
+    refetchInterval: 60_000,
   });
 }
