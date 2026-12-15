@@ -21,6 +21,9 @@ Index of the architecture decision records in [adr/](adr/) and the decisions tha
 
 | Date       | Decision                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-16 | A release candidate (`v1.0.0-rc.1`) is tagged by hand on the release commit and published as a pre-release, to prove the image on a clean machine.    |
+| 2026-12-16 | Backups are two shell scripts over `docker compose` (`pg_dump` plus a tar of `/data`), not a built-in job: they run where the operator's cron is.     |
+| 2026-12-16 | Sign-in slows down per client address in memory (a token bucket); the address comes from `X-Forwarded-For`, so only the proxy may reach port 8080.    |
 | 2026-12-15 | Visual direction "Titanium Bronze" from the owner's concept (DESIGN.md) replaces the M0 "archive" palette.                                            |
 | 2026-12-14 | MIT license, holder DamReboot IT Damian Chabracki; repository private until `v1.0.0`.                                                                 |
 | 2026-12-14 | TypeScript pinned to 6.0: `vue-tsc` builds on the JavaScript compiler API, and TypeScript 7 is the native port; re-checked at each dependency update. |
