@@ -3,8 +3,9 @@
  * The receipt review (DESIGN.md): the details read from a document as tiles, each with its confidence and why, the
  * bought lines, and Confirm / Edit. A correction is kept and used for the next documents of the space.
  */
-import { CircleCheck, Info, Pencil, Plus, RotateCw, Trash2 } from "lucide-vue-next";
+import { CircleCheck, Info, PackagePlus, Pencil, Plus, RotateCw, Trash2 } from "lucide-vue-next";
 import { computed, reactive, ref, toRef, watch } from "vue";
+import { RouterLink } from "vue-router";
 import { ApiProblem, problemMessage } from "@/api/client";
 import {
   useConfirmExtraction,
@@ -90,6 +91,21 @@ function shown(name: FieldName): string {
 }
 
 const lines = computed(() => fields.value?.lines.items ?? []);
+
+/** A new item filled in from these details: the item bought (or the only line), its price, date and receipt. */
+const newItemLink = computed(() => {
+  const f = fields.value;
+  const only = lines.value.length === 1 ? lines.value[0] : undefined;
+  const query: Record<string, string> = { document: props.documentId };
+  const name = f?.product?.value ?? only?.name;
+  const price = only?.amount ?? f?.total?.value;
+  if (name) query.name = name;
+  if (price) query.price = price;
+  if (f?.date?.value) query.date = f.date.value;
+  if (f?.currency?.value) query.currency = f.currency.value;
+  if (f?.serialNumber?.value) query.serial = f.serialNumber.value;
+  return { path: "/items/new", query };
+});
 const linesSum = computed(() =>
   lines.value.reduce((sum, line) => sum + (line.amount ? Number(line.amount) : 0), 0),
 );
@@ -540,6 +556,14 @@ async function readAgain(): Promise<void> {
           <CircleCheck class="size-[1.125rem]" aria-hidden="true" />
           Confirm details
         </Button>
+        <RouterLink
+          v-if="view.status === 'CONFIRMED'"
+          :to="newItemLink"
+          class="inline-flex h-11 items-center gap-2 rounded-control bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary transition-[filter] duration-150 hover:brightness-110"
+        >
+          <PackagePlus class="size-[1.125rem]" aria-hidden="true" />
+          Add as an item
+        </RouterLink>
         <Button variant="secondary" @click="startEditing">
           <Pencil class="size-[1.125rem]" aria-hidden="true" />
           Edit details
@@ -560,7 +584,6 @@ async function readAgain(): Promise<void> {
           : 'The details will be read from the document again.'
       "
       action="Read again"
-      cancel="Keep these"
       @confirm="readAgain"
     />
   </section>
