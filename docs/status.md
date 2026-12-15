@@ -1,13 +1,13 @@
 # Status
 
-What works, what is next and what waits for the owner, as of **2026-12-14**. The plan is in [plan.md](plan.md).
+What works, what is next and what waits for the owner, as of **2026-12-15**. The plan is in [plan.md](plan.md).
 
 ## Milestones
 
 | #   | Milestone                    | State       |
 | --- | ---------------------------- | ----------- |
 | M0  | bootstrap                    | done        |
-| M1  | spaces and authentication    | in review   |
+| M1  | spaces and authentication    | done        |
 | M2  | documents                    | not started |
 | M3  | extraction                   | not started |
 | M4  | items and TCO                | not started |
@@ -36,8 +36,14 @@ What works, what is next and what waits for the owner, as of **2026-12-14**. The
 - Spaces with Owner, Editor and Viewer; members, roles, invitation links, leaving and deleting a space.
 - Tenant isolation proven for every space endpoint and every role (`SpaceIsolationIT`), and by an ArchUnit rule
   on the repositories ([ADR 0006](adr/0006-sessions-spaces-and-roles.md)).
-- Web app: sign-in, sign-up and invitation pages on a catalogue card, a space switch, settings for the account,
+- Web app: sign-in, sign-up and invitation pages, a space switch, settings for the account,
   the space, its members and invitations, and API tokens.
+
+## Works (design system)
+
+- The "Titanium Bronze" direction of [DESIGN.md](../DESIGN.md) across the app: OKLCH tokens in light and dark
+  with checked contrast, Manrope and IBM Plex Mono, the scan frame, an overview with the four figures, a
+  command palette, and a page for when the server does not answer.
 
 ## Waits for the owner
 
