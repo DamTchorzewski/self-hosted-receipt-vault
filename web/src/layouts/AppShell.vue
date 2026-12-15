@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { LogOut, ScanLine, Search } from "lucide-vue-next";
 import { computed, ref } from "vue";
-import { RouterLink, RouterView, useRouter } from "vue-router";
+import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
 import CommandPalette from "@/components/CommandPalette.vue";
 import SpaceSwitcher from "@/components/SpaceSwitcher.vue";
 import ThemeToggle from "@/components/ThemeToggle.vue";
@@ -14,6 +14,9 @@ const system = useSystemInfo();
 const me = useMe();
 const signOut = useSignOut();
 const router = useRouter();
+const route = useRoute();
+/** A page below a section (a document under Documents) keeps the section marked. */
+const within = (path: string) => path !== "/" && route.path.startsWith(`${path}/`);
 const palette = ref(false);
 const primary = NAVIGATION.filter((entry) => entry.primary);
 const mac = computed(() => /Mac|iPhone|iPad/.test(navigator.userAgent));
@@ -89,6 +92,7 @@ async function leave() {
                 <RouterLink
                   :to="entry.path"
                   class="flex items-center gap-3 rounded-control px-3 py-2.5 text-[0.9375rem] text-muted transition-colors hover:bg-raised hover:text-text aria-[current=page]:bg-raised aria-[current=page]:font-semibold aria-[current=page]:text-text"
+                  :class="{ 'bg-raised font-semibold text-text': within(entry.path) }"
                 >
                   <component :is="entry.icon" class="size-[1.125rem] shrink-0" aria-hidden="true" />
                   {{ entry.label }}
