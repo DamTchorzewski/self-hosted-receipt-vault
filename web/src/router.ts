@@ -15,28 +15,20 @@ const sections: RouteRecordRaw[] = [
   {
     path: "inbox",
     name: "inbox",
-    component: SectionPage,
-    props: {
-      title: "Inbox",
-      lead: "New receipts and documents wait here until you confirm what was read from them.",
-      emptyTitle: "Nothing waiting for you",
-      emptyBody:
-        "Drop a photo or a PDF of a receipt here and OwnLedger reads the shop, the date and the total for you to confirm.",
-    },
+    component: () => import("@/pages/inbox/InboxPage.vue"),
     meta: { title: "Inbox" },
   },
   {
     path: "documents",
     name: "documents",
-    component: SectionPage,
-    props: {
-      title: "Documents",
-      lead: "Every receipt, invoice, manual and warranty card you have filed.",
-      emptyTitle: "No documents yet",
-      emptyBody:
-        "Confirmed receipts and invoices are filed here, searchable by shop, amount, tag and the text on them.",
-    },
+    component: () => import("@/pages/documents/DocumentsPage.vue"),
     meta: { title: "Documents" },
+  },
+  {
+    path: "documents/:id",
+    name: "document",
+    component: () => import("@/pages/documents/DocumentPage.vue"),
+    meta: { title: "Document" },
   },
   {
     path: "items",
@@ -67,14 +59,7 @@ const sections: RouteRecordRaw[] = [
   {
     path: "search",
     name: "search",
-    component: SectionPage,
-    props: {
-      title: "Search",
-      lead: "Find a document by its text, or describe what you are looking for.",
-      emptyTitle: "Nothing to search yet",
-      emptyBody:
-        "Search reads the text of every document and understands questions like “the drill I bought last spring”.",
-    },
+    component: () => import("@/pages/search/SearchPage.vue"),
     meta: { title: "Search" },
   },
   {

@@ -140,4 +140,27 @@
     background-repeat: no-repeat;
     padding: 0.75rem;
   }
+
+  /* While a document is being read the frame is steel: the scanner is still looking. */
+  .scan-frame-reading {
+    --frame-color: var(--color-steel);
+  }
+
+  /* When reading ends the brackets close in once onto the document (DESIGN.md: 150-220 ms, once). */
+  .scan-frame-lock {
+    animation: scan-frame-lock 220ms cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+  }
+}
+
+/* Registered, so the bracket length can be animated. */
+@property --frame-size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1.25rem;
+}
+
+@keyframes scan-frame-lock {
+  from {
+    --frame-size: 2.75rem;
+  }
 }
