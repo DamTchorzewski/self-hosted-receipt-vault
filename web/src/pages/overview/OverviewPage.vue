@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * The overview: four figures of the current space and what to do next. The value and yearly cost come from the
- * items; the warranty figures arrive with M5. Until there is data they say so plainly. Below them, the latest
- * documents, or how to add the first one.
+ * items, the warranty figures from the coverage periods. Until there is data they say so plainly. Below them, what
+ * ends next as a countdown, and the latest documents, or how to add the first one.
  */
 import { CalendarClock, Coins, ScanLine, ShieldCheck, TrendingUp } from "lucide-vue-next";
 import { computed, ref } from "vue";
@@ -10,10 +10,12 @@ import { RouterLink } from "vue-router";
 import { useMe } from "@/api/account";
 import { useDocuments } from "@/api/documents";
 import { useItemTotals } from "@/api/items";
+import { useCoverageSummary } from "@/api/warranties";
 import DocumentCard from "@/components/documents/DocumentCard.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import KpiCard from "@/components/KpiCard.vue";
 import PageHeader from "@/components/PageHeader.vue";
+import CoverageRow from "@/components/warranties/CoverageRow.vue";
 import { useCurrentSpace } from "@/lib/space";
 
 const me = useMe();
@@ -26,7 +28,10 @@ const money = computed(
       maximumFractionDigits: 0,
     }),
 );
-const expiring = 0;
+const summary = useCoverageSummary(computed(() => space.value?.id));
+const active = computed(() => summary.data.value?.active ?? 0);
+const expiring = computed(() => summary.data.value?.endingSoon ?? 0);
+const next = computed(() => summary.data.value?.next ?? []);
 const totals = useItemTotals(computed(() => space.value?.id));
 const value = computed(() => totals.data.value?.value ?? 0);
 const perYear = computed(() => totals.data.value?.perYear ?? 0);
@@ -63,15 +68,15 @@ const latest = computed(() => recent.data.value?.pages[0]?.items ?? []);
     />
     <KpiCard
       label="Active warranties"
-      value="0"
-      unit="items"
-      note="Warranties and statutory warranties still running."
+      :value="String(active)"
+      :unit="active === 1 ? 'item' : 'items'"
+      note="Warranties, insurance and dates still running."
       :icon="ShieldCheck"
     />
     <KpiCard
       label="Ending within 30 days"
       :value="String(expiring)"
-      unit="items"
+      :unit="expiring === 1 ? 'item' : 'items'"
       :note="
         expiring > 0 ? 'Check them before the dates pass.' : 'Nothing ends in the next 30 days.'
       "
@@ -89,6 +94,21 @@ const latest = computed(() => recent.data.value?.pages[0]?.items ?? []);
       "
       :icon="Coins"
     />
+  </section>
+  <section v-if="next.length" class="mt-10" aria-labelledby="next-title">
+    <div class="mb-3 flex items-baseline justify-between gap-3">
+      <h2 id="next-title" class="text-lg font-bold">Ending next</h2>
+      <RouterLink
+        to="/warranties"
+        class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >All warranties</RouterLink
+      >
+    </div>
+    <ul class="divide-y divide-border rounded-panel border border-border bg-surface">
+      <li v-for="coverage in next" :key="coverage.id" class="p-4">
+        <CoverageRow :coverage="coverage" show-item />
+      </li>
+    </ul>
   </section>
   <section v-if="latest.length && space" class="mt-10" aria-labelledby="latest-title">
     <div class="mb-3 flex items-baseline justify-between gap-3">

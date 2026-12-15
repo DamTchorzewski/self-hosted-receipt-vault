@@ -29,7 +29,10 @@ import {
   type ExpenseCategory,
   type ExpenseView,
 } from "@/api/items";
+import { useCoverages } from "@/api/warranties";
 import ConfirmDialog from "@/components/ConfirmDialog.vue";
+import CoverageForm from "@/components/warranties/CoverageForm.vue";
+import CoverageRow from "@/components/warranties/CoverageRow.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import KpiCard from "@/components/KpiCard.vue";
 import CostWaterfall from "@/components/charts/CostWaterfall.vue";
@@ -65,6 +68,11 @@ const removeExpense = useDeleteExpense(spaceId, id);
 const documents = useDocuments(spaceId, ref({}), 50);
 
 const data = computed(() => item.data.value);
+const coverages = useCoverages(
+  spaceId,
+  computed(() => ({ item: id.value })),
+);
+const addingCoverage = ref(false);
 const costs = computed(() => data.value?.costs);
 const currency = computed(() => data.value?.currency ?? "PLN");
 const today = new Date().toISOString().slice(0, 10);
@@ -318,6 +326,43 @@ async function destroy(): Promise<void> {
         />
       </section>
     </div>
+
+    <section class="mt-8" aria-labelledby="coverages-title">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <h2 id="coverages-title" class="text-lg font-bold">Warranties and dates</h2>
+        <Button
+          v-if="canEdit && !addingCoverage"
+          variant="secondary"
+          @click="addingCoverage = true"
+        >
+          <Plus class="size-[1.125rem]" aria-hidden="true" />
+          Add a warranty or date
+        </Button>
+      </div>
+      <CoverageForm
+        v-if="addingCoverage && spaceId"
+        class="mb-4"
+        :space-id="spaceId"
+        :item-id="id"
+        :item-name="data.name"
+        @saved="addingCoverage = false"
+        @cancel="addingCoverage = false"
+      />
+      <ul
+        v-if="coverages.data.value?.coverages.length"
+        class="divide-y divide-border rounded-panel border border-border bg-surface"
+      >
+        <li v-for="coverage in coverages.data.value.coverages" :key="coverage.id" class="p-4">
+          <CoverageRow :coverage="coverage" />
+        </li>
+      </ul>
+      <p
+        v-else-if="!addingCoverage"
+        class="rounded-panel border border-dashed border-border p-5 text-sm text-muted"
+      >
+        No warranty, insurance or inspection yet. Add one to be reminded before it ends.
+      </p>
+    </section>
 
     <section class="mt-8" aria-labelledby="expenses-title">
       <div class="mb-3 flex flex-wrap items-center justify-between gap-3">

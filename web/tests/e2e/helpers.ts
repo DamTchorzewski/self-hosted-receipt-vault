@@ -10,6 +10,7 @@ export const ROUTES = [
   { path: "/items/0193f2a0-0000-7000-8000-0000000000e1", heading: "Laptop Corvo 14" },
   { path: "/items/new", heading: "Add an item" },
   { path: "/warranties", heading: "Warranties" },
+  { path: "/warranties?view=calendar", heading: "Warranties" },
   { path: "/search", heading: "Search" },
   { path: "/search?q=pila", heading: "Search" },
   { path: "/settings", heading: "Settings" },
@@ -287,6 +288,63 @@ function summary(item: Record<string, unknown>) {
   };
 }
 
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fromToday = (days: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return iso(d);
+};
+
+/** A coverage as the API shows it, where it stands computed from today like the server does. */
+export function coverageView(input: Record<string, unknown>): Record<string, unknown> {
+  const day = (text: unknown) => new Date(`${String(text)}T12:00:00`).getTime();
+  const today = day(iso(new Date()));
+  const start = day(input.startsOn);
+  const end = day(input.endsOn);
+  const daysLeft = Math.round((end - today) / 86_400_000);
+  const total = Math.round((end - start) / 86_400_000);
+  const gone = Math.round((today - start) / 86_400_000);
+  const state =
+    today < start ? "UPCOMING" : daysLeft < 0 ? "EXPIRED" : daysLeft <= 30 ? "ENDING" : "ACTIVE";
+  const progress = total <= 0 ? (today < start ? 0 : 1) : Math.min(1, Math.max(0, gone / total));
+  return { fromReceipt: false, ...input, state, daysLeft, progress };
+}
+
+/** Warranties and dates of Ada's "Home" space (made-up products). */
+export function sampleCoverages(): Record<string, unknown>[] {
+  return [
+    coverageView({
+      id: "0193f2a0-0000-7000-8000-0000000000c1",
+      kind: "WARRANTY",
+      title: "Laptop Corvo 14",
+      item: { id: "0193f2a0-0000-7000-8000-0000000000e1", name: "Laptop Corvo 14" },
+      document: { id: "0193f2a0-0000-7000-8000-0000000000d2", name: "Cordless drill invoice" },
+      startsOn: fromToday(-700),
+      endsOn: fromToday(12),
+      provider: "Tech Corner",
+      fromReceipt: true,
+    }),
+    coverageView({
+      id: "0193f2a0-0000-7000-8000-0000000000c2",
+      kind: "INSPECTION",
+      title: "Lawn mower service",
+      item: { id: "0193f2a0-0000-7000-8000-0000000000e2", name: "Kosiarka Trawnik 46" },
+      startsOn: fromToday(-200),
+      endsOn: fromToday(165),
+      repeatMonths: 12,
+    }),
+    coverageView({
+      id: "0193f2a0-0000-7000-8000-0000000000c3",
+      kind: "INSURANCE",
+      title: "Home contents insurance",
+      startsOn: fromToday(-400),
+      endsOn: fromToday(-35),
+      provider: "Mutual Harbour",
+    }),
+  ];
+}
+
 export interface FakeApi {
   /** The calls the page made, as "METHOD /path". */
   calls: string[];
@@ -302,6 +360,15 @@ export interface FakeApi {
   items: Record<string, Record<string, unknown>>;
   /** The bodies of item and expense requests, as "METHOD path" and body. */
   itemRequests: { call: string; body: unknown }[];
+  /** Warranties and dates of the "Home" space, as the API shows them. */
+  coverages: Record<string, unknown>[];
+  /** The bodies of coverage requests, as "METHOD path" and body. */
+  coverageRequests: { call: string; body: unknown }[];
+  /** Ada's reminder settings, channels and the bodies of saved settings. */
+  notificationSettings: Record<string, unknown>;
+  channels: Record<string, unknown>[];
+  channelAdds: unknown[];
+  settingsSaves: unknown[];
   /** The answer for the header's status chips. */
   capabilities: { id: string; label: string; state: "ON" | "OFF" | "PROBLEM"; detail: string }[];
 }
@@ -326,6 +393,19 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
     confirmations: [],
     items: sampleItems(),
     itemRequests: [],
+    coverages: sampleCoverages(),
+    coverageRequests: [],
+    notificationSettings: {
+      enabled: true,
+      zone: "Europe/Warsaw",
+      remindAt: "09:00",
+      daysBefore: [30, 7, 1],
+      kinds: ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"],
+      sending: true,
+    },
+    channels: [],
+    channelAdds: [],
+    settingsSaves: [],
     capabilities: [
       {
         id: "ai",
@@ -370,6 +450,19 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
     }
     if (url.pathname.startsWith(`/api/spaces/${HOME}/items`)) {
       return items(route, request.method(), url, body);
+    }
+    if (url.pathname.startsWith(`/api/spaces/${ADA.spaces[1]?.id}/coverages`)) {
+      return route.fulfill({
+        json: url.pathname.endsWith("/summary")
+          ? { active: 0, endingSoon: 0, next: [] }
+          : { coverages: [], total: 0 },
+      });
+    }
+    if (url.pathname.startsWith(`/api/spaces/${HOME}/coverages`)) {
+      return coverages(route, request.method(), url, body);
+    }
+    if (url.pathname.startsWith("/api/me/notifications")) {
+      return notifications(route, request.method(), url, body);
     }
     if (url.pathname === `/api/spaces/${HOME}/extractions/to-review`) {
       const items = state.documents
@@ -724,6 +817,125 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
       });
     }
     return route.fulfill({ json: current });
+  }
+
+  function coverages(route: Route, method: string, url: URL, body: Record<string, unknown> | null) {
+    const rest = url.pathname.slice(`/api/spaces/${HOME}/coverages`.length);
+    const [, id, part] = rest.split("/");
+    if (method !== "GET") state.coverageRequests.push({ call: `${method} ${rest}`, body });
+    const running = () =>
+      state.coverages.filter((c) => c.state === "ACTIVE" || c.state === "ENDING");
+    const sorted = () =>
+      [...state.coverages].sort((a, b) => String(a.endsOn).localeCompare(String(b.endsOn)));
+    const named = (input: Record<string, unknown>) => {
+      const item = Object.values(state.items).find((i) => i.id === input.itemId);
+      return coverageView({
+        ...input,
+        item: item ? { id: item.id, name: item.name } : undefined,
+      });
+    };
+    if (rest === "/summary") {
+      const list = sorted().filter((c) => c.state === "ACTIVE" || c.state === "ENDING");
+      return route.fulfill({
+        json: {
+          active: running().length,
+          endingSoon: running().filter((c) => c.state === "ENDING").length,
+          next: list.slice(0, 5),
+        },
+      });
+    }
+    if (rest === "" && method === "GET") {
+      const item = url.searchParams.get("item");
+      const kind = url.searchParams.get("kind");
+      const list = sorted()
+        .filter((c) => !item || (c.item as { id?: string } | undefined)?.id === item)
+        .filter((c) => !kind || c.kind === kind);
+      return route.fulfill({ json: { coverages: list, total: list.length } });
+    }
+    if (rest === "" && method === "POST" && body) {
+      const created = named({ id: `0193f2a0-0000-7000-8000-${Date.now()}`.slice(0, 36), ...body });
+      state.coverages.push(created);
+      return route.fulfill({ status: 201, json: created });
+    }
+    const at = state.coverages.findIndex((c) => c.id === id);
+    if (at < 0) return problem(route, 404, "coverage-not-found", "There is no such date.");
+    const current = state.coverages[at];
+    if (part === "done" && method === "POST") {
+      const months = Number(current.repeatMonths);
+      const end = new Date(`${String(current.endsOn)}T12:00:00`);
+      const from = end > new Date() ? end : new Date();
+      const next = new Date(from);
+      next.setMonth(next.getMonth() + months);
+      state.coverages[at] = coverageView({ ...current, startsOn: iso(from), endsOn: iso(next) });
+      return route.fulfill({ json: state.coverages[at] });
+    }
+    if (method === "PUT" && body) {
+      state.coverages[at] = named({ ...current, ...body, id, fromReceipt: false });
+      return route.fulfill({ json: state.coverages[at] });
+    }
+    if (method === "DELETE") {
+      state.coverages.splice(at, 1);
+      return route.fulfill({ status: 204 });
+    }
+    return route.fulfill({ json: current });
+  }
+
+  function notifications(
+    route: Route,
+    method: string,
+    url: URL,
+    body: Record<string, unknown> | null,
+  ) {
+    const rest = url.pathname.slice("/api/me/notifications".length);
+    const [, part, id, action] = rest.split("/");
+    if (part === "settings" && method === "GET") {
+      return route.fulfill({ json: state.notificationSettings });
+    }
+    if (part === "settings" && method === "PUT" && body) {
+      state.settingsSaves.push(body);
+      state.notificationSettings = { ...body, sending: true };
+      return route.fulfill({ json: state.notificationSettings });
+    }
+    if (part === "channels" && !id && method === "GET") {
+      return route.fulfill({ json: state.channels });
+    }
+    if (part === "channels" && !id && method === "POST" && body) {
+      state.channelAdds.push(body);
+      const url = String(body.url);
+      const channel = {
+        id: `0193f2a0-0000-7000-8000-00000000f${state.channels.length}01`.slice(0, 36),
+        name: body.name,
+        scheme: url.slice(0, url.indexOf("://")),
+        createdAt: "2026-12-15T10:00:00Z",
+      };
+      state.channels.push(channel);
+      return route.fulfill({ status: 201, json: channel });
+    }
+    if (part === "channels" && id && action === "test") {
+      return route.fulfill({ json: { sent: true } });
+    }
+    if (part === "channels" && id && method === "DELETE") {
+      state.channels = state.channels.filter((c) => c.id !== id);
+      return route.fulfill({ status: 204 });
+    }
+    if (part === "deliveries") {
+      return route.fulfill({
+        json: [
+          {
+            id: "0193f2a0-0000-7000-8000-0000000000f9",
+            channel: "Phone",
+            title: "Warranty: Laptop Corvo 14 ends in 30 days",
+            endsOn: fromToday(12),
+            daysBefore: 30,
+            dueAt: "2026-11-27T08:00:00Z",
+            status: "SENT",
+            attempts: 1,
+            sentAt: "2026-11-27T08:00:04Z",
+          },
+        ],
+      });
+    }
+    return problem(route, 501, "not-faked", `The fake API does not know ${method} ${rest}.`);
   }
 
   return state;

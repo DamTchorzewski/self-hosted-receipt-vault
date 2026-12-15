@@ -3,7 +3,6 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router"
 import { ME_KEY, fetchMe } from "@/api/account";
 import AppShell from "@/layouts/AppShell.vue";
 import AuthLayout from "@/layouts/AuthLayout.vue";
-import SectionPage from "@/pages/SectionPage.vue";
 
 const sections: RouteRecordRaw[] = [
   {
@@ -57,14 +56,7 @@ const sections: RouteRecordRaw[] = [
   {
     path: "warranties",
     name: "warranties",
-    component: SectionPage,
-    props: {
-      title: "Warranties",
-      lead: "Warranty, statutory warranty, insurance and inspection dates on one calendar.",
-      emptyTitle: "No dates to watch",
-      emptyBody:
-        "When a receipt carries a warranty period, its end date appears here and you are reminded before it passes.",
-    },
+    component: () => import("@/pages/warranties/WarrantiesPage.vue"),
     meta: { title: "Warranties" },
   },
   {
