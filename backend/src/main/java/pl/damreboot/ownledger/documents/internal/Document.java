@@ -162,6 +162,11 @@ class Document {
         this.textSource = source;
         this.content = text;
         this.layout = layout;
+        // The first read files a document nobody has filed yet; reading it again never changes a person's choice.
+        var guessed = Kinds.guess(text);
+        if (processedAt == null && kind == Kind.OTHER && guessed != null) {
+            this.kind = guessed;
+        }
         relemmatize();
         this.pageCount = pages;
         this.hasThumbnail = thumbnail;
