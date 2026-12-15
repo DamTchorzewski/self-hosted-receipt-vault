@@ -94,5 +94,17 @@ value to `.env` and run `docker compose up -d`.
 - Switching the store does not move existing files: copy the `data/blobs` folder into the bucket first (the
   paths are the object keys).
 
-Settings for the LLM and notifications are added here with the milestone that reads them
-([status.md](status.md)).
+## Reminders
+
+| Variable                   | Default                                    | What it does                                                  |
+| -------------------------- | ------------------------------------------ | ------------------------------------------------------------- |
+| `OWNLEDGER_APPRISE_URL`    | `http://apprise:8000` in compose, else off | the Apprise API that sends reminders; empty = nothing is sent |
+| `OWNLEDGER_REMINDER_CHECK` | `5m`                                       | how often due reminders are looked for                        |
+
+- Each person adds their own channels in **Settings > Reminders**: Telegram (bot token and chat id), Discord (a
+  webhook), e-mail (an SMTP server), ntfy, or any [Apprise URL](https://github.com/caronc/apprise/wiki). "Test"
+  sends a message at once and shows Apprise's answer.
+- The reminder rules (time of day, time zone, days before, kinds, quiet hours) are per person; the delivery log
+  under them shows what was sent, what will be tried again and what was given up after three attempts
+  ([ADR 0010](adr/0010-warranties-and-reminders.md)).
+- Apprise reaches the outside world: allow its container outbound traffic to the services you use.

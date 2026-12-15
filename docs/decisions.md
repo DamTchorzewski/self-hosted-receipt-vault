@@ -14,6 +14,8 @@ Index of the architecture decision records in [adr/](adr/) and the decisions tha
 | [0006](adr/0006-sessions-spaces-and-roles.md)       | Cookie sessions, spaces with three roles, isolation tests   | accepted |
 | [0007](adr/0007-reading-documents.md)               | Reading documents: PDFBox, Tesseract, db-scheduler, search  | accepted |
 | [0008](adr/0008-extraction.md)                      | Details of documents: rules first, an optional local LLM    | accepted |
+| [0009](adr/0009-items-and-cost-of-ownership.md)     | Items, depreciation and the cost of owning                  | accepted |
+| [0010](adr/0010-warranties-and-reminders.md)        | Dates to watch and reminders through Apprise                | accepted |
 
 ## Other decisions
 
