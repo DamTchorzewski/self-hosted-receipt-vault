@@ -36,7 +36,7 @@ test("an item shows what it cost, what it is worth and its expenses", async ({ p
   await expect(figures).toContainText("Paid in all");
   await expect(figures).toContainText("PLN 6,900");
   await expect(figures).toContainText("PLN 200");
-  await expect(page.getByRole("link", { name: "Cordless drill invoice" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cordless drill invoice" }).first()).toBeVisible();
   await expect(page.getByRole("figure").first()).toContainText("Paid in all");
   await expect(page.getByText("The same amount each month over 3 years")).toBeVisible();
   await expect(
