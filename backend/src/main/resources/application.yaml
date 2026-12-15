@@ -54,7 +54,7 @@ ownledger:
   spaces:
     currency: ${OWNLEDGER_CURRENCY:PLN}
   storage:
-    type: ${OWNLEDGER_STORAGE:filesystem}
+    type: ${OWNLEDGER_STORAGE_TYPE:filesystem}
     # Relative to the working directory; the image sets /data/blobs (application-container.yaml).
     path: ${OWNLEDGER_STORAGE_PATH:data/blobs}
     s3:

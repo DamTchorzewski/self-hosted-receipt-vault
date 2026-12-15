@@ -48,5 +48,37 @@ value to `.env` and run `docker compose up -d`.
   `__Host-ownledger_session` and `Secure`. On plain HTTP (a home network) it is `ownledger_session`.
 - **API tokens** are created in Settings → API tokens and sent as `Authorization: Bearer olt_…`.
 
-Settings for storage, OCR, the LLM and notifications are added here with the milestone that
-reads them ([status.md](status.md)).
+## Documents and OCR
+
+| Name                        | Default   | What                                                                     |
+| --------------------------- | --------- | ------------------------------------------------------------------------ |
+| `OWNLEDGER_MAX_UPLOAD_SIZE` | `50MB`    | the largest file one upload may carry                                    |
+| `OWNLEDGER_OCR`             | `true`    | read photos and scanned PDF pages with Tesseract                         |
+| `OWNLEDGER_OCR_LANGUAGES`   | `pol+eng` | Tesseract languages joined with `+`; the image has `pol` and `eng`       |
+| `OWNLEDGER_OCR_MAX_PAGES`   | `20`      | scanned PDF pages read with OCR per document, from the first             |
+| `OWNLEDGER_READING_THREADS` | `2`       | documents read at the same time; OCR takes one CPU core for each of them |
+
+- A document is read in the background, with up to four attempts; one that still fails can be read again
+  from its page. How it works: [ADR 0007](adr/0007-reading-documents.md).
+- Running the jar without the image needs `tesseract` (5.x) with the chosen languages on the `PATH`.
+
+## Storage
+
+| Name                      | Default        | What                                                                       |
+| ------------------------- | -------------- | -------------------------------------------------------------------------- |
+| `OWNLEDGER_STORAGE_TYPE`  | `filesystem`   | `filesystem` (the `data` volume, `/data/blobs`) or `s3`                    |
+| `OWNLEDGER_STORAGE_PATH`  | `data/blobs`   | folder of the file system store when the jar runs without the image        |
+| `OWNLEDGER_S3_ENDPOINT`   | empty = AWS S3 | URL of an S3-compatible store (MinIO, Garage, Backblaze B2, Cloudflare R2) |
+| `OWNLEDGER_S3_REGION`     | `us-east-1`    | region of the bucket                                                       |
+| `OWNLEDGER_S3_BUCKET`     | none           | the bucket, which must exist; required with `s3`                           |
+| `OWNLEDGER_S3_ACCESS_KEY` | empty          | key id; empty = the AWS default credentials                                |
+| `OWNLEDGER_S3_SECRET_KEY` | empty          | its secret                                                                 |
+| `OWNLEDGER_S3_PATH_STYLE` | `true`         | `host/bucket/key` addresses, which most self-hosted stores need            |
+
+- The key needs to read, write, list and delete objects in the bucket. Files are stored under
+  `spaces/<space>/documents/<document>/`.
+- Switching the store does not move existing files: copy the `data/blobs` folder into the bucket first (the
+  paths are the object keys).
+
+Settings for the LLM and notifications are added here with the milestone that reads them
+([status.md](status.md)).
