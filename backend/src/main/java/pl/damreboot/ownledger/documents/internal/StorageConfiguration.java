@@ -30,7 +30,7 @@ class StorageConfiguration {
                 var s3 = storage.s3();
                 if (s3.bucket().isBlank()) {
                     throw new IllegalStateException(
-                            "OWNLEDGER_STORAGE=s3 needs OWNLEDGER_S3_BUCKET (docs/configuration.md, Storage)");
+                            "OWNLEDGER_STORAGE_TYPE=s3 needs OWNLEDGER_S3_BUCKET (docs/configuration.md, Storage)");
                 }
                 log.info("Files are kept in the S3 bucket {}", s3.bucket());
                 yield new S3BlobStore(client(s3), s3.bucket());

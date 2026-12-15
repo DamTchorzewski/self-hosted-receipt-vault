@@ -8,7 +8,7 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 | --- | ---------------------------- | ----------- |
 | M0  | bootstrap                    | done        |
 | M1  | spaces and authentication    | done        |
-| M2  | documents                    | not started |
+| M2  | documents                    | done        |
 | M3  | extraction                   | not started |
 | M4  | items and TCO                | not started |
 | M5  | warranties and notifications | not started |
@@ -44,6 +44,23 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 - The "Titanium Bronze" direction of [DESIGN.md](../DESIGN.md) across the app: OKLCH tokens in light and dark
   with checked contrast, Manrope and IBM Plex Mono, the scan frame, an overview with the four figures, a
   command palette, and a page for when the server does not answer.
+
+## Works (M2)
+
+- Upload of PDF, JPEG, PNG, TIFF and WebP (drop, file picker, phone camera), the same file refused twice in a
+  space; files on the `data` volume or in any S3-compatible bucket.
+- Reading in the background: the PDF text layer, Tesseract OCR (Polish and English) for photos and scanned
+  pages, photos turned upright, a thumbnail of the first page; retries, a reason when it fails, read again.
+- Full-text search over titles, tags and text, Polish words found without accents, matched words marked;
+  filters by kind and tag ([ADR 0007](adr/0007-reading-documents.md)).
+- Web app: inbox, documents (grid or list), the document page (preview, original, title, kind and tags, its
+  text, delete), search, and the latest documents on the overview.
+
+## Next
+
+- M3 extraction listens to `DocumentRead`: dates, totals, shop and items from the text, then the LLM.
+- Follow-ups from M2: show whether OCR is on in the header's instance info; find the edges of a receipt in a
+  camera photo before upload (M3 with the review screen); a Polish dictionary for search (ADR 0007).
 
 ## Waits for the owner
 

@@ -5,7 +5,7 @@
 //
 // The image must exist locally: OWNLEDGER_VERSION picks its tag (default `dev`, as `pnpm build:image` tags it).
 import { spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -87,7 +87,38 @@ const signup = await fetch(`${base}/api/auth/signup`, {
 const session = /ownledger_session=([^;]+)/.exec(signup?.headers.get("set-cookie") ?? "")?.[1];
 if (signup?.status !== 201 || !session) fail(`sign-up answered ${signup?.status ?? "nothing"}`);
 const me = await fetch(`${base}/api/me`, { headers: { Cookie: `ownledger_session=${session}` } });
-if ((await me.json())?.spaces?.length !== 1) fail("/api/me after sign-up has no space");
+const spaceId = (await me.json())?.spaces?.[0]?.id;
+if (!spaceId) fail("/api/me after sign-up has no space");
 
-console.log(`- Stack: healthy, version ${info.version}, web app served, first account signed in`);
+// A receipt photo read with OCR in the image: proves Tesseract with Polish, the job queue and the data volume.
+const form = new FormData();
+const photo = readFileSync(
+  new URL("../backend/src/integrationTest/resources/fixtures/receipt-pl.png", import.meta.url),
+);
+form.append("file", new Blob([photo], { type: "image/png" }), "receipt-pl.png");
+const upload = await fetch(`${base}/api/spaces/${spaceId}/documents`, {
+  method: "POST",
+  headers: {
+    Cookie: `ownledger_session=${session}; XSRF-TOKEN=${xsrf}`,
+    "X-XSRF-TOKEN": decodeURIComponent(xsrf),
+  },
+  body: form,
+}).catch(() => undefined);
+const documentId = upload?.status === 201 ? (await upload.json()).id : undefined;
+if (!documentId) fail(`upload answered ${upload?.status ?? "nothing"}`);
+let document;
+for (let wait = 0; wait < 60 && document?.status !== "READY"; wait++) {
+  if (wait > 0) await new Promise((done) => setTimeout(done, 1000));
+  const answer = await fetch(`${base}/api/spaces/${spaceId}/documents/${documentId}`, {
+    headers: { Cookie: `ownledger_session=${session}` },
+  });
+  document = await answer.json();
+  if (document.status === "FAILED") fail(`the receipt was not read: ${document.failure}`);
+}
+if (document?.textSource !== "OCR" || !/ŻURAW/.test(document.content ?? ""))
+  fail(`the receipt's text: ${JSON.stringify(document?.content ?? document?.status)}`);
+
+console.log(
+  `- Stack: healthy, version ${info.version}, web app served, first account signed in, receipt read with OCR`,
+);
 compose("down", "-v", "--remove-orphans");

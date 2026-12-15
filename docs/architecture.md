@@ -16,7 +16,8 @@ browser (PWA) ──HTTPS──> app (Spring Boot: API + the web app's static fi
 - Files (original receipts, thumbnails, exports) are stored behind a `BlobStore` port: the `data` volume by
   default, any S3-compatible store optionally ([ADR 0003](adr/0003-blob-storage-port.md)).
 - Slow work runs asynchronously from persisted events and a PostgreSQL job queue, without a broker
-  ([ADR 0002](adr/0002-no-message-broker.md)).
+  ([ADR 0002](adr/0002-no-message-broker.md)). Reading a document (text layer, OCR, thumbnail) is the first
+  such job ([ADR 0007](adr/0007-reading-documents.md)).
 
 ## Modules
 
@@ -24,18 +25,18 @@ A modular monolith ([ADR 0001](adr/0001-modular-monolith-on-spring-boot.md)) in
 `backend/src/main/java/pl/damreboot/ownledger/`. Each module has an `api` package (what other modules may use)
 and an `internal` package; Spring Modulith and ArchUnit fail the build when a module reaches into another.
 
-| Module          | Owns                                                           | Status (see [status.md](status.md)) |
-| --------------- | -------------------------------------------------------------- | ----------------------------------- |
-| `system`        | instance info, serving the web app                             | built (M0)                          |
-| `shared`        | value types used everywhere (ids, money, dates)                | built (M0)                          |
-| `spaces`        | users, spaces, memberships, roles, sessions, API tokens        | built (M1)                          |
-| `documents`     | upload, blob storage, thumbnails, text (Tika, Tesseract), tags | M2                                  |
-| `extraction`    | rules → LLM pipeline, confidence, review queue, corrections    | M3                                  |
-| `items`         | items, expenses, TCO and depreciation                          | M4                                  |
-| `warranties`    | coverage periods, reminder schedule                            | M5                                  |
-| `notifications` | rules, Apprise client, delivery log                            | M5                                  |
-| `exports`       | claim/sale PDF and ZIP                                         | M6                                  |
-| `search`        | full-text and semantic search                                  | M6                                  |
+| Module          | Owns                                                                               | Status (see [status.md](status.md)) |
+| --------------- | ---------------------------------------------------------------------------------- | ----------------------------------- |
+| `system`        | instance info, serving the web app                                                 | built (M0)                          |
+| `shared`        | value types used everywhere (ids, money, dates)                                    | built (M0)                          |
+| `spaces`        | users, spaces, memberships, roles, sessions, API tokens                            | built (M1)                          |
+| `documents`     | upload, blob storage, thumbnails, text (PDFBox, Tesseract), tags, full-text search | built (M2)                          |
+| `extraction`    | rules → LLM pipeline, confidence, review queue, corrections                        | M3                                  |
+| `items`         | items, expenses, TCO and depreciation                                              | M4                                  |
+| `warranties`    | coverage periods, reminder schedule                                                | M5                                  |
+| `notifications` | rules, Apprise client, delivery log                                                | M5                                  |
+| `exports`       | claim/sale PDF and ZIP                                                             | M6                                  |
+| `search`        | full-text and semantic search                                                      | M6                                  |
 
 `ModularityTest` writes the current module diagrams (PlantUML) to `backend/build/spring-modulith-docs/`.
 
