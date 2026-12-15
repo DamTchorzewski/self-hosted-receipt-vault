@@ -1,12 +1,13 @@
 <script setup lang="ts">
 /**
  * The viewfinder: drop files on it, choose them, or (on a phone) take a photo. Each file shows how its upload went;
- * a file already in the space links to the document that has it.
+ * a file already in the space links to the document that has it. A camera photo is straightened first.
  */
 import { Camera, CircleAlert, CircleCheck, Copy, LoaderCircle, ScanLine } from "lucide-vue-next";
 import { computed, ref, toRef } from "vue";
 import { RouterLink } from "vue-router";
 import { useUploads, type UploadState } from "@/api/documents";
+import PhotoReview from "@/components/documents/PhotoReview.vue";
 import Button from "@/components/ui/Button.vue";
 import { ACCEPTED_FILES, formatBytes } from "@/lib/documents";
 
@@ -15,6 +16,9 @@ const { uploads, add, clearFinished } = useUploads(toRef(props, "spaceId"));
 const picker = ref<HTMLInputElement>();
 const camera = ref<HTMLInputElement>();
 const over = ref(false);
+/** Camera photos waiting for their review, one at a time. */
+const photos = ref<File[]>([]);
+const reviewing = computed(() => photos.value[0] ?? null);
 let depth = 0;
 
 const finished = computed(() =>
@@ -25,6 +29,17 @@ function picked(event: Event): void {
   const input = event.target as HTMLInputElement;
   if (input.files?.length) add(Array.from(input.files));
   input.value = "";
+}
+
+function photographed(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  if (input.files?.length) photos.value = [...photos.value, ...Array.from(input.files)];
+  input.value = "";
+}
+
+function reviewed(file: File | null): void {
+  if (file) add([file]);
+  photos.value = photos.value.slice(1);
 }
 
 function enter(event: DragEvent): void {
@@ -105,7 +120,8 @@ const STATE_TEXT: Record<UploadState, string> = {
           class="sr-only"
           tabindex="-1"
           aria-hidden="true"
-          @change="picked"
+          data-testid="camera-input"
+          @change="photographed"
         />
       </div>
     </div>
@@ -158,5 +174,6 @@ const STATE_TEXT: Record<UploadState, string> = {
         </li>
       </ul>
     </div>
+    <PhotoReview :file="reviewing" @use="reviewed" @cancel="reviewed(null)" />
   </section>
 </template>

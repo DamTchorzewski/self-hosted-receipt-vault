@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { ADA, mockApi, trackErrors } from "./helpers";
 
@@ -124,4 +125,75 @@ test("the search page marks the words it found", async ({ page }) => {
   await expect(page.getByRole("list", { name: "Results" }).getByRole("link")).toHaveText([
     "Cordless drill invoice",
   ]);
+});
+
+/** A photo of a light receipt lying askew on a dark table, drawn in the page. */
+async function receiptPhoto(page: import("@playwright/test").Page): Promise<Buffer> {
+  const data = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 800;
+    const context = canvas.getContext("2d");
+    if (!context) return "";
+    context.fillStyle = "#3a332c";
+    context.fillRect(0, 0, 600, 800);
+    context.fillStyle = "#f2efe8";
+    context.beginPath();
+    context.moveTo(200, 80);
+    context.lineTo(480, 140);
+    context.lineTo(400, 720);
+    context.lineTo(120, 660);
+    context.closePath();
+    context.fill();
+    return canvas.toDataURL("image/png").split(",")[1] ?? "";
+  });
+  return Buffer.from(data, "base64");
+}
+
+test("a camera photo is straightened to the receipt's edges before it is uploaded", async ({
+  page,
+}) => {
+  const expectNoErrors = trackErrors(page);
+  await mockApi(page);
+  await page.goto("/inbox");
+  const photo = await receiptPhoto(page);
+  await page
+    .getByTestId("camera-input")
+    .setInputFiles({ name: "IMG_2041.png", mimeType: "image/png", buffer: photo });
+
+  const review = page.getByRole("dialog", { name: "Straighten the photo" });
+  await expect(review.getByText("The receipt's edges were found.")).toBeVisible();
+  const axe = await new AxeBuilder({ page })
+    .include('[role="dialog"]')
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
+  const corner = review.getByRole("button", { name: "Top left corner" });
+  await corner.focus();
+  await page.keyboard.press("ArrowRight");
+
+  const upload = page.waitForRequest(
+    (request) => request.method() === "POST" && request.url().endsWith("/documents"),
+  );
+  await review.getByRole("button", { name: "Use straightened" }).click();
+  const sent = (await upload).postDataBuffer()?.toString("latin1") ?? "";
+  expect(sent).toContain('filename="IMG_2041.jpg"');
+  expect(sent).toContain("Content-Type: image/jpeg");
+  await expect(review).toHaveCount(0);
+  await expect(page.getByText("Added, being read")).toBeVisible();
+  expectNoErrors();
+});
+
+test("a camera photo can be sent as taken", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/inbox");
+  const photo = await receiptPhoto(page);
+  await page
+    .getByTestId("camera-input")
+    .setInputFiles({ name: "IMG_2042.png", mimeType: "image/png", buffer: photo });
+  const upload = page.waitForRequest(
+    (request) => request.method() === "POST" && request.url().endsWith("/documents"),
+  );
+  await page.getByRole("button", { name: "Send as taken" }).click();
+  expect((await upload).postDataBuffer()?.toString("latin1")).toContain('filename="IMG_2042.png"');
 });
