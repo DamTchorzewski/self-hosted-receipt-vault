@@ -30,6 +30,11 @@ spring:
   modulith:
     events:
       republish-outstanding-events-on-restart: true
+  servlet:
+    multipart:
+      # The largest file one upload may carry (docs/configuration.md, "Documents and OCR").
+      max-file-size: ${OWNLEDGER_MAX_UPLOAD_SIZE:50MB}
+      max-request-size: ${OWNLEDGER_MAX_UPLOAD_SIZE:50MB}
   session:
     # Idle timeout; the hard limit is ownledger.auth.session-max-age.
     timeout: ${OWNLEDGER_SESSION_IDLE_TIMEOUT:7d}
@@ -48,6 +53,28 @@ ownledger:
       label: ${OIDC_LABEL:Single sign-on}
   spaces:
     currency: ${OWNLEDGER_CURRENCY:PLN}
+  storage:
+    type: ${OWNLEDGER_STORAGE:filesystem}
+    # Relative to the working directory; the image sets /data/blobs (application-container.yaml).
+    path: ${OWNLEDGER_STORAGE_PATH:data/blobs}
+    s3:
+      endpoint: ${OWNLEDGER_S3_ENDPOINT:}
+      region: ${OWNLEDGER_S3_REGION:us-east-1}
+      bucket: ${OWNLEDGER_S3_BUCKET:}
+      access-key: ${OWNLEDGER_S3_ACCESS_KEY:}
+      secret-key: ${OWNLEDGER_S3_SECRET_KEY:}
+      path-style: ${OWNLEDGER_S3_PATH_STYLE:true}
+  documents:
+    ocr: ${OWNLEDGER_OCR:true}
+    languages: ${OWNLEDGER_OCR_LANGUAGES:pol+eng}
+    max-pages: ${OWNLEDGER_OCR_MAX_PAGES:20}
+
+# The job queue in PostgreSQL (ADR 0002); OCR is heavy, so few documents are read at once.
+db-scheduler:
+  threads: ${OWNLEDGER_READING_THREADS:2}
+  polling-interval: 5s
+  immediate-execution-enabled: true
+  table-name: scheduled_tasks
 
 server:
   port: 8080

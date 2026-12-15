@@ -115,8 +115,14 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # OCR of the fixture receipts (DocumentsIT): the same Tesseract and languages as the image.
+      - name: Install Tesseract (Polish, English)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-pol tesseract-ocr-eng
+
       - name: Integration tests
         run: pnpm test:it
+        env:
+          OWNLEDGER_REQUIRE_OCR: "true"
 
       - name: Upload reports
         if: failure()

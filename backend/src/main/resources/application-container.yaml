@@ -4,3 +4,8 @@ logging:
   structured:
     format:
       console: ecs
+
+ownledger:
+  storage:
+    # The `data` volume of docker-compose.yml.
+    path: ${OWNLEDGER_STORAGE_PATH:/data/blobs}

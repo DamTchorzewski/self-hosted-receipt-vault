@@ -7,11 +7,13 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pl.damreboot.ownledger.shared.SpaceId;
 import pl.damreboot.ownledger.spaces.api.Role;
+import pl.damreboot.ownledger.spaces.api.SpaceDeleted;
 import pl.damreboot.ownledger.spaces.api.SpaceDirectory;
 
 /** Spaces, their members and invitations. The callers have checked the role already (SpaceAccessInterceptor). */
@@ -25,13 +27,21 @@ class SpaceService implements SpaceDirectory {
     private final Invitations invitations;
     private final UserAccounts users;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
-    SpaceService(Spaces spaces, Memberships memberships, Invitations invitations, UserAccounts users, Clock clock) {
+    SpaceService(
+            Spaces spaces,
+            Memberships memberships,
+            Invitations invitations,
+            UserAccounts users,
+            Clock clock,
+            ApplicationEventPublisher events) {
         this.spaces = spaces;
         this.memberships = memberships;
         this.invitations = invitations;
         this.users = users;
         this.clock = clock;
+        this.events = events;
     }
 
     record SpaceView(UUID id, String name, String currency, Role role) {}
@@ -82,10 +92,14 @@ class SpaceService implements SpaceDirectory {
         return new SpaceView(space.id(), space.name(), space.currency(), role);
     }
 
-    /** Deletes the space; the database removes its memberships and invitations (ON DELETE CASCADE). */
+    /**
+     * Deletes the space; the database removes its memberships, invitations and documents (ON DELETE CASCADE), and
+     * {@link SpaceDeleted} lets the documents module remove the files.
+     */
     @Transactional
     void delete(SpaceId spaceId) {
         spaces.delete(load(spaceId));
+        events.publishEvent(new SpaceDeleted(spaceId));
     }
 
     @Override

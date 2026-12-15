@@ -2,6 +2,7 @@ package pl.damreboot.ownledger.spaces;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -16,10 +17,12 @@ import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTe
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.context.annotation.Import;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.util.LinkedMultiValueMap;
 import pl.damreboot.ownledger.TestcontainersConfiguration;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -55,7 +58,8 @@ class SpaceIsolationIT {
     private SpaceFixtures fixtures;
     private List<Endpoint> endpoints;
 
-    record Endpoint(HttpMethod method, String path, String role) {
+    /** @param multipart the operation takes a file upload ({@code multipart/form-data}) */
+    record Endpoint(HttpMethod method, String path, String role, boolean multipart) {
         @Override
         public String toString() {
             return method + " " + path + " (" + role + ")";
@@ -78,10 +82,16 @@ class SpaceIsolationIT {
             }
             for (var operation : path.getValue().properties()) {
                 var role = operation.getValue().path("x-space-role").asString("");
+                var multipart = operation
+                        .getValue()
+                        .path("requestBody")
+                        .path("content")
+                        .has(MediaType.MULTIPART_FORM_DATA_VALUE);
                 endpoints.add(new Endpoint(
                         HttpMethod.valueOf(operation.getKey().toUpperCase(java.util.Locale.ROOT)),
                         path.getKey(),
-                        role));
+                        role,
+                        multipart));
             }
         }
     }
@@ -176,9 +186,22 @@ class SpaceIsolationIT {
         var request = http.method(endpoint.method())
                 .uri(expand(endpoint.path(), space))
                 .header("Authorization", caller.bearer());
-        var spec = endpoint.method().equals(HttpMethod.GET) || endpoint.method().equals(HttpMethod.DELETE)
-                ? request
-                : request.contentType(MediaType.APPLICATION_JSON).body("{}");
+        RestTestClient.RequestHeadersSpec<?> spec;
+        if (endpoint.method().equals(HttpMethod.GET) || endpoint.method().equals(HttpMethod.DELETE)) {
+            spec = request;
+        } else if (endpoint.multipart()) {
+            // A file that is not a document: an allowed caller gets past the role check to the 415.
+            var parts = new LinkedMultiValueMap<String, Object>();
+            parts.add("file", new ByteArrayResource("not a document".getBytes(StandardCharsets.UTF_8)) {
+                @Override
+                public String getFilename() {
+                    return "note.txt";
+                }
+            });
+            spec = request.contentType(MediaType.MULTIPART_FORM_DATA).body(parts);
+        } else {
+            spec = request.contentType(MediaType.APPLICATION_JSON).body("{}");
+        }
         var result = spec.exchange().returnResult(String.class);
         var body = result.getResponseBody();
         return new Response(result.getStatus().value(), body != null ? body : "");
