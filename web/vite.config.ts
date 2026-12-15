@@ -7,6 +7,14 @@ import { VitePWA } from "vite-plugin-pwa";
 // The API runs on :8080 (`pnpm dev:api`); the dev server forwards /api, /actuator and the OpenAPI docs to it.
 const api = process.env.OWNLEDGER_API_URL || "http://localhost:8080";
 
+// The Content Security Policy the API sends (SecurityHeaders.java); the preview, which the e2e tests run against,
+// sends it too, so a page that breaks it fails there. SecurityHeadersTest keeps the two the same.
+const contentSecurityPolicy =
+  "default-src 'self'; script-src 'self'; style-src 'self';" +
+  " style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self';" +
+  " media-src 'self' blob:; worker-src 'self'; manifest-src 'self'; frame-src 'self'; object-src 'none';" +
+  " base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+
 export default defineConfig({
   plugins: [
     vue(),
@@ -45,6 +53,9 @@ export default defineConfig({
       "/v3": api,
       "/swagger-ui": api,
     },
+  },
+  preview: {
+    headers: { "Content-Security-Policy": contentSecurityPolicy },
   },
   build: {
     sourcemap: false,

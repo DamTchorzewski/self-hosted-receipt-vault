@@ -46,6 +46,7 @@ ownledger:
   auth:
     signup: ${OWNLEDGER_SIGNUP:invite}
     session-max-age: ${OWNLEDGER_SESSION_MAX_AGE:30d}
+    attempts: ${OWNLEDGER_SIGNIN_ATTEMPTS:10}
     oidc:
       issuer-uri: ${OIDC_ISSUER_URI:}
       client-id: ${OIDC_CLIENT_ID:}

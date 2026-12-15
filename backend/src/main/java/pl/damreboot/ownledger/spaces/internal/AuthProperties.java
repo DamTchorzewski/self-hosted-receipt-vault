@@ -12,12 +12,15 @@ import org.springframework.util.StringUtils;
  * @param signup who may sign up once the first account exists
  * @param sessionMaxAge the hard limit of a session, however active it is
  * @param oidc the optional OpenID Connect provider
+ * @param attempts how many sign-ins, sign-ups and invitation answers one address may send in a row before it must wait
+ *     (one more every 30 seconds)
  */
 @ConfigurationProperties("ownledger.auth")
 record AuthProperties(
         @DefaultValue("invite") Signup signup,
         @DefaultValue("30d") Duration sessionMaxAge,
-        @DefaultValue Oidc oidc) {
+        @DefaultValue Oidc oidc,
+        @DefaultValue("10") int attempts) {
 
     enum Signup {
         /** Only with an invitation link (the first account is always allowed). */
