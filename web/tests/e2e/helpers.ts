@@ -74,6 +74,20 @@ export function sampleDocuments() {
       tags: ["garden", "tools"],
       uploadedAt: "2026-12-10T10:00:00Z",
       content: "SKLEP NARZĘDZIOWY ŻURAW\nPiła łańcuchowa 1 x 649,00\nSUMA PLN 707,99",
+      layout: {
+        width: 600,
+        height: 900,
+        lines: [
+          { text: "SKLEP NARZĘDZIOWY ŻURAW", x: 120, y: 60, w: 360, h: 28 },
+          { text: "NIP 526-025-09-95", x: 180, y: 100, w: 240, h: 22 },
+          { text: "2026-12-09 14:02", x: 60, y: 150, w: 220, h: 22 },
+          { text: "PARAGON FISKALNY", x: 190, y: 200, w: 220, h: 24 },
+          { text: "Piła łańcuchowa 1 x 649,00", x: 60, y: 250, w: 480, h: 24 },
+          { text: "Olej do łańcucha 1L 2 x 29,50", x: 60, y: 285, w: 480, h: 24 },
+          { text: "SUMA PLN 707,99", x: 60, y: 360, w: 480, h: 30 },
+          { text: "Dziękujemy", x: 220, y: 420, w: 160, h: 22 },
+        ],
+      },
     },
     {
       ...base,
