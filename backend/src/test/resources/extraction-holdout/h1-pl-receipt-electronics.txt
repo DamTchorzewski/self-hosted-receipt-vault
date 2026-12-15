@@ -1,0 +1,23 @@
+SALON RTV GALAKTYKA
+Centrum Handlowe Wisła
+ul. Toruńska 101, 87-800 Włocławek
+NIP: PL 763-923-32-19
+dn. 2026-07-14                     #0215
+PARAGON FISKALNY
+Czajnik elektryczny CZ-17   1szt*129,99  129,99 A
+Przedłużacz 5m              1szt*39,90    39,90 A
+Razem PLN                               169,89
+PTU A 23%                                31,77
+Gwarancja 24 m-ce
+=== expected
+vendor: SALON RTV GALAKTYKA
+taxId: 7639233219
+number: -
+date: 2026-07-14
+total: 169.89
+currency: PLN
+vat: 31.77
+warrantyMonths: 24
+product: Czajnik elektryczny CZ-17
+serialNumber: -
+lines: 2

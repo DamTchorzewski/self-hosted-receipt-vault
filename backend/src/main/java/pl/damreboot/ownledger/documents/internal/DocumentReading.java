@@ -21,8 +21,9 @@ class DocumentReading {
 
     static final String TASK = "read-document";
     static final int ATTEMPTS = 4;
+    static final String BEAN = "readDocumentTask";
 
-    @Bean
+    @Bean(BEAN)
     OneTimeTask<String> readDocumentTask(DocumentProcessor processor) {
         return Tasks.oneTime(TASK, String.class)
                 .onFailure(new FailureHandler.ExponentialBackoffFailureHandler<>(Duration.ofSeconds(30)))

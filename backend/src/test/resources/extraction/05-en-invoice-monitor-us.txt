@@ -1,0 +1,25 @@
+NORTHFIELD COMPUTERS INC.
+1200 Lake Ave, Madison, WI 53703
+INVOICE
+Invoice Number: NC-88213
+Invoice Date: June 2, 2026
+Bill To: Maria Lopez
+Item                         Qty   Unit Price    Amount
+Monitor 27" QHD               1     $329.00      $329.00
+HDMI cable 2m                 2      $12.50       $25.00
+Subtotal                                         $354.00
+Sales Tax (5.5%)                                  $19.47
+Total Due                                        $373.47
+Warranty: 12 months
+=== expected
+vendor: NORTHFIELD COMPUTERS INC.
+taxId: -
+number: NC-88213
+date: 2026-06-02
+total: 373.47
+currency: USD
+vat: 19.47
+warrantyMonths: 12
+product: Monitor 27" QHD
+serialNumber: -
+lines: 2

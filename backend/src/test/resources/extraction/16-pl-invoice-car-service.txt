@@ -1,0 +1,25 @@
+FAKTURA VAT
+Nr: FV 2026/05/0031
+Data wystawienia 2026-05-18
+AUTO SERWIS TŁOK Marek Wójcik
+ul. Mechaników 2, 41-200 Sosnowiec
+NIP 555-979-71-14
+Wymiana oleju silnikowego   1 szt.   220,00   220,00
+Filtr oleju                 1 szt.    45,00    45,00
+Klocki hamulcowe przód      1 kpl.   310,00   310,00
+Wartość netto      467,48
+VAT 23%            107,52
+Wartość brutto     575,00
+Do zapłaty: 575,00 zł
+=== expected
+vendor: AUTO SERWIS TŁOK Marek Wójcik
+taxId: 5559797114
+number: FV 2026/05/0031
+date: 2026-05-18
+total: 575.00
+currency: PLN
+vat: 107.52
+warrantyMonths: -
+product: Klocki hamulcowe przód
+serialNumber: -
+lines: 3

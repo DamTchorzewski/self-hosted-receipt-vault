@@ -1,0 +1,22 @@
+Faktura VAT 2026/07/15/FV
+Data wystawienia: 15.07.2026     Data sprzedaży: 14.07.2026
+Sprzedawca: DOMOWE OGRZEWANIE Sp. j.     Nabywca: Piotr Zieliński
+NIP: 568-819-73-62
+Pozycja                         Ilość   Cena   Wartość
+Pompa obiegowa PO-25            1       899,00  899,00
+Montaż                          1       350,00  350,00
+Razem do zapłaty: 1 249,00 zł
+w tym VAT 23%: 233,56
+Gwarancja na urządzenie: 5 lat
+=== expected
+vendor: DOMOWE OGRZEWANIE Sp. j.
+taxId: 5688197362
+number: 2026/07/15/FV
+date: 2026-07-14
+total: 1249.00
+currency: PLN
+vat: 233.56
+warrantyMonths: 60
+product: Pompa obiegowa PO-25
+serialNumber: -
+lines: 2

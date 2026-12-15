@@ -1,0 +1,20 @@
+SKLEP ROWEROWY PEDAŁ
+ul.Sportowa 7 44-100 Gliwice
+NIP 281 756 O4 85
+PARAGON FlSKALNY
+2O26-08-02
+Rower trekkingowy T5 1 x 1 249,OO 1 249,OO A
+SUMA PLN 1 249,0O
+Gwarancja 12 m-cy na rame
+=== expected
+vendor: SKLEP ROWEROWY PEDAŁ
+taxId: 2817560485
+number: -
+date: 2026-08-02
+total: 1249.00
+currency: PLN
+vat: -
+warrantyMonths: 12
+product: Rower trekkingowy T5
+serialNumber: -
+lines: 1

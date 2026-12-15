@@ -1,0 +1,22 @@
+Faktura nr 12/06/2026
+Miejsce i data wystawienia: Wrocław, 30.06.2026
+Sprzedawca: Serwis Rowerowy Szprycha Tomasz Nowak
+NIP: 543-231-94-84
+Nabywca: Anna Wiśniewska
+Przegląd roweru 1 x 180,00 zł
+Wymiana łańcucha 1 x 95,00 zł
+Razem do zapłaty: 275,00 zł
+Zwolnienie z VAT art. 113 ust. 1
+Gwarancja na usługę: 3 miesiące
+=== expected
+vendor: Serwis Rowerowy Szprycha Tomasz Nowak
+taxId: 5432319484
+number: 12/06/2026
+date: 2026-06-30
+total: 275.00
+currency: PLN
+vat: -
+warrantyMonths: 3
+product: Przegląd roweru
+serialNumber: -
+lines: 2

@@ -1,0 +1,20 @@
+Harbour Lane Hardware Ltd
+12 Quay Street, Bristol
+Invoice INV-2026-0142
+Date: 3 March 2026
+Cordless drill 18V            1 x 129.00
+Batteries AA (8 pack)         2 x   7.50
+Total GBP                         144.00
+Warranty: 2 years from the date of purchase
+=== expected
+vendor: Harbour Lane Hardware Ltd
+taxId: -
+number: INV-2026-0142
+date: 2026-03-03
+total: 144.00
+currency: GBP
+vat: -
+warrantyMonths: 24
+product: Cordless drill 18V
+serialNumber: -
+lines: 2

@@ -4,6 +4,27 @@
  */
 
 export interface paths {
+    "/api/spaces/{spaceId}/documents/{documentId}/extraction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The details read from a document, each with its confidence, source and reason
+         * @description 404 `extraction-not-found` while the document is still being read.
+         */
+        get: operations["getExtraction"];
+        /** Confirm or correct the details; changed values are kept as examples for the next documents */
+        put: operations["confirmExtraction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/password": {
         parameters: {
             query?: never;
@@ -88,6 +109,23 @@ export interface paths {
         put?: never;
         /** Read the file again (text, OCR, thumbnail) */
         post: operations["readDocumentAgain"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/documents/{documentId}/extraction/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Read the details again in the background; replaces confirmed ones */
+        post: operations["readExtractionAgain"];
         delete?: never;
         options?: never;
         head?: never;
@@ -261,7 +299,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Name and version of the running instance */
+        /** Name, version and optional parts (OCR, local AI) of the running instance */
         get: operations["info"];
         put?: never;
         post?: never;
@@ -280,6 +318,23 @@ export interface paths {
         };
         /** The members of a space */
         get: operations["members"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/extractions/to-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Documents whose details wait for a member, newest first */
+        get: operations["extractionsToReview"];
         put?: never;
         post?: never;
         delete?: never;
@@ -428,6 +483,78 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ConfirmationInput: {
+            vendor?: string;
+            taxId?: string;
+            number?: string;
+            date?: string;
+            total?: string;
+            currency?: string;
+            vat?: string;
+            /** Format: int32 */
+            warrantyMonths?: number;
+            product?: string;
+            serialNumber?: string;
+            lines: components["schemas"]["LineInput"][];
+        };
+        LineInput: {
+            name: string;
+            quantity?: string;
+            unitPrice?: string;
+            amount?: string;
+        };
+        ExtractionView: {
+            /** Format: uuid */
+            documentId: string;
+            /** @enum {string} */
+            status: "TO_REVIEW" | "CONFIRMED" | "FAILED";
+            fields: components["schemas"]["Fields"];
+            /** @enum {string} */
+            lowest: "HIGH" | "CHECK" | "LOW";
+            /** @enum {string} */
+            method: "RULES" | "RULES_AND_AI";
+            model?: string;
+            note?: string;
+            /** Format: date-time */
+            extractedAt: string;
+            /** Format: date-time */
+            confirmedAt?: string;
+        };
+        Fields: {
+            vendor?: components["schemas"]["Finding"];
+            taxId?: components["schemas"]["Finding"];
+            number?: components["schemas"]["Finding"];
+            date?: components["schemas"]["Finding"];
+            total?: components["schemas"]["Finding"];
+            currency?: components["schemas"]["Finding"];
+            vat?: components["schemas"]["Finding"];
+            warrantyMonths?: components["schemas"]["Finding"];
+            product?: components["schemas"]["Finding"];
+            serialNumber?: components["schemas"]["Finding"];
+            lines: components["schemas"]["Lines"];
+        };
+        Finding: {
+            value: string;
+            /** @enum {string} */
+            confidence: "HIGH" | "CHECK" | "LOW";
+            /** @enum {string} */
+            source: "RULES" | "AI" | "MEMORY" | "USER";
+            reason: string;
+        };
+        Line: {
+            name: string;
+            quantity?: string;
+            unitPrice?: string;
+            amount?: string;
+        };
+        Lines: {
+            items: components["schemas"]["Line"][];
+            /** @enum {string} */
+            confidence: "HIGH" | "CHECK" | "LOW";
+            /** @enum {string} */
+            source: "RULES" | "AI" | "MEMORY" | "USER";
+            reason: string;
+        };
         PasswordChange: {
             current?: string;
             password: string;
@@ -559,9 +686,36 @@ export interface components {
         ProfileChange: {
             displayName: string;
         };
+        CapabilityStatus: {
+            id: string;
+            label: string;
+            /** @enum {string} */
+            state: "ON" | "OFF" | "PROBLEM";
+            detail: string;
+        };
         SystemInfo: {
             name: string;
             version: string;
+            capabilities: components["schemas"]["CapabilityStatus"][];
+        };
+        ReviewItem: {
+            /** Format: uuid */
+            documentId: string;
+            title: string;
+            vendor?: string;
+            /** Format: date */
+            date?: string;
+            total?: number;
+            currency?: string;
+            /** @enum {string} */
+            lowest: "HIGH" | "CHECK" | "LOW";
+            /** Format: date-time */
+            extractedAt: string;
+        };
+        ReviewQueue: {
+            items: components["schemas"]["ReviewItem"][];
+            /** Format: int64 */
+            total: number;
         };
         DocumentPage: {
             items: components["schemas"]["DocumentSummary"][];
@@ -623,6 +777,56 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getExtraction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionView"];
+                };
+            };
+        };
+    };
+    confirmExtraction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmationInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExtractionView"];
+                };
+            };
+        };
+    };
     changePassword: {
         parameters: {
             query?: never;
@@ -795,6 +999,27 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DocumentDetail"];
                 };
+            };
+        };
+    };
+    readExtractionAgain: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -1199,6 +1424,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberView"][];
+                };
+            };
+        };
+    };
+    extractionsToReview: {
+        parameters: {
+            query?: {
+                size?: number;
+            };
+            header?: never;
+            path: {
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueue"];
                 };
             };
         };

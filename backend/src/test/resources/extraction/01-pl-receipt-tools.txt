@@ -1,0 +1,26 @@
+SKLEP NARZĘDZIOWY ŻURAW
+ul. Kwiatowa 12, 00-001 Warszawa
+NIP 526-018-15-96
+2026-03-03 14:22                 nr wydr. 0412
+PARAGON FISKALNY
+Piła łańcuchowa      1 x 649,00   649,00A
+Olej do łańcucha     1 x  29,99    29,99A
+Rękawice robocze     2 x  14,50    29,00A
+SPRZEDAŻ OPODATK. A             707,99
+PTU A 23,00%                    132,39
+SUMA PTU                        132,39
+SUMA PLN                        707,99
+Gwarancja: 24 miesiące
+Dziękujemy za zakupy!
+=== expected
+vendor: SKLEP NARZĘDZIOWY ŻURAW
+taxId: 5260181596
+number: -
+date: 2026-03-03
+total: 707.99
+currency: PLN
+vat: 132.39
+warrantyMonths: 24
+product: Piła łańcuchowa
+serialNumber: -
+lines: 3

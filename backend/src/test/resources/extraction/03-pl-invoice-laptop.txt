@@ -1,0 +1,29 @@
+FAKTURA VAT nr FV/2026/04/118
+Data wystawienia: 2026-04-22
+Data sprzedaży: 2026-04-22
+Sprzedawca:
+ELEKTRO-MAX Sp. z o.o.
+ul. Przemysłowa 8, 60-101 Poznań
+NIP: 6281948218
+Nabywca:
+Jan Kowalski
+Lp. Nazwa                     Ilość  Cena brutto  Wartość brutto
+1  Laptop Vertex 15 Pro       1 szt.  4 299,00     4 299,00
+2  Torba na laptopa           1 szt.    149,00       149,00
+Razem netto: 3 616,26
+VAT 23%: 831,74
+Razem brutto: 4 448,00
+Do zapłaty: 4 448,00 PLN
+Gwarancja producenta: 24 miesiące
+=== expected
+vendor: ELEKTRO-MAX Sp. z o.o.
+taxId: 6281948218
+number: FV/2026/04/118
+date: 2026-04-22
+total: 4448.00
+currency: PLN
+vat: 831.74
+warrantyMonths: 24
+product: Laptop Vertex 15 Pro
+serialNumber: -
+lines: 2

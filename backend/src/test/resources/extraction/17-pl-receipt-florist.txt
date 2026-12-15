@@ -1,0 +1,20 @@
+KWIACIARNIA STOKROTKA
+Rynek 5, 33-100 Tarnów
+NIP 471-049-74-66
+Paragon fiskalny  nr 3391
+Data 2026-04-30
+Bukiet róż               1 x 120,00
+Doniczka ceramiczna      1 x  35,50
+DO ZAPŁATY  155,50 zł
+=== expected
+vendor: KWIACIARNIA STOKROTKA
+taxId: 4710497466
+number: 3391
+date: 2026-04-30
+total: 155.50
+currency: PLN
+vat: -
+warrantyMonths: -
+product: Bukiet róż
+serialNumber: -
+lines: 2

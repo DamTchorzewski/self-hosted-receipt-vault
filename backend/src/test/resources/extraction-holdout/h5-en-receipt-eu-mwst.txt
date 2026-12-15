@@ -1,0 +1,20 @@
+ALPENHAUS OUTDOOR
+Hauptstraße 12, 80331 München
+USt-IdNr. DE 811 234 567
+Receipt 2026-1184   21.08.2026
+Trekking poles          1   49,90
+Rain cover 40L          1   19,90
+Total EUR                   69,80
+incl. MwSt 19%              11,14
+=== expected
+vendor: ALPENHAUS OUTDOOR
+taxId: DE811234567
+number: 2026-1184
+date: 2026-08-21
+total: 69.80
+currency: EUR
+vat: 11.14
+warrantyMonths: -
+product: Trekking poles
+serialNumber: -
+lines: 2

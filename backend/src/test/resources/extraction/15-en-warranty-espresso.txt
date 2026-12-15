@@ -1,0 +1,19 @@
+LIMITED WARRANTY CERTIFICATE
+Product: Espresso machine Barista One
+Model: BO-200
+Serial No.: BO2-55K-19302
+Date of purchase: 08/03/2026
+Warranty period: 24 months
+Issued by: Corvo Appliances Ltd
+=== expected
+vendor: Corvo Appliances Ltd
+taxId: -
+number: -
+date: 2026-03-08
+total: -
+currency: -
+vat: -
+warrantyMonths: 24
+product: Espresso machine Barista One
+serialNumber: BO2-55K-19302
+lines: 0

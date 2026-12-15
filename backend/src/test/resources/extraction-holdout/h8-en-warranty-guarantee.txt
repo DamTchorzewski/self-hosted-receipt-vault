@@ -1,0 +1,18 @@
+PRODUCT GUARANTEE
+Retailer: Hearth & Home Supplies Ltd
+Item: Cast iron stove Ember 8
+S/N: EM8-77310-K
+Purchased: 2026-10-01
+Guarantee: 5 years from purchase
+=== expected
+vendor: Hearth & Home Supplies Ltd
+taxId: -
+number: -
+date: 2026-10-01
+total: -
+currency: -
+vat: -
+warrantyMonths: 60
+product: Cast iron stove Ember 8
+serialNumber: EM8-77310-K
+lines: 0

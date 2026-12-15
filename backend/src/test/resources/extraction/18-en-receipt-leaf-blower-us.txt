@@ -1,0 +1,23 @@
+PINE RIDGE HARDWARE
+220 Oak St, Boulder CO 80302
+05/22/2026 3:14 PM
+Trans #: 448812
+Cordless leaf blower      1 @ 149.99   149.99
+Extension cord 25ft       1 @  19.99    19.99
+SUBTOTAL                    169.98
+TAX 4.0%                      6.80
+TOTAL                      $176.78
+VISA ************4421       176.78
+2-year limited warranty on power tools
+=== expected
+vendor: PINE RIDGE HARDWARE
+taxId: -
+number: 448812
+date: 2026-05-22
+total: 176.78
+currency: USD
+vat: 6.80
+warrantyMonths: 24
+product: Cordless leaf blower
+serialNumber: -
+lines: 2
