@@ -6,6 +6,10 @@
   },
   "tags": [
     {
+      "name": "Notifications",
+      "description": "Where, when and what to be reminded of, and what was sent"
+    },
+    {
       "name": "Spaces",
       "description": "Spaces, their members and invitations"
     },
@@ -16,6 +20,10 @@
     {
       "name": "Sign-in",
       "description": "Accounts, sessions and single sign-on"
+    },
+    {
+      "name": "Warranties",
+      "description": "Warranties, statutory warranty, insurance, inspections and service dates"
     },
     {
       "name": "System",
@@ -349,6 +357,125 @@
         "x-space-role": "EDITOR"
       }
     },
+    "/api/spaces/{spaceId}/coverages/{coverageId}": {
+      "get": {
+        "tags": ["Warranties"],
+        "summary": "A warranty or date",
+        "operationId": "getCoverage",
+        "parameters": [
+          {
+            "name": "coverageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "put": {
+        "tags": ["Warranties"],
+        "summary": "Change a warranty or date",
+        "operationId": "changeCoverage",
+        "parameters": [
+          {
+            "name": "coverageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverageInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      },
+      "delete": {
+        "tags": ["Warranties"],
+        "summary": "Delete a warranty or date",
+        "operationId": "deleteCoverage",
+        "parameters": [
+          {
+            "name": "coverageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
     "/api/me/password": {
       "put": {
         "tags": ["Account"],
@@ -367,6 +494,52 @@
         "responses": {
           "204": {
             "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/me/notifications/settings": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Your reminder settings (defaults until saved)",
+        "operationId": "getNotificationSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Notifications"],
+        "summary": "Save your reminder settings",
+        "operationId": "saveNotificationSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
           }
         }
       }
@@ -831,6 +1004,162 @@
         "x-space-role": "EDITOR"
       }
     },
+    "/api/spaces/{spaceId}/coverages": {
+      "get": {
+        "tags": ["Warranties"],
+        "summary": "The space's warranties and dates, the soonest to end first",
+        "description": "`from` and `to` keep the periods that overlap those days (a calendar month).",
+        "operationId": "listCoverages",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["UPCOMING", "ACTIVE", "ENDING", "EXPIRED"]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageList"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "post": {
+        "tags": ["Warranties"],
+        "summary": "Add a warranty or a date",
+        "operationId": "createCoverage",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverageInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/coverages/{coverageId}/done": {
+      "post": {
+        "tags": ["Warranties"],
+        "summary": "An inspection or service was done: move it to its next period",
+        "operationId": "markCoverageDone",
+        "parameters": [
+          {
+            "name": "coverageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
     "/api/me/tokens": {
       "get": {
         "tags": ["Account"],
@@ -873,6 +1202,85 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NewToken"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/notifications/channels": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Where your reminders go",
+        "operationId": "listChannels",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChannelView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Add a channel: an Apprise URL such as mailto://, tgram://, discord://, ntfys:// or json://",
+        "operationId": "addChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/notifications/channels/{channelId}/test": {
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Send a test message to a channel",
+        "operationId": "testChannel",
+        "parameters": [
+          {
+            "name": "channelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResult"
                 }
               }
             }
@@ -1569,6 +1977,73 @@
         "x-space-role": "VIEWER"
       }
     },
+    "/api/spaces/{spaceId}/coverages/summary": {
+      "get": {
+        "tags": ["Warranties"],
+        "summary": "How many are running and ending soon, and the next to end",
+        "operationId": "coverageSummary",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/me/notifications/deliveries": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "The reminders sent to you or tried, the latest first",
+        "operationId": "listDeliveries",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeliveryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/invitations/{token}": {
       "get": {
         "tags": ["Spaces"],
@@ -1682,6 +2157,29 @@
         "parameters": [
           {
             "name": "tokenId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/me/notifications/channels/{channelId}": {
+      "delete": {
+        "tags": ["Notifications"],
+        "summary": "Remove a channel; its past deliveries stay in the log",
+        "operationId": "deleteChannel",
+        "parameters": [
+          {
+            "name": "channelId",
             "in": "path",
             "required": true,
             "schema": {
@@ -2237,6 +2735,132 @@
         },
         "required": ["confidence", "items", "reason", "source"]
       },
+      "CoverageInput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "repeatMonths": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 120,
+            "minimum": 1
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": ["endsOn", "kind", "startsOn", "title"]
+      },
+      "CoverageView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "document": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "repeatMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "fromReceipt": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["UPCOMING", "ACTIVE", "ENDING", "EXPIRED"]
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "progress": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": [
+          "daysLeft",
+          "endsOn",
+          "fromReceipt",
+          "id",
+          "kind",
+          "progress",
+          "startsOn",
+          "state",
+          "title"
+        ]
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "name"]
+      },
       "PasswordChange": {
         "type": "object",
         "properties": {
@@ -2250,6 +2874,90 @@
           }
         },
         "required": ["password"]
+      },
+      "SettingsInput": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "zone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 0
+          },
+          "remindAt": {
+            "type": "string",
+            "pattern": "\\d{2}:\\d{2}"
+          },
+          "daysBefore": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 365,
+              "minimum": 0
+            },
+            "maxItems": 6,
+            "minItems": 0
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+            },
+            "uniqueItems": true
+          },
+          "quietFrom": {
+            "type": "string",
+            "pattern": "\\d{2}:\\d{2}"
+          },
+          "quietTo": {
+            "type": "string",
+            "pattern": "\\d{2}:\\d{2}"
+          }
+        },
+        "required": ["daysBefore", "enabled", "kinds", "remindAt", "zone"]
+      },
+      "SettingsView": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "remindAt": {
+            "type": "string"
+          },
+          "daysBefore": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+            },
+            "uniqueItems": true
+          },
+          "quietFrom": {
+            "type": "string"
+          },
+          "quietTo": {
+            "type": "string"
+          },
+          "sending": {
+            "type": "boolean"
+          }
+        },
+        "required": ["daysBefore", "enabled", "kinds", "remindAt", "sending", "zone"]
       },
       "SpaceRequest": {
         "type": "object",
@@ -2469,6 +3177,55 @@
           }
         },
         "required": ["createdAt", "id", "name", "prefix"]
+      },
+      "ChannelInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "pattern": "[a-zA-Z][a-zA-Z0-9+.-]*://.+"
+          }
+        },
+        "required": ["name", "url"]
+      },
+      "ChannelView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["createdAt", "id", "name", "scheme"]
+      },
+      "TestResult": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": ["sent"]
       },
       "SignupRequest": {
         "type": "object",
@@ -2908,6 +3665,94 @@
           }
         },
         "required": ["count", "name"]
+      },
+      "CoverageList": {
+        "type": "object",
+        "properties": {
+          "coverages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverageView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["coverages", "total"]
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endingSoon": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverageView"
+            }
+          }
+        },
+        "required": ["active", "endingSoon", "next"]
+      },
+      "DeliveryView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysBefore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SENT", "FAILED", "GAVE_UP"]
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": "string"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "attempts",
+          "channel",
+          "daysBefore",
+          "dueAt",
+          "endsOn",
+          "id",
+          "status",
+          "title"
+        ]
       },
       "InvitationPreview": {
         "type": "object",

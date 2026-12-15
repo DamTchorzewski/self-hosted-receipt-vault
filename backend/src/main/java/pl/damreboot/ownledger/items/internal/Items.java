@@ -17,4 +17,6 @@ interface Items extends Repository<Item, UUID> {
     List<Item> findBySpaceIdOrderByPurchasedOnDesc(SpaceId spaceId);
 
     List<Item> findBySpaceIdAndDocumentId(SpaceId spaceId, UUID documentId);
+
+    List<Item> findBySpaceIdAndIdIn(SpaceId spaceId, java.util.Collection<UUID> ids);
 }
