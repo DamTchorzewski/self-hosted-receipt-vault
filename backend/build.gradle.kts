@@ -86,6 +86,9 @@ dependencies {
     implementation(libs.metadata.extractor)
     implementation("software.amazon.awssdk:s3") { exclude(group = "software.amazon.awssdk", module = "netty-nio-client") }
     implementation(libs.db.scheduler)
+    // Claim and sale summaries (exports); Liberation Sans carries the Polish letters.
+    implementation(libs.openpdf)
+    implementation(libs.openpdf.fonts)
     // Extraction (ADR 0008): the optional local LLM through Spring AI, built only when OLLAMA_URL is set.
     implementation("org.springframework.ai:spring-ai-client-chat")
     implementation("org.springframework.ai:spring-ai-ollama")

@@ -1,4 +1,4 @@
-/** What other modules may read about items: their names. */
+/** What other modules may read about items: their names, and their records for exports. */
 @NullMarked
 @NamedInterface("api")
 package pl.damreboot.ownledger.items.api;

@@ -141,6 +141,21 @@ class ItemService {
         return detail(space.spaceId(), find(space.spaceId(), id));
     }
 
+    /** The details of the items of a space among {@code ids}, in that order; missing ones are left out. */
+    @Transactional(readOnly = true)
+    List<ItemDetail> details(SpaceId spaceId, Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        var found = items.findBySpaceIdAndIdIn(spaceId, ids).stream().collect(Collectors.toMap(Item::id, i -> i));
+        return ids.stream()
+                .distinct()
+                .map(found::get)
+                .filter(Objects::nonNull)
+                .map(item -> detail(spaceId, item))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     Totals totals(SpaceContext space) {
         var currency = spaces.currency(space.spaceId()).orElse("PLN");
