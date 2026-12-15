@@ -17,6 +17,7 @@ Index of the architecture decision records in [adr/](adr/) and the decisions tha
 
 | Date       | Decision                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-15 | Visual direction "Titanium Bronze" from the owner's concept (DESIGN.md) replaces the M0 "archive" palette.                                            |
 | 2026-12-14 | MIT license, holder DamReboot IT Damian Chabracki; repository private until `v1.0.0`.                                                                 |
 | 2026-12-14 | TypeScript pinned to 6.0: `vue-tsc` builds on the JavaScript compiler API, and TypeScript 7 is the native port; re-checked at each dependency update. |
 | 2026-12-14 | No `weekly.yml`: there is no hosted instance to check until the read-only demo (1.x).                                                                 |

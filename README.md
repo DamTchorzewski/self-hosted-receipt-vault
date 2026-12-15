@@ -141,7 +141,8 @@ to `main` (`standards/git.md`). CI runs on pull requests; `build.yml` builds the
 | [configuration.md](docs/configuration.md) | every setting, its default and effect              |
 | [deployment.md](docs/deployment.md)       | install, update, backup, releasing, workflows      |
 | [testing.md](docs/testing.md)             | test levels, commands, rules                       |
-| [frontend.md](docs/frontend.md)           | design direction, tokens, web app structure        |
+| [DESIGN.md](DESIGN.md)                    | the visual direction: palette, type, screens       |
+| [frontend.md](docs/frontend.md)           | tokens as built, contrast, web app structure       |
 | [privacy.md](docs/privacy.md)             | what stays on your server and what may leave it    |
 | [repository.md](docs/repository.md)       | GitHub identity and the owner's settings checklist |
 
