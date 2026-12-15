@@ -10,6 +10,10 @@
       "description": "Spaces, their members and invitations"
     },
     {
+      "name": "Items",
+      "description": "Things the space owns, what they cost and what they are worth"
+    },
+    {
       "name": "Sign-in",
       "description": "Accounts, sessions and single sign-on"
     },
@@ -31,6 +35,231 @@
     }
   ],
   "paths": {
+    "/api/spaces/{spaceId}/items/{itemId}": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "An item with its expenses, costs, value over time and documents",
+        "operationId": "getItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "put": {
+        "tags": ["Items"],
+        "summary": "Change an item",
+        "operationId": "changeItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      },
+      "delete": {
+        "tags": ["Items"],
+        "summary": "Delete an item and its expenses; linked documents stay",
+        "operationId": "deleteItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/items/{itemId}/expenses/{expenseId}": {
+      "put": {
+        "tags": ["Items"],
+        "summary": "Change an expense of an item",
+        "operationId": "changeExpense",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      },
+      "delete": {
+        "tags": ["Items"],
+        "summary": "Delete an expense of an item",
+        "operationId": "deleteExpense",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
     "/api/spaces/{spaceId}/documents/{documentId}/extraction": {
       "get": {
         "tags": ["Extraction"],
@@ -169,6 +398,155 @@
             }
           }
         }
+      }
+    },
+    "/api/spaces/{spaceId}/items": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "The space's items, newest purchase first, with value and cost of owning",
+        "description": "`document` lists the items a document is linked to, as their purchase or an expense.",
+        "operationId": "listItems",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "maxLength": 200,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["VEHICLE", "ELECTRONICS", "APPLIANCE", "TOOL", "FURNITURE", "SPORT", "OTHER"]
+            }
+          },
+          {
+            "name": "document",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "post": {
+        "tags": ["Items"],
+        "summary": "Add an item; the currency defaults to the space's",
+        "operationId": "createItem",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/items/{itemId}/expenses": {
+      "post": {
+        "tags": ["Items"],
+        "summary": "Add an expense to an item, in the item's currency",
+        "operationId": "addExpense",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
       }
     },
     "/api/spaces/{spaceId}/invitations": {
@@ -992,6 +1370,37 @@
         "x-space-role": "VIEWER"
       }
     },
+    "/api/spaces/{spaceId}/items/totals": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "What the items still owned are worth and cost a year, in the space's currency",
+        "operationId": "itemTotals",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Totals"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
     "/api/spaces/{spaceId}/extractions/to-review": {
       "get": {
         "tags": ["Extraction"],
@@ -1291,6 +1700,320 @@
   },
   "components": {
     "schemas": {
+      "ItemInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "category": {
+            "type": "string",
+            "enum": ["VEHICLE", "ELECTRONICS", "APPLIANCE", "TOOL", "FURNITURE", "SPORT", "OTHER"]
+          },
+          "purchasedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "[A-Z]{3}"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serialNumber": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "depreciation": {
+            "type": "string",
+            "enum": ["NONE", "STRAIGHT_LINE", "DECLINING_BALANCE"]
+          },
+          "lifeMonths": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 1
+          },
+          "ratePercent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "residual": {
+            "type": "number",
+            "minimum": 0
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "salePrice": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": ["category", "depreciation", "name", "price", "purchasedOn"]
+      },
+      "CategoryShare": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["UPGRADE", "SERVICE", "PARTS", "INSURANCE", "ENERGY", "OTHER"]
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": ["amount", "category"]
+      },
+      "Costs": {
+        "type": "object",
+        "properties": {
+          "purchase": {
+            "type": "number"
+          },
+          "upgrades": {
+            "type": "number"
+          },
+          "care": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          },
+          "costOfOwning": {
+            "type": "number"
+          },
+          "months": {
+            "type": "number"
+          },
+          "perMonth": {
+            "type": "number"
+          },
+          "perYear": {
+            "type": "number"
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryShare"
+            }
+          },
+          "curve": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValuePoint"
+            }
+          },
+          "lastYear": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthSpent"
+            }
+          }
+        },
+        "required": [
+          "byCategory",
+          "care",
+          "costOfOwning",
+          "curve",
+          "lastYear",
+          "months",
+          "paid",
+          "perMonth",
+          "perYear",
+          "purchase",
+          "upgrades",
+          "value"
+        ]
+      },
+      "DocumentLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "title"]
+      },
+      "ExpenseView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["UPGRADE", "SERVICE", "PARTS", "INSURANCE", "ENERGY", "OTHER"]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentLink"
+          }
+        },
+        "required": ["amount", "category", "description", "id", "spentOn"]
+      },
+      "ItemDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["VEHICLE", "ELECTRONICS", "APPLIANCE", "TOOL", "FURNITURE", "SPORT", "OTHER"]
+          },
+          "purchasedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "price": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentLink"
+          },
+          "serialNumber": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "depreciation": {
+            "type": "string",
+            "enum": ["NONE", "STRAIGHT_LINE", "DECLINING_BALANCE"]
+          },
+          "lifeMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ratePercent": {
+            "type": "number"
+          },
+          "residual": {
+            "type": "number"
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "salePrice": {
+            "type": "number"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/Costs"
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseView"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "costs",
+          "currency",
+          "depreciation",
+          "expenses",
+          "id",
+          "name",
+          "price",
+          "purchasedOn",
+          "residual"
+        ]
+      },
+      "MonthSpent": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "spent": {
+            "type": "number"
+          }
+        },
+        "required": ["month", "spent"]
+      },
+      "ValuePoint": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": ["on", "value"]
+      },
+      "ExpenseInput": {
+        "type": "object",
+        "properties": {
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["UPGRADE", "SERVICE", "PARTS", "INSURANCE", "ENERGY", "OTHER"]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": ["amount", "category", "description", "spentOn"]
+      },
       "ConfirmationInput": {
         "type": "object",
         "properties": {
@@ -1936,6 +2659,106 @@
           }
         },
         "required": ["capabilities", "name", "version"]
+      },
+      "ItemList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["items", "total"]
+      },
+      "ItemSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["VEHICLE", "ELECTRONICS", "APPLIANCE", "TOOL", "FURNITURE", "SPORT", "OTHER"]
+          },
+          "purchasedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "price": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paid": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          },
+          "perMonth": {
+            "type": "number"
+          },
+          "perYear": {
+            "type": "number"
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastYear": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "currency",
+          "id",
+          "lastYear",
+          "name",
+          "paid",
+          "perMonth",
+          "perYear",
+          "price",
+          "purchasedOn",
+          "value"
+        ]
+      },
+      "Totals": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "value": {
+            "type": "number"
+          },
+          "perYear": {
+            "type": "number"
+          },
+          "inOtherCurrencies": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["currency", "inOtherCurrencies", "items", "perYear", "value"]
       },
       "ReviewItem": {
         "type": "object",
