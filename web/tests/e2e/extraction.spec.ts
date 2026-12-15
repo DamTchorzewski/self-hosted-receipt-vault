@@ -103,3 +103,20 @@ test("a viewer reads the details but does not confirm them", async ({ page }) =>
   await page.goto(RECEIPT);
   await expect(page.getByRole("button", { name: "Confirm details" })).toHaveCount(0);
 });
+
+test("the scan marks the lines the details were read from", async ({ page }) => {
+  const expectNoErrors = trackErrors(page);
+  await mockApi(page);
+  await page.goto(RECEIPT);
+
+  const read = page.getByRole("list", { name: "Lines the details were read from" });
+  await expect(read.getByRole("listitem")).toHaveCount(6);
+  await expect(read.getByRole("listitem").filter({ hasText: "SUMA PLN 707,99" })).toContainText(
+    "Total",
+  );
+  await expect(read.getByRole("listitem").filter({ hasText: "NIP" })).toContainText("Tax id");
+  await expect(read.getByText("Dziękujemy")).toHaveCount(0);
+  await expect(page.locator(".scan-line-marked")).toHaveCount(6);
+  await expect(page.getByRole("link", { name: /Open the original of/ }).first()).toBeVisible();
+  expectNoErrors();
+});

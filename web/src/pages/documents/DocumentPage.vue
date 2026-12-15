@@ -32,6 +32,9 @@ import DocumentStatusBadge from "@/components/documents/DocumentStatusBadge.vue"
 import ExtractionPanel from "@/components/extraction/ExtractionPanel.vue";
 import { useItems } from "@/api/items";
 import DocumentThumb from "@/components/documents/DocumentThumb.vue";
+import ScanView from "@/components/documents/ScanView.vue";
+import { useExtraction } from "@/api/extraction";
+import type { ReadDetails } from "@/lib/scan";
 import TagEditor from "@/components/documents/TagEditor.vue";
 import Button from "@/components/ui/Button.vue";
 import FormError from "@/components/ui/FormError.vue";
@@ -59,6 +62,23 @@ const tags = useDocumentTags(spaceId);
 const change = useChangeDocument(spaceId, id);
 const remove = useDeleteDocument(spaceId, id);
 const readAgain = useReadAgain(spaceId, id);
+/** The details read, shared with the panel's query, so the scan can mark the lines they came from. */
+const extraction = useExtraction(spaceId, id, () => false);
+const readDetails = computed<ReadDetails | null>(() => {
+  const fields = extraction.data.value?.fields;
+  if (!fields) return null;
+  return {
+    vendor: fields.vendor?.value,
+    taxId: fields.taxId?.value,
+    number: fields.number?.value,
+    date: fields.date?.value,
+    total: fields.total?.value,
+    vat: fields.vat?.value,
+    product: fields.product?.value,
+    serialNumber: fields.serialNumber?.value,
+    lines: fields.lines.items.map((line) => line.name),
+  };
+});
 const linkedItems = useItems(
   spaceId,
   computed(() => ({ document: id.value })),
@@ -149,7 +169,15 @@ async function destroy(): Promise<void> {
           'scan-frame-lock': justRead,
         }"
       >
+        <ScanView
+          v-if="document.data.value.layout && document.data.value.hasThumbnail"
+          :space-id="spaceId"
+          :document="document.data.value"
+          :details="readDetails"
+          :href="fileUrl(spaceId, document.data.value.id)"
+        />
         <a
+          v-else
           :href="fileUrl(spaceId, document.data.value.id)"
           target="_blank"
           rel="noopener"
