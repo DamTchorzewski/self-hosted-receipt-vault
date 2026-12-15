@@ -41,7 +41,9 @@ class TextReader {
             Document.TextSource source,
             @Nullable String text,
             @Nullable Integer pages,
-            byte @Nullable [] thumbnail) {}
+            byte @Nullable [] thumbnail,
+            /* where the lines of the first page are, for marking them on the scan */
+            @Nullable OcrLayout layout) {}
 
     Result read(Path file, String contentType) throws IOException {
         return FileTypes.PDF.equals(contentType) ? readPdf(file) : readImage(file);
@@ -52,23 +54,25 @@ class TextReader {
         var image = Images.upright(Images.read(file), orientation);
         var thumbnail = Images.thumbnail(image);
         if (!ocr.available()) {
-            return new Result(Document.TextSource.NONE, null, 1, thumbnail);
+            return new Result(Document.TextSource.NONE, null, 1, thumbnail, null);
         }
-        String text;
+        OcrLayout layout;
         if (orientation > 1) {
             // Tesseract does not follow the EXIF orientation: it gets the photo turned the right way up.
             var upright = Files.createTempFile("ownledger-ocr-", ".png");
             try {
                 Images.writePng(image, upright);
-                text = ocr.read(upright);
+                layout = ocr.read(upright);
             } finally {
                 Files.deleteIfExists(upright);
             }
         } else {
-            text = ocr.read(file);
+            layout = ocr.read(file);
         }
-        var clean = clean(text);
-        return new Result(clean != null ? Document.TextSource.OCR : Document.TextSource.NONE, clean, 1, thumbnail);
+        var clean = clean(layout.text());
+        return clean != null
+                ? new Result(Document.TextSource.OCR, clean, 1, thumbnail, layout)
+                : new Result(Document.TextSource.NONE, null, 1, thumbnail, null);
     }
 
     private Result readPdf(Path file) throws IOException {
@@ -78,13 +82,20 @@ class TextReader {
             var stripper = new PDFTextStripper();
             var text = new StringBuilder();
             var ocrPages = 0;
+            OcrLayout layout = null;
             for (int page = 1; page <= pages && text.length() < MAX_TEXT; page++) {
                 stripper.setStartPage(page);
                 stripper.setEndPage(page);
                 var layer = stripper.getText(pdf);
                 if (visible(layer) < SCANNED_PAGE_CHARACTERS && ocr.available() && ocrPages < reading.maxPages()) {
                     ocrPages++;
-                    layer = ocrPage(renderer, page - 1);
+                    var read = ocrPage(renderer, page - 1);
+                    layer = read.text();
+                    if (page == 1) {
+                        layout = read;
+                    }
+                } else if (page == 1 && visible(layer) > 0) {
+                    layout = PdfLayout.firstPage(pdf);
                 }
                 text.append(layer).append('\n');
             }
@@ -93,7 +104,7 @@ class TextReader {
             var source = clean == null
                     ? Document.TextSource.NONE
                     : ocrPages > 0 ? Document.TextSource.OCR : Document.TextSource.TEXT_LAYER;
-            return new Result(source, clean, pages, thumbnail);
+            return new Result(source, clean, pages, thumbnail, clean == null ? null : layout);
         }
     }
 
@@ -107,7 +118,7 @@ class TextReader {
         }
     }
 
-    private String ocrPage(PDFRenderer renderer, int index) throws IOException {
+    private OcrLayout ocrPage(PDFRenderer renderer, int index) throws IOException {
         var image = renderer.renderImageWithDPI(index, OCR_DPI, ImageType.GRAY);
         var png = Files.createTempFile("ownledger-ocr-", ".png");
         try {

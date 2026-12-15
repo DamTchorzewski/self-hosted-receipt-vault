@@ -84,6 +84,9 @@ class Document {
 
     private @Nullable String content;
 
+    /** Where the lines of the first page are (JSON of {@link OcrLayout} without its text), or null. */
+    private @Nullable String layout;
+
     @Column(name = "has_thumbnail")
     private boolean hasThumbnail;
 
@@ -143,9 +146,16 @@ class Document {
         return "spaces/" + spaceId + "/";
     }
 
-    void read(TextSource source, @Nullable String text, @Nullable Integer pages, boolean thumbnail, Instant now) {
+    void read(
+            TextSource source,
+            @Nullable String text,
+            @Nullable String layout,
+            @Nullable Integer pages,
+            boolean thumbnail,
+            Instant now) {
         this.textSource = source;
         this.content = text;
+        this.layout = layout;
         this.pageCount = pages;
         this.hasThumbnail = thumbnail;
         this.status = Status.READY;
@@ -222,6 +232,10 @@ class Document {
 
     @Nullable String content() {
         return content;
+    }
+
+    @Nullable String layout() {
+        return layout;
     }
 
     boolean hasThumbnail() {

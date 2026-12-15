@@ -100,6 +100,17 @@ class DocumentsIT {
         assertThat(document.path("content").asString())
                 .contains("Harbour Lane Hardware Ltd", "Invoice INV-2026-0142", "Total GBP", "144.00");
         assertThat(document.path("hasThumbnail").asBoolean()).isTrue();
+        var layout = document.path("layout");
+        var invoiceLine = layout.path("lines")
+                .valueStream()
+                .filter(l -> l.path("text").asString().contains("INV-2026-0142"))
+                .findFirst()
+                .orElseThrow();
+        assertThat(invoiceLine.path("x").asInt())
+                .isBetween(0, layout.path("width").asInt());
+        assertThat(invoiceLine.path("y").asInt())
+                .isBetween(0, layout.path("height").asInt());
+        assertThat(invoiceLine.path("w").asInt()).isPositive();
 
         var thumbnail = get("/documents/" + id + "/thumbnail");
         assertThat(thumbnail.status()).isEqualTo(200);
@@ -118,6 +129,11 @@ class DocumentsIT {
         assertThat(document.path("textSource").asString()).isEqualTo("OCR");
         assertThat(document.path("content").asString())
                 .contains("PARAGON FISKALNY", "Piła łańcuchowa", "SUMA PLN", "707,99", "Gwarancja: 24 miesiące");
+        assertThat(document.path("layout")
+                        .path("lines")
+                        .valueStream()
+                        .map(l -> l.path("text").asString()))
+                .anyMatch(line -> line.contains("SUMA PLN"));
 
         // Without Polish letters, by prefix: how people type in a search box.
         var found = list("?q=pila lancuch");
