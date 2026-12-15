@@ -7,7 +7,7 @@ How the tests are organised and run. The rules behind them are in `standards/tes
 | `pnpm test`       | JUnit unit tests, Spring Modulith and ArchUnit rules, Vitest        | nothing                                | `backend/src/test`, `web/src/**/*.test.ts` |
 | `pnpm test:it`    | Spring Boot against PostgreSQL 18 + pgvector (Testcontainers)       | Docker; `tesseract` for the OCR cases  | `backend/src/integrationTest`              |
 | `pnpm test:e2e`   | the built web app in Chromium, desktop and Pixel 7, axe WCAG 2.2 AA | nothing                                | `web/tests/e2e`                            |
-| `pnpm test:stack` | `docker compose up` from empty volumes, health, API and web app     | Docker, the image (`pnpm build:image`) | `scripts/stack-smoke.mjs`                  |
+| `pnpm test:stack` | `docker compose up` from empty volumes, OCR, backup and restore     | Docker, the image (`pnpm build:image`) | `scripts/stack-smoke.mjs`                  |
 
 ## Rules
 
@@ -27,6 +27,14 @@ How the tests are organised and run. The rules behind them are in `standards/tes
   with a text layer, a Polish receipt photo, a scanned Polish warranty card; all made up) and waits for the
   reading job. Without `tesseract` (5.x, `pol` and `eng`) on the `PATH` the OCR cases are skipped, unless
   `OWNLEDGER_REQUIRE_OCR=true`, as in CI. `S3BlobStoreIT` runs the S3 store against S3Mock.
+- **Security**: `SecurityIT` checks the headers on API, page and Swagger responses and that sign-in slows down
+  after the allowed tries; `SecurityHeadersTest` keeps the policy of `vite preview` (which the e2e tests run
+  under) equal to the server's, so a page that breaks the policy fails e2e.
+- **Polish search and filing**: `LemmasTest` and `LemmaSearchIT` (words in any form, the start-up pass over older
+  documents); `KindsTest` files the 20 texts of the extraction set by their kind.
+- **Stack**: `scripts/stack-smoke.mjs` starts the image from empty volumes, signs up, reads a receipt with OCR,
+  backs up with `scripts/backup.sh`, deletes the receipt, restores with `scripts/restore.sh` and checks the file
+  comes back byte for byte.
 - **Extraction accuracy**: `ExtractionAccuracyTest` runs the rules over made-up receipt texts in
   `test/resources/extraction` (the set the rules were written against, a regression guard) and
   `extraction-holdout` (never tuned against: the honest number), and writes both tables to
