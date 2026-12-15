@@ -11,7 +11,7 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 | M2  | documents                    | done        |
 | M3  | extraction                   | done        |
 | M4  | items and TCO                | done        |
-| M5  | warranties and notifications | not started |
+| M5  | warranties and notifications | done        |
 | M6  | exports and semantic search  | not started |
 | M7  | launch                       | not started |
 
@@ -80,9 +80,22 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
   kind, "Add as an item" from a confirmed receipt, the items of a document, and the value and yearly cost of
   owning on the overview.
 
+## Works (M5)
+
+- Dates to watch: warranty, statutory warranty, insurance, inspection and service, with an item, a document, a
+  provider and notes; inspections and service repeat every _n_ months ("done" moves them on). A confirmed
+  receipt with a warranty period becomes a warranty by itself.
+- Web app: the warranties page as a list (where each one stands, days left, a progress bar, filters) or a month
+  calendar, the dates of an item on its page, and the next ones ending on the overview.
+- Reminders through the Apprise sidecar: each person's channels (Telegram, Discord, e-mail, ntfy built from a
+  few fields, any Apprise URL otherwise), a test message, time of day and zone, days before, kinds and quiet
+  hours; sent once, retried three times, with a delivery log ([ADR 0010](adr/0010-warranties-and-reminders.md)).
+- Proven by `RemindersIT` against a fake Apprise around the daylight saving change in Warsaw, `ReminderTimesTest`,
+  `WarrantiesIT` (roles and isolation) and the e2e tests of both pages.
+
 ## Next
 
-- M5 warranties and notifications.
+- M6 exports and semantic search.
 - Follow-ups: find the edges of a receipt in a camera photo before upload and mark the read lines on the scan
   (DESIGN.md asks for both; needs word positions from Tesseract); a Polish dictionary for search (ADR 0007);
   the holdout misses listed in extraction.md.
