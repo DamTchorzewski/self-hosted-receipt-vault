@@ -19,6 +19,7 @@ import { useMe } from "@/api/account";
 import { useItems, type ItemCategory, type ItemSummary } from "@/api/items";
 import EmptyState from "@/components/EmptyState.vue";
 import PageHeader from "@/components/PageHeader.vue";
+import ExportMenu from "@/components/items/ExportMenu.vue";
 import Sparkline from "@/components/charts/Sparkline.vue";
 import SelectField from "@/components/ui/SelectField.vue";
 import { formatIsoDate } from "@/lib/extraction";
@@ -57,6 +58,11 @@ const columns = column.columns([
   column.display({ id: "lastYear", header: "Last 12 months" }),
 ]);
 const table = useTable({ features, columns, data: rows });
+/** Items ticked for a claim or sale export. */
+const chosen = ref<string[]>([]);
+function choose(id: string, on: boolean): void {
+  chosen.value = on ? [...chosen.value, id] : chosen.value.filter((c) => c !== id);
+}
 
 /** Columns shown from a width on; the item and its monthly cost are always there. */
 const SHOWN: Record<string, string> = {
@@ -110,6 +116,12 @@ const SortIcon = (direction: false | "asc" | "desc") =>
         />
       </div>
       <SelectField v-model="category" label="Kind of item" hide-label :options="categoryOptions" />
+      <div v-if="chosen.length" class="ml-auto flex items-center gap-3">
+        <span class="text-sm text-muted" aria-live="polite"
+          >{{ chosen.length }} {{ chosen.length === 1 ? "item" : "items" }} chosen</span
+        >
+        <ExportMenu :space-id="spaceId" :item-ids="chosen" label="Export chosen" />
+      </div>
     </div>
 
     <EmptyState
@@ -150,6 +162,7 @@ const SortIcon = (direction: false | "asc" | "desc") =>
             :key="group.id"
             class="border-b border-border"
           >
+            <th scope="col" class="w-10 py-2.5 pl-4"><span class="sr-only">Choose</span></th>
             <th
               v-for="header in group.headers"
               :key="header.id"
@@ -183,6 +196,15 @@ const SortIcon = (direction: false | "asc" | "desc") =>
             :key="row.id"
             class="relative border-b border-border transition-colors duration-150 last:border-b-0 hover:bg-raised has-[a:focus-visible]:outline-2 has-[a:focus-visible]:-outline-offset-2 has-[a:focus-visible]:outline-primary"
           >
+            <td class="py-3 pl-4 align-top">
+              <input
+                type="checkbox"
+                class="relative z-10 mt-1 size-[1.125rem] accent-primary"
+                :checked="chosen.includes(row.original.id)"
+                :aria-label="`Choose ${row.original.name}`"
+                @change="choose(row.original.id, ($event.target as HTMLInputElement).checked)"
+              />
+            </td>
             <td class="px-4 py-3">
               <RouterLink
                 :to="`/items/${row.original.id}`"
