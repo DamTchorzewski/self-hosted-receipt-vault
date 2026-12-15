@@ -7,6 +7,8 @@ export const ROUTES = [
   { path: "/documents", heading: "Documents" },
   { path: "/documents/0193f2a0-0000-7000-8000-0000000000d1", heading: "Paragon piła łańcuchowa" },
   { path: "/items", heading: "Items" },
+  { path: "/items/0193f2a0-0000-7000-8000-0000000000e1", heading: "Laptop Corvo 14" },
+  { path: "/items/new", heading: "Add an item" },
   { path: "/warranties", heading: "Warranties" },
   { path: "/search", heading: "Search" },
   { path: "/search?q=pila", heading: "Search" },
@@ -166,6 +168,125 @@ export function sampleExtractions(): Record<string, Record<string, unknown>> {
   };
 }
 
+const LAPTOP = "0193f2a0-0000-7000-8000-0000000000e1";
+const MOWER = "0193f2a0-0000-7000-8000-0000000000e2";
+
+function curve(price: number, months: number, residual: number) {
+  return Array.from({ length: months + 1 }, (_, m) => {
+    const on = new Date(Date.UTC(2025, 5 + m, 15)).toISOString().slice(0, 10);
+    return { on, value: Math.round((price - ((price - residual) * m) / months) * 100) / 100 };
+  });
+}
+
+/** Items of Ada's "Home" space, the laptop with its purchase receipt and expenses (made-up products). */
+export function sampleItems(): Record<string, Record<string, unknown>> {
+  const laptop = {
+    id: LAPTOP,
+    name: "Laptop Corvo 14",
+    category: "ELECTRONICS",
+    purchasedOn: "2025-06-15",
+    price: 6000,
+    currency: "PLN",
+    document: { id: "0193f2a0-0000-7000-8000-0000000000d2", title: "Cordless drill invoice" },
+    serialNumber: "CV14-2025-0042",
+    depreciation: "STRAIGHT_LINE",
+    lifeMonths: 36,
+    residual: 600,
+    costs: {
+      purchase: 6000,
+      upgrades: 400,
+      care: 500,
+      paid: 6900,
+      value: 3300,
+      costOfOwning: 3600,
+      months: 18,
+      perMonth: 200,
+      perYear: 2400,
+      byCategory: [
+        { category: "UPGRADE", amount: 400 },
+        { category: "PARTS", amount: 350 },
+        { category: "SERVICE", amount: 150 },
+        { category: "INSURANCE", amount: 0 },
+        { category: "ENERGY", amount: 0 },
+        { category: "OTHER", amount: 0 },
+      ],
+      curve: curve(6000, 36, 600),
+      lastYear: Array.from({ length: 12 }, (_, i) => ({
+        month: `2026-${String(i + 1).padStart(2, "0")}`,
+        spent: i === 1 ? 350 : i === 2 ? 150 : 0,
+      })),
+    },
+    expenses: [
+      {
+        id: "0193f2a0-0000-7000-8000-0000000000f3",
+        spentOn: "2026-03-01",
+        category: "SERVICE",
+        amount: 150,
+        description: "Cleaning and new paste",
+      },
+      {
+        id: "0193f2a0-0000-7000-8000-0000000000f2",
+        spentOn: "2026-02-10",
+        category: "PARTS",
+        amount: 350,
+        description: "Battery",
+      },
+      {
+        id: "0193f2a0-0000-7000-8000-0000000000f1",
+        spentOn: "2025-08-02",
+        category: "UPGRADE",
+        amount: 400,
+        description: "32 GB of memory",
+      },
+    ],
+  };
+  const mower = {
+    id: MOWER,
+    name: "Kosiarka Trawnik 46",
+    category: "TOOL",
+    purchasedOn: "2024-04-20",
+    price: 1499,
+    currency: "PLN",
+    depreciation: "STRAIGHT_LINE",
+    lifeMonths: 60,
+    residual: 150,
+    costs: {
+      purchase: 1499,
+      upgrades: 0,
+      care: 0,
+      paid: 1499,
+      value: 1004.5,
+      costOfOwning: 494.5,
+      months: 32,
+      perMonth: 15.45,
+      perYear: 185.4,
+      byCategory: [],
+      curve: curve(1499, 60, 150),
+      lastYear: Array.from({ length: 12 }, (_, i) => ({ month: `2026-${i + 1}`, spent: 0 })),
+    },
+    expenses: [],
+  };
+  return { [LAPTOP]: laptop, [MOWER]: mower };
+}
+
+function summary(item: Record<string, unknown>) {
+  const costs = item.costs as Record<string, unknown> & { lastYear: { spent: number }[] };
+  return {
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    purchasedOn: item.purchasedOn,
+    price: item.price,
+    currency: item.currency,
+    paid: costs.paid,
+    value: costs.value,
+    perMonth: costs.perMonth,
+    perYear: costs.perYear,
+    disposedOn: item.disposedOn,
+    lastYear: costs.lastYear.map((m) => m.spent),
+  };
+}
+
 export interface FakeApi {
   /** The calls the page made, as "METHOD /path". */
   calls: string[];
@@ -177,6 +298,10 @@ export interface FakeApi {
   extractions: Record<string, Record<string, unknown>>;
   /** The bodies of PUT requests to extractions. */
   confirmations: unknown[];
+  /** Items by id, as the item page gets them. */
+  items: Record<string, Record<string, unknown>>;
+  /** The bodies of item and expense requests, as "METHOD path" and body. */
+  itemRequests: { call: string; body: unknown }[];
   /** The answer for the header's status chips. */
   capabilities: { id: string; label: string; state: "ON" | "OFF" | "PROBLEM"; detail: string }[];
 }
@@ -199,6 +324,8 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
     patches: [],
     extractions: sampleExtractions(),
     confirmations: [],
+    items: sampleItems(),
+    itemRequests: [],
     capabilities: [
       {
         id: "ai",
@@ -233,6 +360,16 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
       return route.fulfill({
         json: url.pathname.endsWith("/tags") ? [] : { items: [], total: 0 },
       });
+    }
+    if (url.pathname.startsWith(`/api/spaces/${ADA.spaces[1]?.id}/items`)) {
+      return route.fulfill({
+        json: url.pathname.endsWith("/totals")
+          ? { currency: "EUR", items: 0, value: 0, perYear: 0, inOtherCurrencies: 0 }
+          : { items: [], total: 0 },
+      });
+    }
+    if (url.pathname.startsWith(`/api/spaces/${HOME}/items`)) {
+      return items(route, request.method(), url, body);
     }
     if (url.pathname === `/api/spaces/${HOME}/extractions/to-review`) {
       const items = state.documents
@@ -435,6 +572,95 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
       return route.fulfill({ status: 204 });
     }
     return route.fulfill({ json: document });
+  }
+
+  function items(route: Route, method: string, url: URL, body: Record<string, unknown> | null) {
+    const rest = url.pathname.slice(`/api/spaces/${HOME}/items`.length);
+    const [, id, part, expenseId] = rest.split("/");
+    if (rest === "/totals") {
+      const owned = Object.values(state.items).map(summary);
+      return route.fulfill({
+        json: {
+          currency: "PLN",
+          items: owned.length,
+          value: owned.reduce((sum, i) => sum + Number(i.value), 0),
+          perYear: owned.reduce((sum, i) => sum + Number(i.perYear), 0),
+          inOtherCurrencies: 0,
+        },
+      });
+    }
+    if (rest === "" && method === "GET") {
+      const q = url.searchParams.get("q")?.toLowerCase();
+      const category = url.searchParams.get("category");
+      const document = url.searchParams.get("document");
+      const list = Object.values(state.items)
+        .filter((i) => !q || String(i.name).toLowerCase().includes(q))
+        .filter((i) => !category || i.category === category)
+        .filter((i) => !document || (i.document as { id?: string } | undefined)?.id === document)
+        .map(summary);
+      return route.fulfill({ json: { items: list, total: list.length } });
+    }
+    if (method !== "GET") state.itemRequests.push({ call: `${method} ${rest}`, body });
+    if (rest === "" && method === "POST") {
+      const created = {
+        ...body,
+        id: "0193f2a0-0000-7000-8000-0000000000e9",
+        currency: body?.currency ?? "PLN",
+        residual: body?.residual ?? 0,
+        costs: {
+          ...(sampleItems()[MOWER]?.costs as object),
+          purchase: body?.price,
+          paid: body?.price,
+          value: body?.price,
+          costOfOwning: 0,
+          perMonth: 0,
+          perYear: 0,
+          months: 0,
+        },
+        expenses: [],
+      };
+      state.items[created.id] = created;
+      return route.fulfill({ status: 201, json: created });
+    }
+    const item = id ? state.items[id] : undefined;
+    if (!item) {
+      return route.fulfill({
+        status: 404,
+        contentType: "application/problem+json",
+        json: {
+          status: 404,
+          code: "item-not-found",
+          detail: "There is no such item in this space.",
+        },
+      });
+    }
+    if (part === "expenses") {
+      const expenses = item.expenses as Record<string, unknown>[];
+      if (method === "POST") {
+        expenses.unshift({
+          ...body,
+          id: `0193f2a0-0000-7000-8000-00000000${String(expenses.length).padStart(4, "0")}`,
+        });
+        return route.fulfill({ status: 201, json: item });
+      }
+      if (method === "DELETE") {
+        item.expenses = expenses.filter((e) => e.id !== expenseId);
+        return route.fulfill({ json: item });
+      }
+      if (method === "PUT") {
+        Object.assign(expenses.find((e) => e.id === expenseId) ?? {}, body);
+        return route.fulfill({ json: item });
+      }
+    }
+    if (method === "DELETE") {
+      if (id) delete state.items[id];
+      return route.fulfill({ status: 204 });
+    }
+    if (method === "PUT") {
+      Object.assign(item, body);
+      return route.fulfill({ json: item });
+    }
+    return route.fulfill({ json: item });
   }
 
   function extraction(

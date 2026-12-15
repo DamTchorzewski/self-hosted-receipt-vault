@@ -4,6 +4,43 @@
  */
 
 export interface paths {
+    "/api/spaces/{spaceId}/items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An item with its expenses, costs, value over time and documents */
+        get: operations["getItem"];
+        /** Change an item */
+        put: operations["changeItem"];
+        post?: never;
+        /** Delete an item and its expenses; linked documents stay */
+        delete: operations["deleteItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/items/{itemId}/expenses/{expenseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change an expense of an item */
+        put: operations["changeExpense"];
+        post?: never;
+        /** Delete an expense of an item */
+        delete: operations["deleteExpense"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/spaces/{spaceId}/documents/{documentId}/extraction": {
         parameters: {
             query?: never;
@@ -53,6 +90,44 @@ export interface paths {
         put?: never;
         /** Create a space; the caller becomes its owner */
         post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The space's items, newest purchase first, with value and cost of owning
+         * @description `document` lists the items a document is linked to, as their purchase or an expense.
+         */
+        get: operations["listItems"];
+        put?: never;
+        /** Add an item; the currency defaults to the space's */
+        post: operations["createItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/spaces/{spaceId}/items/{itemId}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add an expense to an item, in the item's currency */
+        post: operations["addExpense"];
         delete?: never;
         options?: never;
         head?: never;
@@ -326,6 +401,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/spaces/{spaceId}/items/totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the items still owned are worth and cost a year, in the space's currency */
+        get: operations["itemTotals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/spaces/{spaceId}/extractions/to-review": {
         parameters: {
             query?: never;
@@ -483,6 +575,107 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ItemInput: {
+            name: string;
+            /** @enum {string} */
+            category: "VEHICLE" | "ELECTRONICS" | "APPLIANCE" | "TOOL" | "FURNITURE" | "SPORT" | "OTHER";
+            /** Format: date */
+            purchasedOn: string;
+            price: number;
+            currency?: string;
+            /** Format: uuid */
+            documentId?: string;
+            serialNumber?: string;
+            notes?: string;
+            /** @enum {string} */
+            depreciation: "NONE" | "STRAIGHT_LINE" | "DECLINING_BALANCE";
+            /** Format: int32 */
+            lifeMonths?: number;
+            ratePercent?: number;
+            residual?: number;
+            /** Format: date */
+            disposedOn?: string;
+            salePrice?: number;
+        };
+        CategoryShare: {
+            /** @enum {string} */
+            category: "UPGRADE" | "SERVICE" | "PARTS" | "INSURANCE" | "ENERGY" | "OTHER";
+            amount: number;
+        };
+        Costs: {
+            purchase: number;
+            upgrades: number;
+            care: number;
+            paid: number;
+            value: number;
+            costOfOwning: number;
+            months: number;
+            perMonth: number;
+            perYear: number;
+            byCategory: components["schemas"]["CategoryShare"][];
+            curve: components["schemas"]["ValuePoint"][];
+            lastYear: components["schemas"]["MonthSpent"][];
+        };
+        DocumentLink: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+        };
+        ExpenseView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            spentOn: string;
+            /** @enum {string} */
+            category: "UPGRADE" | "SERVICE" | "PARTS" | "INSURANCE" | "ENERGY" | "OTHER";
+            amount: number;
+            description: string;
+            document?: components["schemas"]["DocumentLink"];
+        };
+        ItemDetail: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            category: "VEHICLE" | "ELECTRONICS" | "APPLIANCE" | "TOOL" | "FURNITURE" | "SPORT" | "OTHER";
+            /** Format: date */
+            purchasedOn: string;
+            price: number;
+            currency: string;
+            document?: components["schemas"]["DocumentLink"];
+            serialNumber?: string;
+            notes?: string;
+            /** @enum {string} */
+            depreciation: "NONE" | "STRAIGHT_LINE" | "DECLINING_BALANCE";
+            /** Format: int32 */
+            lifeMonths?: number;
+            ratePercent?: number;
+            residual: number;
+            /** Format: date */
+            disposedOn?: string;
+            salePrice?: number;
+            costs: components["schemas"]["Costs"];
+            expenses: components["schemas"]["ExpenseView"][];
+        };
+        MonthSpent: {
+            month: string;
+            spent: number;
+        };
+        ValuePoint: {
+            /** Format: date */
+            on: string;
+            value: number;
+        };
+        ExpenseInput: {
+            /** Format: date */
+            spentOn: string;
+            /** @enum {string} */
+            category: "UPGRADE" | "SERVICE" | "PARTS" | "INSURANCE" | "ENERGY" | "OTHER";
+            amount: number;
+            description: string;
+            /** Format: uuid */
+            documentId?: string;
+        };
         ConfirmationInput: {
             vendor?: string;
             taxId?: string;
@@ -698,6 +891,38 @@ export interface components {
             version: string;
             capabilities: components["schemas"]["CapabilityStatus"][];
         };
+        ItemList: {
+            items: components["schemas"]["ItemSummary"][];
+            /** Format: int32 */
+            total: number;
+        };
+        ItemSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            category: "VEHICLE" | "ELECTRONICS" | "APPLIANCE" | "TOOL" | "FURNITURE" | "SPORT" | "OTHER";
+            /** Format: date */
+            purchasedOn: string;
+            price: number;
+            currency: string;
+            paid: number;
+            value: number;
+            perMonth: number;
+            perYear: number;
+            /** Format: date */
+            disposedOn?: string;
+            lastYear: number[];
+        };
+        Totals: {
+            currency: string;
+            /** Format: int32 */
+            items: number;
+            value: number;
+            perYear: number;
+            /** Format: int32 */
+            inOtherCurrencies: number;
+        };
         ReviewItem: {
             /** Format: uuid */
             documentId: string;
@@ -777,6 +1002,129 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    getItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
+                };
+            };
+        };
+    };
+    changeItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
+                };
+            };
+        };
+    };
+    deleteItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+                expenseId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
+                };
+            };
+        };
+    };
+    deleteExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+                expenseId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
+                };
+            };
+        };
+    };
     getExtraction: {
         parameters: {
             query?: never;
@@ -869,6 +1217,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpaceView"];
+                };
+            };
+        };
+    };
+    listItems: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                category?: "VEHICLE" | "ELECTRONICS" | "APPLIANCE" | "TOOL" | "FURNITURE" | "SPORT" | "OTHER" | null;
+                document?: string | null;
+            };
+            header?: never;
+            path: {
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemList"];
+                };
+            };
+        };
+    };
+    createItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
+                };
+            };
+        };
+    };
+    addExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: string;
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemDetail"];
                 };
             };
         };
@@ -1424,6 +1851,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberView"][];
+                };
+            };
+        };
+    };
+    itemTotals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Totals"];
                 };
             };
         };

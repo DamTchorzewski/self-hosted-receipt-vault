@@ -1,14 +1,15 @@
 <script setup lang="ts">
 /**
- * The overview: four figures of the current space and what to do next. The figures fill in as the modules that
- * own them arrive (items and TCO in M4, warranties in M5); until there is data they say so plainly. Below them, the
- * latest documents, or how to add the first one.
+ * The overview: four figures of the current space and what to do next. The value and yearly cost come from the
+ * items; the warranty figures arrive with M5. Until there is data they say so plainly. Below them, the latest
+ * documents, or how to add the first one.
  */
 import { CalendarClock, Coins, ScanLine, ShieldCheck, TrendingUp } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { useMe } from "@/api/account";
 import { useDocuments } from "@/api/documents";
+import { useItemTotals } from "@/api/items";
 import DocumentCard from "@/components/documents/DocumentCard.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import KpiCard from "@/components/KpiCard.vue";
@@ -26,6 +27,16 @@ const money = computed(
     }),
 );
 const expiring = 0;
+const totals = useItemTotals(computed(() => space.value?.id));
+const value = computed(() => totals.data.value?.value ?? 0);
+const perYear = computed(() => totals.data.value?.perYear ?? 0);
+const owned = computed(() => totals.data.value?.items ?? 0);
+const elsewhere = computed(() => totals.data.value?.inOtherCurrencies ?? 0);
+const besides = computed(() =>
+  elsewhere.value
+    ? ` ${elsewhere.value} ${elsewhere.value === 1 ? "item" : "items"} in other currencies are not counted.`
+    : "",
+);
 const recent = useDocuments(
   computed(() => space.value?.id),
   ref({}),
@@ -42,8 +53,12 @@ const latest = computed(() => recent.data.value?.pages[0]?.items ?? []);
   <section aria-label="Figures" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <KpiCard
       label="Value of your items"
-      :value="money.format(0)"
-      note="Today's value after depreciation, from your items."
+      :value="money.format(value)"
+      :note="
+        owned
+          ? `Today's value of ${owned} ${owned === 1 ? 'item' : 'items'} after depreciation.${besides}`
+          : 'Add items to see what they are worth today.'
+      "
       :icon="TrendingUp"
     />
     <KpiCard
@@ -65,9 +80,13 @@ const latest = computed(() => recent.data.value?.pages[0]?.items ?? []);
     />
     <KpiCard
       label="Yearly cost of owning"
-      :value="money.format(0)"
+      :value="money.format(perYear)"
       unit="/ year"
-      note="Depreciation, repairs, care and insurance."
+      :note="
+        owned
+          ? `Depreciation, repairs, care and insurance of what you own.${besides}`
+          : 'Depreciation, repairs, care and insurance, once you add items.'
+      "
       :icon="Coins"
     />
   </section>

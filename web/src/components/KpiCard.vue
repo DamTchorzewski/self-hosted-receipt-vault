@@ -37,7 +37,7 @@ defineProps<{
         :class="{ 'text-primary': highlight }"
         >{{ value }}</span
       >
-      <span v-if="unit" class="text-[0.9375rem] text-muted">{{ unit }}</span>
+      <span v-if="unit" class="whitespace-nowrap text-[0.9375rem] text-muted">{{ unit }}</span>
     </p>
     <p class="mt-2 text-sm text-muted">{{ note }}</p>
   </article>

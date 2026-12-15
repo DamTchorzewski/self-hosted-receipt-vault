@@ -4,7 +4,15 @@
  * the details read from it to review (shop, date, total, lines), the title, kind and tags to edit, the text that was
  * read, and the file itself.
  */
-import { ArrowLeft, Download, ExternalLink, FileQuestion, RotateCw, Trash2 } from "lucide-vue-next";
+import {
+  ArrowLeft,
+  Download,
+  ExternalLink,
+  FileQuestion,
+  Package,
+  RotateCw,
+  Trash2,
+} from "lucide-vue-next";
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useMe } from "@/api/account";
@@ -22,6 +30,7 @@ import ConfirmDialog from "@/components/ConfirmDialog.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import DocumentStatusBadge from "@/components/documents/DocumentStatusBadge.vue";
 import ExtractionPanel from "@/components/extraction/ExtractionPanel.vue";
+import { useItems } from "@/api/items";
 import DocumentThumb from "@/components/documents/DocumentThumb.vue";
 import TagEditor from "@/components/documents/TagEditor.vue";
 import Button from "@/components/ui/Button.vue";
@@ -50,6 +59,10 @@ const tags = useDocumentTags(spaceId);
 const change = useChangeDocument(spaceId, id);
 const remove = useDeleteDocument(spaceId, id);
 const readAgain = useReadAgain(spaceId, id);
+const linkedItems = useItems(
+  spaceId,
+  computed(() => ({ document: id.value })),
+);
 
 const title = ref("");
 const kind = ref<DocumentKind>("OTHER");
@@ -207,6 +220,25 @@ async function destroy(): Promise<void> {
         :waiting="document.data.value.status === 'PROCESSING' || justRead || readLately"
         :can-edit="canEdit"
       />
+
+      <section
+        v-if="linkedItems.data.value?.items.length"
+        class="mb-8"
+        aria-labelledby="linked-items-title"
+      >
+        <h2 id="linked-items-title" class="mb-2 text-lg font-bold">Belongs to</h2>
+        <ul class="flex flex-wrap gap-2">
+          <li v-for="item in linkedItems.data.value.items" :key="item.id">
+            <RouterLink
+              :to="`/items/${item.id}`"
+              class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-raised px-3 text-sm hover:border-border-strong"
+            >
+              <Package class="size-4 text-muted" aria-hidden="true" />
+              {{ item.name }}
+            </RouterLink>
+          </li>
+        </ul>
+      </section>
 
       <h2 v-if="canEdit" id="filing-title" class="mb-3 text-lg font-bold">How it is filed</h2>
       <form

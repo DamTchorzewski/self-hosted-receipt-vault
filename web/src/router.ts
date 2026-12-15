@@ -33,15 +33,26 @@ const sections: RouteRecordRaw[] = [
   {
     path: "items",
     name: "items",
-    component: SectionPage,
-    props: {
-      title: "Items",
-      lead: "The things you own and what each of them really costs.",
-      emptyTitle: "No items yet",
-      emptyBody:
-        "An item gathers its purchase, services, parts and insurance, and shows its cost per month and what it is worth today.",
-    },
+    component: () => import("@/pages/items/ItemsPage.vue"),
     meta: { title: "Items" },
+  },
+  {
+    path: "items/new",
+    name: "item-new",
+    component: () => import("@/pages/items/ItemFormPage.vue"),
+    meta: { title: "Add an item" },
+  },
+  {
+    path: "items/:id",
+    name: "item",
+    component: () => import("@/pages/items/ItemPage.vue"),
+    meta: { title: "Item" },
+  },
+  {
+    path: "items/:id/edit",
+    name: "item-edit",
+    component: () => import("@/pages/items/ItemFormPage.vue"),
+    meta: { title: "Change the item" },
   },
   {
     path: "warranties",
