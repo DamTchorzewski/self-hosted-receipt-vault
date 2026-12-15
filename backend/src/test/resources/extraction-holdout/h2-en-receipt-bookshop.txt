@@ -1,0 +1,22 @@
+QUILL & LANTERN BOOKS
+3 Market Place, Ely CB7 4NP
+VAT No. GB 197 4432 81
+Jul 3 2026  11:20  Till 2
+The Silent Orchard (paperback)    9.99
+Atlas of Rivers                  24.00
+Bookmark                          1.50
+BALANCE DUE                     £35.49
+Cash                            40.00
+Change                           4.51
+=== expected
+vendor: QUILL & LANTERN BOOKS
+taxId: GB197443281
+number: -
+date: 2026-07-03
+total: 35.49
+currency: GBP
+vat: -
+warrantyMonths: -
+product: Atlas of Rivers
+serialNumber: -
+lines: 3

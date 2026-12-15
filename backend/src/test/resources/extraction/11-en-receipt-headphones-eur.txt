@@ -1,0 +1,22 @@
+VOLTAIC ELECTRONICS
+Rue de la Loi 22, 1000 Brussels
+VAT BE0412345678
+Ticket 0091-5521
+2026-01-19 16:05
+Wireless headphones WH-40     1   89,99
+USB-C charger 30W             1   24,99
+TOTAL EUR                        114,98
+of which VAT 21%                  19,96
+Warranty 2 years
+=== expected
+vendor: VOLTAIC ELECTRONICS
+taxId: BE0412345678
+number: 0091-5521
+date: 2026-01-19
+total: 114.98
+currency: EUR
+vat: 19.96
+warrantyMonths: 24
+product: Wireless headphones WH-40
+serialNumber: -
+lines: 2

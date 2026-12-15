@@ -14,6 +14,7 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -41,7 +42,7 @@ class DocumentService {
             BlobStore blobs,
             FileTypes types,
             SchedulerClient scheduler,
-            OneTimeTask<String> readTask,
+            @Qualifier(DocumentReading.BEAN) OneTimeTask<String> readTask,
             TransactionTemplate transaction,
             ApplicationEventPublisher events,
             Clock clock) {

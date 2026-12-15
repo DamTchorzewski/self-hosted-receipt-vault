@@ -86,6 +86,9 @@ dependencies {
     implementation(libs.metadata.extractor)
     implementation("software.amazon.awssdk:s3") { exclude(group = "software.amazon.awssdk", module = "netty-nio-client") }
     implementation(libs.db.scheduler)
+    // Extraction (ADR 0008): the optional local LLM through Spring AI, built only when OLLAMA_URL is set.
+    implementation("org.springframework.ai:spring-ai-client-chat")
+    implementation("org.springframework.ai:spring-ai-ollama")
     runtimeOnly("org.postgresql:postgresql")
 
     annotationProcessor("org.springframework.boot:spring-boot-configuration-processor")

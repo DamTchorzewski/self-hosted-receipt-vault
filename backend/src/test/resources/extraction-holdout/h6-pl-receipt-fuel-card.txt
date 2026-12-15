@@ -1,0 +1,20 @@
+PALIWA NA SKRAJU
+Stacja nr 14
+Szosa Lubelska 3, 21-040 Świdnik
+PARAGON FISKALNY
+2026-09-05 06:12
+Pb95 dystr. 2  45,10 l x 6,65   299,92 A
+Kwota: 299,92
+Karta  299,92
+=== expected
+vendor: PALIWA NA SKRAJU
+taxId: -
+number: -
+date: 2026-09-05
+total: 299.92
+currency: PLN
+vat: -
+warrantyMonths: -
+product: Pb95 dystr. 2
+serialNumber: -
+lines: 1

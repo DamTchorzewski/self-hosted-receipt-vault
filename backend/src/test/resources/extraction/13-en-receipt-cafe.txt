@@ -1,0 +1,20 @@
+The Copper Kettle
+8 High Street, York
+Table 4    Server: Sam
+2 Flat white         7.00
+1 Scone              3.20
+Total               10.20
+Paid by card        10.20
+14 Apr 2026 09:12
+=== expected
+vendor: The Copper Kettle
+taxId: -
+number: -
+date: 2026-04-14
+total: 10.20
+currency: -
+vat: -
+warrantyMonths: -
+product: Flat white
+serialNumber: -
+lines: 2

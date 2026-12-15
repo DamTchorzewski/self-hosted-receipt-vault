@@ -1,0 +1,22 @@
+Lakeside Tools LLC
+88 Pier Rd, Duluth MN 55802
+Invoice # LT-5531
+Date 09/14/2026
+Qty  Description            Unit     Total
+2    Clamp set 6pc          $18.00   $36.00
+1    Workbench mat          $22.50   $22.50
+Subtotal                             $58.50
+Tax 6.875%                            $4.02
+Total                                $62.52
+=== expected
+vendor: Lakeside Tools LLC
+taxId: -
+number: LT-5531
+date: 2026-09-14
+total: 62.52
+currency: USD
+vat: 4.02
+warrantyMonths: -
+product: Clamp set 6pc
+serialNumber: -
+lines: 2

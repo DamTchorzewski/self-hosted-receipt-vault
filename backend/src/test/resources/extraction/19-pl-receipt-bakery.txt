@@ -1,0 +1,22 @@
+PIEKARNIA ZŁOTY KŁOS
+ul. Młyńska 9
+62-800 Kalisz
+PARAGON FISKALNY
+26.06.2026 07:45
+Bułka kajzerka   6 x 0,79   4,74C
+Drożdżówka       2 x 3,20   6,40C
+SUMA PLN  11,14
+GOTÓWKA  20,00
+RESZTA  8,86
+=== expected
+vendor: PIEKARNIA ZŁOTY KŁOS
+taxId: -
+number: -
+date: 2026-06-26
+total: 11.14
+currency: PLN
+vat: -
+warrantyMonths: -
+product: Drożdżówka
+serialNumber: -
+lines: 2

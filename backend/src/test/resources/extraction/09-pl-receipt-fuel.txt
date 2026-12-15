@@ -1,0 +1,21 @@
+STACJA PALIW ORLIK
+Al. Jana Pawła II 101
+00-175 Warszawa
+NIP 937-865-79-72
+PARAGON FISKALNY nr 77215
+Data: 03.06.2026 godz. 18:02
+ON Dystrybutor 3   41,23 l x 6,49   267,58 A
+SUMA PLN  267,58
+w tym PTU A 23% 50,04
+=== expected
+vendor: STACJA PALIW ORLIK
+taxId: 9378657972
+number: 77215
+date: 2026-06-03
+total: 267.58
+currency: PLN
+vat: 50.04
+warrantyMonths: -
+product: ON Dystrybutor 3
+serialNumber: -
+lines: 1
