@@ -76,6 +76,10 @@ services:
       OWNLEDGER_OCR_LANGUAGES: ${OWNLEDGER_OCR_LANGUAGES:-pol+eng}
       OWNLEDGER_OCR_MAX_PAGES: ${OWNLEDGER_OCR_MAX_PAGES:-20}
       OWNLEDGER_READING_THREADS: ${OWNLEDGER_READING_THREADS:-2}
+      OLLAMA_URL: ${OLLAMA_URL:-}
+      OWNLEDGER_AI_MODEL: ${OWNLEDGER_AI_MODEL:-qwen3-vl:4b}
+      OWNLEDGER_AI_IMAGES: ${OWNLEDGER_AI_IMAGES:-true}
+      OWNLEDGER_AI_TIMEOUT: ${OWNLEDGER_AI_TIMEOUT:-5m}
       OWNLEDGER_STORAGE_TYPE: ${OWNLEDGER_STORAGE_TYPE:-filesystem}
       OWNLEDGER_S3_ENDPOINT: ${OWNLEDGER_S3_ENDPOINT:-}
       OWNLEDGER_S3_REGION: ${OWNLEDGER_S3_REGION:-us-east-1}
@@ -93,8 +97,9 @@ services:
         condition: service_started
     restart: unless-stopped
 
-  # Local LLM for the extraction and the semantic search: `docker compose --profile ai up -d`, then pull the
-  # models named in docs/configuration.md and set OLLAMA_URL=http://ollama:11434 in .env.
+  # Local LLM for the extraction and the semantic search: `docker compose --profile ai up -d`, then
+  # `docker compose exec ollama ollama pull qwen3-vl:4b` and set OLLAMA_URL=http://ollama:11434 in .env
+  # (docs/extraction.md).
   ollama:
     image: ollama/ollama:0.40.22
     profiles: [ai]
