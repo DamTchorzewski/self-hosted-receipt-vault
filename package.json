@@ -1,6 +1,6 @@
 {
   "name": "self-hosted-receipt-vault",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Self-hosted receipt, warranty, and asset TCO tracker powered by OCR and local AI.",
   "author": "DamReboot IT Damian Chabracki",
   "license": "MIT",
