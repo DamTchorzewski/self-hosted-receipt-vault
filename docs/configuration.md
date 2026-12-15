@@ -62,6 +62,20 @@ value to `.env` and run `docker compose up -d`.
   from its page. How it works: [ADR 0007](adr/0007-reading-documents.md).
 - Running the jar without the image needs `tesseract` (5.x) with the chosen languages on the `PATH`.
 
+## Details of documents (local AI)
+
+| Name                   | Default       | What                                                                      |
+| ---------------------- | ------------- | ------------------------------------------------------------------------- |
+| `OLLAMA_URL`           | empty         | an Ollama server; empty means the rules alone read the details            |
+| `OWNLEDGER_AI_MODEL`   | `qwen3-vl:4b` | the Ollama model; pull it first (`ollama pull qwen3-vl:4b`)               |
+| `OWNLEDGER_AI_IMAGES`  | `true`        | send the first page of photos and scans too; needs a vision model         |
+| `OWNLEDGER_AI_TIMEOUT` | `5m`          | how long one document may take the model before the rules' answer is kept |
+
+- Without `OLLAMA_URL` everything works: the rules read the details and a person confirms them. With it, the
+  model reads the text (and the picture) as well, and each field says which of them read it. Nothing is sent
+  anywhere but the Ollama server you name. Models, hardware and accuracy: [extraction.md](extraction.md).
+- The header shows whether the local AI answers and whether the model is pulled.
+
 ## Storage
 
 | Name                      | Default        | What                                                                       |

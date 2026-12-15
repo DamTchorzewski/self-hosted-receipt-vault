@@ -9,7 +9,7 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 | M0  | bootstrap                    | done        |
 | M1  | spaces and authentication    | done        |
 | M2  | documents                    | done        |
-| M3  | extraction                   | not started |
+| M3  | extraction                   | done        |
 | M4  | items and TCO                | not started |
 | M5  | warranties and notifications | not started |
 | M6  | exports and semantic search  | not started |
@@ -56,11 +56,24 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 - Web app: inbox, documents (grid or list), the document page (preview, original, title, kind and tags, its
   text, delete), search, and the latest documents on the overview.
 
+## Works (M3)
+
+- The details of every document read in the background after its text: shop, tax id, number, date, total,
+  currency, VAT, item, serial number, warranty and the bought lines, by rules for Polish and English receipts
+  and invoices, then by an optional local LLM in Ollama (text and the picture of the first page).
+- Each field shows High / Check / Low with the reason and who read it (rules, local AI, your corrections).
+- The review on the document page: confirm, edit (amounts typed the Polish way), read again; the inbox lists
+  what waits for review. Corrections are remembered: a shop renamed once is named so next time, and the
+  latest corrections are examples for the model ([ADR 0008](adr/0008-extraction.md)).
+- Accuracy measured and published: [extraction.md](extraction.md). The header shows whether OCR and the local
+  AI work.
+
 ## Next
 
-- M3 extraction listens to `DocumentRead`: dates, totals, shop and items from the text, then the LLM.
-- Follow-ups from M2: show whether OCR is on in the header's instance info; find the edges of a receipt in a
-  camera photo before upload (M3 with the review screen); a Polish dictionary for search (ADR 0007).
+- M4 items and TCO listen to `ExtractionConfirmed`: an item from the confirmed product, price and date.
+- Follow-ups: find the edges of a receipt in a camera photo before upload and mark the read lines on the scan
+  (DESIGN.md asks for both; needs word positions from Tesseract); a Polish dictionary for search (ADR 0007);
+  the holdout misses listed in extraction.md.
 
 ## Waits for the owner
 

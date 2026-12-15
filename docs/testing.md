@@ -27,6 +27,13 @@ How the tests are organised and run. The rules behind them are in `standards/tes
   with a text layer, a Polish receipt photo, a scanned Polish warranty card; all made up) and waits for the
   reading job. Without `tesseract` (5.x, `pol` and `eng`) on the `PATH` the OCR cases are skipped, unless
   `OWNLEDGER_REQUIRE_OCR=true`, as in CI. `S3BlobStoreIT` runs the S3 store against S3Mock.
+- **Extraction accuracy**: `ExtractionAccuracyTest` runs the rules over made-up receipt texts in
+  `test/resources/extraction` (the set the rules were written against, a regression guard) and
+  `extraction-holdout` (never tuned against: the honest number), and writes both tables to
+  `backend/build/reports/`. A field below its threshold fails the build. Results: [extraction.md](extraction.md).
+- **Extraction end to end**: `ExtractionIT` uploads PDFs and answers the model's calls with a small fake Ollama
+  (`/api/tags`, `/api/chat`), so the merge of rules and AI, the corrections remembered for the next document and
+  a model that does not answer are tested without a GPU.
 - **e2e** answers every API call with a small fake API (`mockApi` in `helpers.ts`: signed in as Ada or not), fails on any console error, checks
   that no page scrolls sideways, and runs axe in light and dark.
 - No real network calls, clocks or random values in assertions; a fixed `Clock` bean in tests that need time.

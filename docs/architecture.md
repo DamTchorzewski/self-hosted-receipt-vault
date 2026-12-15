@@ -31,7 +31,7 @@ and an `internal` package; Spring Modulith and ArchUnit fail the build when a mo
 | `shared`        | value types used everywhere (ids, money, dates)                                    | built (M0)                          |
 | `spaces`        | users, spaces, memberships, roles, sessions, API tokens                            | built (M1)                          |
 | `documents`     | upload, blob storage, thumbnails, text (PDFBox, Tesseract), tags, full-text search | built (M2)                          |
-| `extraction`    | rules → LLM pipeline, confidence, review queue, corrections                        | M3                                  |
+| `extraction`    | rules → LLM pipeline, confidence, review queue, corrections                        | built (M3)                          |
 | `items`         | items, expenses, TCO and depreciation                                              | M4                                  |
 | `warranties`    | coverage periods, reminder schedule                                                | M5                                  |
 | `notifications` | rules, Apprise client, delivery log                                                | M5                                  |
