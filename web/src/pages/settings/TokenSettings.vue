@@ -51,13 +51,11 @@ async function add() {
         >Create a token</Button
       >
     </form>
-    <div v-if="secret" class="mt-2 grid gap-2 rounded-control bg-manila-wash p-3" role="status">
-      <p class="text-sm font-semibold text-manila-ink">
-        Copy the token now: it is not shown again.
-      </p>
+    <div v-if="secret" class="mt-2 grid gap-2 rounded-control bg-primary-wash p-3" role="status">
+      <p class="text-sm font-semibold text-primary">Copy the token now: it is not shown again.</p>
       <code class="break-all font-mono text-sm">{{ secret }}</code>
     </div>
-    <ul v-if="tokens.data.value?.length" class="mt-6 divide-y divide-rule border-y border-rule">
+    <ul v-if="tokens.data.value?.length" class="mt-6 divide-y divide-border border-y border-border">
       <li
         v-for="token in tokens.data.value"
         :key="token.id"
@@ -65,7 +63,7 @@ async function add() {
       >
         <div>
           <p class="font-semibold">{{ token.name }}</p>
-          <p class="figures text-ink-soft">
+          <p class="figures text-muted">
             <span class="font-mono">{{ token.prefix }}…</span> · last used
             {{ date(token.lastUsedAt) }}
           </p>

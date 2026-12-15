@@ -8,6 +8,12 @@ import SectionPage from "@/pages/SectionPage.vue";
 const sections: RouteRecordRaw[] = [
   {
     path: "",
+    name: "overview",
+    component: () => import("@/pages/overview/OverviewPage.vue"),
+    meta: { title: "Overview" },
+  },
+  {
+    path: "inbox",
     name: "inbox",
     component: SectionPage,
     props: {
@@ -92,6 +98,12 @@ const entry: RouteRecordRaw[] = [
     name: "sign-up",
     component: () => import("@/pages/auth/SignUpPage.vue"),
     meta: { title: "Create an account", public: true, guestOnly: true },
+  },
+  {
+    path: "/unreachable",
+    name: "unreachable",
+    component: () => import("@/pages/UnreachablePage.vue"),
+    meta: { title: "Server not reachable", public: true },
   },
   {
     path: "/invite/:token",

@@ -17,8 +17,8 @@
     "api:types": "openapi-typescript src/api/openapi.json -o src/api/schema.d.ts && prettier --write src/api/openapi.json"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
-    "@fontsource-variable/spline-sans-mono": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@tanstack/vue-query": "^5.108.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

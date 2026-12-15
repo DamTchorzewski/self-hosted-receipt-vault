@@ -54,7 +54,7 @@ async function savePassword() {
       <h3 class="text-[0.9375rem] font-semibold">
         {{ me.hasPassword ? "Change the password" : "Set a password" }}
       </h3>
-      <p v-if="!me.hasPassword" class="-mt-2 text-sm text-ink-soft">
+      <p v-if="!me.hasPassword" class="-mt-2 text-sm text-muted">
         You sign in with single sign-on. A password lets you sign in without it too.
       </p>
       <TextField
@@ -81,7 +81,7 @@ async function savePassword() {
         >
       </div>
     </form>
-    <p v-if="saved" role="status" class="mt-4 text-sm font-semibold text-ledger-green">
+    <p v-if="saved" role="status" class="mt-4 text-sm font-semibold text-success">
       {{ saved === "name" ? "The name is saved." : "The password is changed." }}
     </p>
   </SettingsSection>

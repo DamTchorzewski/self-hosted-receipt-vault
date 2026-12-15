@@ -29,12 +29,12 @@ importers:
 
   web:
     dependencies:
-      '@fontsource-variable/schibsted-grotesk':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource-variable/spline-sans-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+      '@fontsource-variable/manrope':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/ibm-plex-mono':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@tanstack/vue-query':
         specifier: ^5.108.7
         version: 5.108.7(vue@3.5.47(typescript@6.0.3))
@@ -818,11 +818,11 @@ packages:
     peerDependencies:
       vue: '>=3.3.0'
 
-  '@fontsource-variable/schibsted-grotesk@5.3.1':
-    resolution: {integrity: sha512-DGwLap+tg8ssTRMU7ih/qbg9HKKWTe9AXGTbrJS9ikk/6YWUpSSiWPhTK0DpaQoTAuMlPoJEmn9RKP7fioBgSQ==}
+  '@fontsource-variable/manrope@5.3.2':
+    resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
 
-  '@fontsource-variable/spline-sans-mono@5.3.1':
-    resolution: {integrity: sha512-MvYfJVplqIhi70lM5+B5YX7iMrZ72l0273LDaNrx2m04wtK8sVQDH5GiF/HrjCNNtHzM1pwI4N005p5tVGu2KQ==}
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -4549,9 +4549,9 @@ snapshots:
       '@floating-ui/utils': 0.2.12
       vue: 3.5.47(typescript@6.0.3)
 
-  '@fontsource-variable/schibsted-grotesk@5.3.1': {}
+  '@fontsource-variable/manrope@5.3.2': {}
 
-  '@fontsource-variable/spline-sans-mono@5.3.1': {}
+  '@fontsource/ibm-plex-mono@5.3.2': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

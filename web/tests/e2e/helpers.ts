@@ -2,7 +2,8 @@ import { expect, type Page, type Route } from "@playwright/test";
 
 /** Every page of the app, by path and its visible heading. */
 export const ROUTES = [
-  { path: "/", heading: "Inbox" },
+  { path: "/", heading: "Overview" },
+  { path: "/inbox", heading: "Inbox" },
   { path: "/documents", heading: "Documents" },
   { path: "/items", heading: "Items" },
   { path: "/warranties", heading: "Warranties" },

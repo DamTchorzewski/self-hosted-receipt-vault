@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { problemMessage } from "@/api/client";
 import { useAuthOptions, useInvitation, useSignUp } from "@/api/account";
-import CatalogueCard from "@/components/CatalogueCard.vue";
+import EntryCard from "@/components/EntryCard.vue";
 import Button from "@/components/ui/Button.vue";
 import FormError from "@/components/ui/FormError.vue";
 import TextField from "@/components/ui/TextField.vue";
@@ -54,15 +54,15 @@ async function submit() {
 </script>
 
 <template>
-  <CatalogueCard title="Create an account" number="002" :intro="intro">
-    <div v-if="closed" class="grid gap-4 text-[0.9375rem] leading-7 text-ink-soft">
+  <EntryCard title="Create an account" :intro="intro">
+    <div v-if="closed" class="grid gap-4 text-[0.9375rem] leading-7 text-muted">
       <p>
         New accounts on this instance need an invitation link. Ask a member to invite you from
         Settings → Members.
       </p>
       <RouterLink
         to="/sign-in"
-        class="font-semibold text-carbon underline underline-offset-4 hover:text-carbon-bright"
+        class="font-semibold text-primary underline underline-offset-4 hover:text-primary"
         >Back to sign-in</RouterLink
       >
     </div>
@@ -83,14 +83,14 @@ async function submit() {
       <Button type="submit" :busy="signUp.isPending.value" class="mt-1 w-full">
         Create the account
       </Button>
-      <p class="text-center text-sm text-ink-soft">
+      <p class="text-center text-sm text-muted">
         Have an account?
         <RouterLink
           :to="invitationToken ? `/invite/${invitationToken}` : '/sign-in'"
-          class="font-semibold text-carbon underline underline-offset-4 hover:text-carbon-bright"
+          class="font-semibold text-primary underline underline-offset-4 hover:text-primary"
           >Sign in</RouterLink
         >
       </p>
     </form>
-  </CatalogueCard>
+  </EntryCard>
 </template>

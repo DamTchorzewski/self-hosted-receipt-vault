@@ -6,7 +6,7 @@ import { theme, toggleTheme } from "@/lib/theme";
 <template>
   <button
     type="button"
-    class="inline-flex size-9 items-center justify-center rounded-control text-ink-soft transition-colors hover:bg-board-edge/60 hover:text-ink"
+    class="inline-flex size-9 items-center justify-center rounded-control text-muted transition-colors hover:bg-border/60 hover:text-text"
     :aria-label="theme === 'dark' ? 'Use the light theme' : 'Use the dark theme'"
     @click="toggleTheme"
   >

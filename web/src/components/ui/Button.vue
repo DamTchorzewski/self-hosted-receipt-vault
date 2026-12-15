@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** The one button. `primary` is carbon ink, `quiet` reads as text, `danger` is the rubber stamp. */
+/** The one button. `primary` is bronze, `secondary` an outlined control, `quiet` reads as a link, `danger` red. */
 import { cn } from "@/lib/utils";
 
 const props = withDefaults(
@@ -14,10 +14,10 @@ const props = withDefaults(
 );
 
 const variants = {
-  primary: "bg-carbon text-paper hover:bg-carbon-bright dark:text-board",
-  secondary: "bg-paper text-ink shadow-[inset_0_0_0_1px_var(--color-board-edge)] hover:bg-board/60",
-  quiet: "px-2 text-carbon underline-offset-4 hover:underline",
-  danger: "bg-paper text-stamp shadow-[inset_0_0_0_1px_var(--color-stamp)] hover:bg-stamp-wash",
+  primary: "bg-primary text-on-primary hover:brightness-110",
+  secondary: "border border-border-strong bg-surface text-text hover:bg-raised",
+  quiet: "px-2 text-primary underline-offset-4 hover:underline",
+  danger: "border border-danger bg-surface text-danger hover:bg-danger-wash",
 };
 </script>
 
@@ -28,7 +28,7 @@ const variants = {
     :aria-busy="props.busy || undefined"
     :class="
       cn(
-        'inline-flex min-h-10 items-center justify-center gap-2 rounded-control px-4 text-[0.9375rem] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+        'inline-flex min-h-10 items-center justify-center gap-2 rounded-control px-4 text-[0.9375rem] font-semibold transition-[background-color,filter] duration-150 disabled:cursor-not-allowed disabled:opacity-60',
         variants[props.variant],
         props.class,
       )

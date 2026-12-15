@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { problemMessage } from "@/api/client";
 import { useAcceptInvitation, useInvitation, useMe } from "@/api/account";
-import CatalogueCard from "@/components/CatalogueCard.vue";
+import EntryCard from "@/components/EntryCard.vue";
 import Button from "@/components/ui/Button.vue";
 import FormError from "@/components/ui/FormError.vue";
 import { ROLE_HINTS, ROLE_LABELS, selectSpace } from "@/lib/space";
@@ -31,19 +31,18 @@ async function join() {
 </script>
 
 <template>
-  <CatalogueCard
+  <EntryCard
     v-if="invitation.data.value"
     title="An invitation"
-    number="003"
     :intro="`${invitation.data.value.invitedBy} invited you to the space “${invitation.data.value.spaceName}”.`"
   >
     <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-[0.9375rem]">
-      <dt class="text-ink-soft">Role</dt>
+      <dt class="text-muted">Role</dt>
       <dd>
         <span class="font-semibold">{{ ROLE_LABELS[invitation.data.value.role] }}</span>
-        <span class="text-ink-soft"> – {{ ROLE_HINTS[invitation.data.value.role] }}</span>
+        <span class="text-muted"> – {{ ROLE_HINTS[invitation.data.value.role] }}</span>
       </dd>
-      <dt class="text-ink-soft">Valid until</dt>
+      <dt class="text-muted">Valid until</dt>
       <dd class="figures">{{ expires }}</dd>
     </dl>
     <div class="mt-6 grid gap-3">
@@ -56,27 +55,26 @@ async function join() {
       <template v-else-if="me.isFetched.value">
         <RouterLink
           :to="`/sign-up?invitation=${token}`"
-          class="inline-flex min-h-10 items-center justify-center rounded-control bg-carbon px-4 text-[0.9375rem] font-semibold text-paper hover:bg-carbon-bright dark:text-board"
+          class="inline-flex min-h-10 items-center justify-center rounded-control bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary hover:bg-primary"
           >Create an account</RouterLink
         >
         <RouterLink
           :to="{ path: '/sign-in', query: { next: `/invite/${token}` } }"
-          class="inline-flex min-h-10 items-center justify-center rounded-control px-4 text-[0.9375rem] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-board-edge)] hover:bg-board/60"
+          class="inline-flex min-h-10 items-center justify-center rounded-control px-4 text-[0.9375rem] font-semibold text-text border border-border-strong hover:bg-bg/60"
           >I have an account</RouterLink
         >
       </template>
     </div>
-  </CatalogueCard>
-  <CatalogueCard
+  </EntryCard>
+  <EntryCard
     v-else-if="invitation.isFetched.value"
     title="This link does not work"
-    number="003"
     intro="It was used already, has expired, or was withdrawn. Ask the person who invited you for a new one."
   >
     <RouterLink
       to="/sign-in"
-      class="font-semibold text-carbon underline underline-offset-4 hover:text-carbon-bright"
+      class="font-semibold text-primary underline underline-offset-4 hover:text-primary"
       >Go to sign-in</RouterLink
     >
-  </CatalogueCard>
+  </EntryCard>
 </template>

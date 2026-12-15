@@ -58,10 +58,8 @@ const error = () =>
       @submit.prevent="save().catch(() => {})"
     >
       <TextField v-model="name" label="Name" :maxlength="100" />
-      <TextField v-model="currency" label="Currency" :maxlength="3" hint="ISO code" />
-      <Button type="submit" variant="secondary" :busy="update.isPending.value" class="sm:mb-7"
-        >Save</Button
-      >
+      <TextField v-model="currency" label="Currency code" :maxlength="3" />
+      <Button type="submit" variant="secondary" :busy="update.isPending.value">Save</Button>
     </form>
 
     <form
@@ -79,9 +77,9 @@ const error = () =>
       >
     </form>
 
-    <div class="mt-6 rounded-control border border-dashed border-stamp/60 p-4">
+    <div class="mt-6 rounded-control border border-dashed border-danger/60 p-4">
       <template v-if="owner">
-        <p class="text-sm text-ink-soft">
+        <p class="text-sm text-muted">
           Deleting a space deletes every document and item in it, for every member. Type its name to
           confirm.
         </p>
@@ -97,7 +95,7 @@ const error = () =>
         </div>
       </template>
       <template v-else>
-        <p class="text-sm text-ink-soft">Leave the space; an owner can invite you again.</p>
+        <p class="text-sm text-muted">Leave the space; an owner can invite you again.</p>
         <Button
           variant="danger"
           class="mt-3"

@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { problemMessage } from "@/api/client";
 import { useAuthOptions, useSignIn } from "@/api/account";
-import CatalogueCard from "@/components/CatalogueCard.vue";
+import EntryCard from "@/components/EntryCard.vue";
 import Button from "@/components/ui/Button.vue";
 import FormError from "@/components/ui/FormError.vue";
 import TextField from "@/components/ui/TextField.vue";
@@ -37,9 +37,8 @@ async function submit() {
 </script>
 
 <template>
-  <CatalogueCard
+  <EntryCard
     title="Sign in"
-    number="001"
     intro="Your receipts, warranties and the things you own, kept on your own server."
   >
     <form class="grid gap-5" novalidate @submit.prevent="submit().catch(() => {})">
@@ -53,28 +52,28 @@ async function submit() {
       />
       <Button type="submit" :busy="signIn.isPending.value" class="mt-1 w-full">Sign in</Button>
       <template v-if="options.data.value?.oidc">
-        <div class="flex items-center gap-3 text-xs uppercase tracking-widest text-ink-faint">
-          <span class="h-px flex-1 bg-rule" />or<span class="h-px flex-1 bg-rule" />
+        <div class="flex items-center gap-3 text-sm text-muted">
+          <span class="h-px flex-1 bg-border" />or<span class="h-px flex-1 bg-border" />
         </div>
         <a
           :href="options.data.value.oidc.url"
-          class="inline-flex min-h-10 items-center justify-center rounded-control px-4 text-[0.9375rem] font-semibold text-ink shadow-[inset_0_0_0_1px_var(--color-board-edge)] hover:bg-board/60"
+          class="inline-flex min-h-10 items-center justify-center rounded-control px-4 text-[0.9375rem] font-semibold text-text border border-border-strong hover:bg-bg/60"
           >{{ options.data.value.oidc.label }}</a
         >
       </template>
       <p
         v-if="options.data.value && options.data.value.signup !== 'INVITE'"
-        class="text-center text-sm text-ink-soft"
+        class="text-center text-sm text-muted"
       >
         {{ options.data.value.signup === "FIRST_ACCOUNT" ? "A new instance." : "New here?" }}
         <RouterLink
           to="/sign-up"
-          class="font-semibold text-carbon underline underline-offset-4 hover:text-carbon-bright"
+          class="font-semibold text-primary underline underline-offset-4 hover:text-primary"
           >Create
           {{ options.data.value.signup === "FIRST_ACCOUNT" ? "the first" : "an" }}
           account</RouterLink
         >
       </p>
     </form>
-  </CatalogueCard>
+  </EntryCard>
 </template>
