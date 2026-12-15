@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Proves that `docker compose up -d` works on a clean machine: starts docker-compose.yml as a throw-away project
 // (own volumes, an empty env file instead of a local .env), waits until the app is healthy, checks the API and
-// the web app, then removes everything. `pnpm test:stack`; CI runs it on main (build.yml).
+// the web app, reads a receipt, backs up and restores it (scripts/backup.sh, restore.sh), then removes everything.
+// `pnpm test:stack`; CI runs it on main and develop (build.yml).
 //
 // The image must exist locally: OWNLEDGER_VERSION picks its tag (default `dev`, as `pnpm build:image` tags it).
 import { spawnSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const project = `ownledger-smoke-${process.pid}`;
 const port = process.env.SMOKE_PORT || "18080";
@@ -118,7 +120,43 @@ for (let wait = 0; wait < 60 && document?.status !== "READY"; wait++) {
 if (document?.textSource !== "OCR" || !/ŻURAW/.test(document.content ?? ""))
   fail(`the receipt's text: ${JSON.stringify(document?.content ?? document?.status)}`);
 
+// Backup and restore (scripts/backup.sh, restore.sh): the receipt deleted after the backup comes back, file and all.
+const scripts = fileURLToPath(new URL(".", import.meta.url));
+const backups = path.join(tmpdir(), `${project}-backups`);
+const shell = (script, ...args) =>
+  spawnSync("sh", [path.join(scripts, script), ...args], {
+    env: { ...env, OWNLEDGER_COMPOSE: `docker compose -p ${project} --env-file ${envFile}` },
+    stdio: "inherit",
+  });
+if (shell("backup.sh", backups).status !== 0) fail("backup.sh failed");
+const archive = readdirSync(backups).find((name) => name.endsWith(".tar.gz"));
+if (!archive) fail("backup.sh wrote no archive");
+const removed = await fetch(`${base}/api/spaces/${spaceId}/documents/${documentId}`, {
+  method: "DELETE",
+  headers: {
+    Cookie: `ownledger_session=${session}; XSRF-TOKEN=${xsrf}`,
+    "X-XSRF-TOKEN": decodeURIComponent(xsrf),
+  },
+});
+if (removed.status !== 204) fail(`deleting the receipt answered ${removed.status}`);
+if (shell("restore.sh", path.join(backups, archive), "--yes").status !== 0)
+  fail("restore.sh failed");
+for (let wait = 0; wait < 60 && !(await get(`${base}/actuator/health`))?.ok; wait++) {
+  await new Promise((done) => setTimeout(done, 1000));
+}
+const restored = await fetch(`${base}/api/spaces/${spaceId}/documents/${documentId}`, {
+  headers: { Cookie: `ownledger_session=${session}` },
+}).catch(() => fail("the app did not answer after the restore"));
+if (restored.status !== 200) fail(`the restored receipt answered ${restored.status}`);
+const original = await fetch(`${base}/api/spaces/${spaceId}/documents/${documentId}/file`, {
+  headers: { Cookie: `ownledger_session=${session}` },
+}).catch(() => fail("the restored file could not be fetched"));
+const bytes = Buffer.from(await original.arrayBuffer());
+if (original.status !== 200 || !bytes.equals(photo)) fail("the restored receipt's file differs");
+rmSync(backups, { recursive: true, force: true });
+
 console.log(
-  `- Stack: healthy, version ${info.version}, web app served, first account signed in, receipt read with OCR`,
+  `- Stack: healthy, version ${info.version}, web app served, first account signed in, receipt read with OCR,` +
+    " backed up and restored",
 );
 compose("down", "-v", "--remove-orphans");
