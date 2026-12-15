@@ -10,7 +10,7 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 | M1  | spaces and authentication    | done        |
 | M2  | documents                    | done        |
 | M3  | extraction                   | done        |
-| M4  | items and TCO                | not started |
+| M4  | items and TCO                | done        |
 | M5  | warranties and notifications | not started |
 | M6  | exports and semantic search  | not started |
 | M7  | launch                       | not started |
@@ -68,9 +68,21 @@ What works, what is next and what waits for the owner, as of **2026-12-15**. The
 - Accuracy measured and published: [extraction.md](extraction.md). The header shows whether OCR and the local
   AI work.
 
+## Works (M4)
+
+- Items with their kind, purchase, receipt, serial number and an optional sale; expenses (upgrades, service,
+  parts, insurance, energy, other) with their documents.
+- What each item has cost and is worth: paid in all, value today (none, straight-line or declining-balance
+  depreciation, editable), cost of owning per month and per year, the share per kind of expense, all
+  unit-tested with worked examples ([ADR 0009](adr/0009-items-and-cost-of-ownership.md)).
+- Web app: the items table (sort, search, kind, a sparkline of the last twelve months), the item page with
+  the purchase-upgrades-care waterfall and the value curve, the item form with suggested depreciation per
+  kind, "Add as an item" from a confirmed receipt, the items of a document, and the value and yearly cost of
+  owning on the overview.
+
 ## Next
 
-- M4 items and TCO listen to `ExtractionConfirmed`: an item from the confirmed product, price and date.
+- M5 warranties and notifications.
 - Follow-ups: find the edges of a receipt in a camera photo before upload and mark the read lines on the scan
   (DESIGN.md asks for both; needs word positions from Tesseract); a Polish dictionary for search (ADR 0007);
   the holdout misses listed in extraction.md.
