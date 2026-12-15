@@ -13,6 +13,7 @@ export const ROUTES = [
   { path: "/warranties?view=calendar", heading: "Warranties" },
   { path: "/search", heading: "Search" },
   { path: "/search?q=pila", heading: "Search" },
+  { path: "/search?by=meaning&q=wiertarka", heading: "Search" },
   { path: "/settings", heading: "Settings" },
 ] as const;
 
@@ -40,7 +41,7 @@ export const ADA = {
   ],
 };
 
-const HOME = "0193f2a0-0000-7000-8000-0000000000a1";
+export const HOME = "0193f2a0-0000-7000-8000-0000000000a1";
 const DOCUMENTS_PATH = `/api/spaces/${HOME}/documents`;
 
 /** A 1×1 PNG: the fake API's thumbnail. */
@@ -377,6 +378,8 @@ interface Options {
   signedIn?: boolean;
   signup?: "FIRST_ACCOUNT" | "OPEN" | "INVITE";
   oidc?: boolean;
+  /** Whether search by meaning has a model (default true). */
+  semantic?: boolean;
 }
 
 /**
@@ -456,6 +459,33 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
         json: url.pathname.endsWith("/summary")
           ? { active: 0, endingSoon: 0, next: [] }
           : { coverages: [], total: 0 },
+      });
+    }
+    if (url.pathname === `/api/spaces/${HOME}/search/semantic`) {
+      const q = (url.searchParams.get("q") ?? "").toLowerCase();
+      if (options.semantic === false) {
+        return route.fulfill({ json: { available: false, results: [], waiting: 0 } });
+      }
+      const spring = /last spring|zeszłej wiosny/.test(q);
+      const drill = state.documents.find((d) => d.title === "Cordless drill invoice");
+      return route.fulfill({
+        json: {
+          available: true,
+          when: spring ? { from: "2026-03-01", to: "2026-05-31", label: "spring 2026" } : undefined,
+          waiting: 1,
+          results:
+            drill && /drill|wiertark/.test(q)
+              ? [
+                  {
+                    id: drill.id,
+                    title: drill.title,
+                    snippet: "Cordless drill 18V with two batteries",
+                    datedOn: "2026-04-11",
+                    score: 0.82,
+                  },
+                ]
+              : [],
+        },
       });
     }
     if (url.pathname.startsWith(`/api/spaces/${HOME}/coverages`)) {

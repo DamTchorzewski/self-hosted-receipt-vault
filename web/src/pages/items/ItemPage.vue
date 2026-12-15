@@ -41,6 +41,7 @@ import Button from "@/components/ui/Button.vue";
 import FormError from "@/components/ui/FormError.vue";
 import SelectField from "@/components/ui/SelectField.vue";
 import TextField from "@/components/ui/TextField.vue";
+import ExportMenu from "@/components/items/ExportMenu.vue";
 import { formatIsoDate, toAmount } from "@/lib/extraction";
 import {
   DEPRECIATION_LABELS,
@@ -235,15 +236,17 @@ async function destroy(): Promise<void> {
           {{ data.document.title }}
         </RouterLink>
       </div>
-      <div v-if="canEdit" class="flex flex-wrap gap-3">
+      <div class="flex flex-wrap gap-3">
+        <ExportMenu v-if="spaceId" :space-id="spaceId" :item-ids="[data.id]" />
         <RouterLink
+          v-if="canEdit"
           :to="`/items/${data.id}/edit`"
           class="inline-flex h-11 items-center gap-2 rounded-control border border-border-strong px-4 text-[0.9375rem] font-semibold hover:bg-raised"
         >
           <Pencil class="size-[1.125rem]" aria-hidden="true" />
           Change
         </RouterLink>
-        <Button variant="danger" @click="confirming = true">
+        <Button v-if="canEdit" variant="danger" @click="confirming = true">
           <Trash2 class="size-[1.125rem]" aria-hidden="true" />
           Delete
         </Button>
