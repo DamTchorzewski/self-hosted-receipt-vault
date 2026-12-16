@@ -78,7 +78,7 @@ The flow of `standards/release.md`; nothing is tagged by hand except a release c
 3. Release pull request `develop` → `main`, title `chore(release): v1.2.0`, merged with a merge commit.
 4. `release.yml` sees version 1.2.0 on `main` without a tag: it runs CI, tags the merge commit `v1.2.0`, pushes
    `ghcr.io/damtchorzewski/self-hosted-receipt-vault:1.2.0`, `:1.2`, `:1` and `:latest` (amd64 + arm64, SBOM,
-   provenance) and creates the GitHub Release with `docker-compose.yml`, `.env.example`, `backup.sh`, `restore.sh`
+   provenance; the signed attestation only once the repository is public) and creates the GitHub Release with `docker-compose.yml`, `.env.example`, `backup.sh`, `restore.sh`
    and `SHA256SUMS.txt`. A failed run is fixed and run again by hand with the tag.
 5. Fast-forward `develop` to `main`.
 
