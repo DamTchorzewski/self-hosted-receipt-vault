@@ -245,8 +245,10 @@ jobs:
       - name: Compose file and checksums
         run: |
           mkdir -p dist
-          cp docker-compose.yml .env.example scripts/backup.sh scripts/restore.sh dist/
-          (cd dist && sha256sum docker-compose.yml .env.example backup.sh restore.sh > SHA256SUMS.txt)
+          cp docker-compose.yml scripts/backup.sh scripts/restore.sh dist/
+          # GitHub renames uploaded files that start with a dot, so the sums would not match it.
+          cp .env.example dist/env.example
+          (cd dist && sha256sum docker-compose.yml env.example backup.sh restore.sh > SHA256SUMS.txt)
 
       - name: Create the release
         env:
@@ -259,5 +261,5 @@ jobs:
           fi
           kind="--latest"
           case "$TAG" in *-*) kind="--prerelease" ;; esac
-          gh release create "$TAG" dist/docker-compose.yml dist/.env.example dist/backup.sh dist/restore.sh \
+          gh release create "$TAG" dist/docker-compose.yml dist/env.example dist/backup.sh dist/restore.sh \
             dist/SHA256SUMS.txt --title "OwnLedger ${TAG#v}" --notes-file RELEASE_NOTES.md --verify-tag "$kind"
