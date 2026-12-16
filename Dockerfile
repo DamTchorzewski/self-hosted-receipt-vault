@@ -15,7 +15,7 @@ RUN pnpm --filter @ownledger/web build
 
 # 2. The API (Spring Boot), with the web app copied into its static resources; the jar is split into layers so
 #    an update downloads only the application layer.
-FROM eclipse-temurin:25.0.5.1_2-jdk-noble AS api
+FROM eclipse-temurin:26.0.2.1_1-jdk-noble AS api
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle/ gradle/
@@ -29,7 +29,7 @@ RUN --mount=type=cache,id=gradle,target=/root/.gradle \
 
 # 3. The runtime: a JRE, curl for the health check, Tesseract with Polish and English for OCR (ADR 0007),
 #    a non-root user.
-FROM eclipse-temurin:25.0.5.1_2-jre-noble
+FROM eclipse-temurin:26.0.2.1_1-jre-noble
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="OwnLedger" \
       org.opencontainers.image.description="Self-hosted receipt, warranty, and asset TCO tracker powered by OCR and local AI." \
