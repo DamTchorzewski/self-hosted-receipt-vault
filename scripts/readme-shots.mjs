@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Raw screenshots for the README boards, from an instance seeded by scripts/demo-seed.mjs: desktop at 1440x900
-// scale 2, phone at 390x844 scale 3, dark theme. Then `pnpm readme:boards` frames them.
+// scale 2, phone at 390x844 scale 3, dark theme. Then `pnpm readme:showcase` frames them.
 //
 //   node scripts/readme-shots.mjs [http://localhost:18090] [out]      (Playwright's Chromium from web/)
 import { mkdirSync, readFileSync } from "node:fs";

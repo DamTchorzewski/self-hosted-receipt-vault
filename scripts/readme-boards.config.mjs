@@ -1,4 +1,4 @@
-// Boards for the README (see scripts/readme-boards.mjs): OwnLedger palette, warm charcoal with an amber accent.
+// Boards for the README (see scripts/readme-showcase.mjs): OwnLedger palette, warm charcoal with an amber accent.
 export default {
   name: "OwnLedger",
   tagline: "A self-hosted vault for receipts, warranties and what your things really cost",
