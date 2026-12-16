@@ -13,7 +13,7 @@ reminds you before warranties and insurance end, and adds up what each thing you
   <a href="https://github.com/DamTchorzewski/self-hosted-receipt-vault/pkgs/container/self-hosted-receipt-vault"><img alt="Docker: amd64, arm64" src="https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-9a5b07?style=flat"></a>
 </p>
 
-<p align="center"><img src="docs/images/boards/hero.png" alt="OwnLedger on a laptop and a phone: a laptop invoice with the lines its details were read from, and a receipt photo being straightened on the phone" width="100%"></p>
+<p align="center"><img src="docs/images/showcase.gif" alt="OwnLedger on a laptop and a phone: a receipt with its warranty, an item, the overview, warranties, all items and the inbox" width="100%"></p>
 
 > **Status:** `v1.0.0` is released. What works is in [docs/status.md](docs/status.md); the scope is in
 > [docs/plan.md](docs/plan.md).
@@ -84,26 +84,6 @@ a sale is one export away, and it tells you before a warranty, an insurance or a
 
 Code, documentation and commits are in English.
 
-## Screenshots
-
-<p align="center"><img src="docs/images/hero.gif" alt="A tour of OwnLedger: a laptop invoice with the lines its details were read from, the cost of a car over time, the warranty calendar, the items and the overview" width="100%"></p>
-
-<p align="center"><img src="docs/images/boards/item.png" alt="A car's cost of owning per month and per year, what it has cost and its value over time" width="100%"></p>
-
-<p align="center"><img src="docs/images/boards/overview.png" alt="The overview: value of the items, active warranties, what ends within 30 days and the yearly cost of owning" width="100%"></p>
-
-<p align="center"><img src="docs/images/boards/warranties.png" alt="The warranty calendar with the car inspection due this month" width="100%"></p>
-
-<p align="center"><img src="docs/images/boards/items.png" alt="The items table with price, value today, cost per month and the last twelve months" width="100%"></p>
-
-<p align="center"><img src="docs/images/boards/inbox.png" alt="The inbox with the upload area and the documents waiting for review" width="100%"></p>
-
-<p align="center"><img src="docs/images/boards/phones.png" alt="OwnLedger on three phones: a receipt photo being straightened, the overview and the car's costs" width="100%"></p>
-
-All data in the images is made up. The boards come from an instance seeded by `scripts/demo-seed.mjs`
-(`pnpm readme:shots`, then `pnpm readme:boards`); every view in both themes is in
-[docs/images/screenshots](docs/images/screenshots).
-
 ## Quick start
 
 ```bash
@@ -139,7 +119,7 @@ missing), Node 22 (`.nvmrc`), pnpm 11 (`packageManager`), Docker.
 | `pnpm changelog`    | `CHANGELOG.md` from the commits (git-cliff)                                                                                 |
 
 `scripts/backup.sh` and `scripts/restore.sh` run on the server; `scripts/demo-receipts.py`, `demo-seed.mjs`,
-`readme-images.mjs` and `hero-gif.py` make the README pictures from a made-up household.
+`readme-images.mjs`, `readme-shots.mjs` and `readme-showcase.mjs` make the README pictures from a made-up household.
 
 ## Configuration
 
@@ -221,7 +201,7 @@ Contributions are welcome: read [.github/CONTRIBUTING.md](.github/CONTRIBUTING.m
 
 ---
 
-<p align="center"><a href="https://damreboot.pl"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/company-dark.svg"><img src="docs/images/damreboot/company-light.svg" alt="damreboot.pl: company website" height="36"></picture></a><a href="https://www.linkedin.com/in/damian-tchorzewski-3b2388275/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/linkedin-dark.svg"><img src="docs/images/damreboot/linkedin-light.svg" alt="LinkedIn: let's connect" height="36"></picture></a><a href="mailto:damianchabracki@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/email-dark.svg"><img src="docs/images/damreboot/email-light.svg" alt="E-mail: write to me" height="36"></picture></a><a href="https://github.com/DamTchorzewski/self-hosted-receipt-vault/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/release-dark.svg"><img src="docs/images/damreboot/release-light.svg" alt="MIT licence and the latest release" height="36"></picture></a></p>
+<p align="center"><a href="https://damreboot.pl"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/company-dark.svg"><img src="docs/images/damreboot/company-light.svg" alt="damreboot.pl: company website" height="36"></picture></a><a href="https://www.linkedin.com/in/damian-tchorzewski-3b2388275/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/linkedin-dark.svg"><img src="docs/images/damreboot/linkedin-light.svg" alt="LinkedIn: let's connect" height="36"></picture></a><a href="mailto:damianchabracki@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/email-dark.svg"><img src="docs/images/damreboot/email-light.svg" alt="E-mail: write to me" height="36"></picture></a><a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/license-dark.svg"><img src="docs/images/damreboot/license-light.svg" alt="MIT License" height="36"></picture></a><a href="https://github.com/DamTchorzewski/self-hosted-receipt-vault/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/version-dark.svg"><img src="docs/images/damreboot/version-light.svg" alt="Latest release v1.0.0" height="36"></picture></a></p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/engineered-dark.svg"><img src="docs/images/damreboot/engineered-light.svg" alt="" height="33" align="middle"></picture> Engineered by <b>Damian Chabracki</b> (DamReboot IT)
