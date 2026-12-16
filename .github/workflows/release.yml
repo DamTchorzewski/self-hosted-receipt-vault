@@ -175,9 +175,42 @@ jobs:
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
 
+  # The published image on a clean runner: pulled from GHCR by `docker compose`, not built here.
+  published:
+    name: Published image runs with docker compose
+    needs: [detect, image]
+    if: ${{ !failure() && !cancelled() && needs.detect.outputs.release == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.detect.outputs.sha }}
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: docker compose up -d from the published image, then sign-up, OCR, backup and restore
+        env:
+          TAG: ${{ needs.detect.outputs.tag }}
+        run: |
+          export OWNLEDGER_VERSION="${TAG#v}"
+          docker compose pull app
+          node scripts/stack-smoke.mjs
+
   github-release:
     name: GitHub Release
-    needs: [detect, image]
+    needs: [detect, image, published]
     if: ${{ !failure() && !cancelled() && needs.detect.outputs.release == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
