@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Takes the README screenshots from a running instance seeded by scripts/demo-seed.mjs, in the light and the dark
-// theme, into docs/images/screenshots/<view>-<theme>.png; scripts/hero-gif.py makes the hero GIF from them.
+// theme, into docs/images/screenshots/<view>-<theme>.png.
 //
 //   node scripts/readme-images.mjs [http://localhost:18090]      (Playwright's Chromium from web/)
 import { mkdirSync, readFileSync } from "node:fs";
