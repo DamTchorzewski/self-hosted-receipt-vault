@@ -13,12 +13,10 @@ reminds you before warranties and insurance end, and adds up what each thing you
   <a href="https://github.com/DamTchorzewski/self-hosted-receipt-vault/pkgs/container/self-hosted-receipt-vault"><img alt="Docker: amd64, arm64" src="https://img.shields.io/badge/Docker-amd64%20%7C%20arm64-9a5b07?style=flat"></a>
 </p>
 
-<p align="center">
-  <img src="docs/images/hero.gif" alt="A tour of OwnLedger: a laptop invoice with the lines its details were read from, the cost of a car over time, the warranty calendar, the items and the overview" width="880">
-</p>
+<p align="center"><img src="docs/images/boards/hero.png" alt="OwnLedger on a laptop and a phone: a laptop invoice with the lines its details were read from, and a receipt photo being straightened on the phone" width="100%"></p>
 
-> **Status:** `1.0.0` is prepared on `develop` and waits for the release; the repository stays private until then. What
-> works is in [docs/status.md](docs/status.md); the scope is in [docs/plan.md](docs/plan.md).
+> **Status:** `v1.0.0` is released. What works is in [docs/status.md](docs/status.md); the scope is in
+> [docs/plan.md](docs/plan.md).
 
 ## Features
 
@@ -88,17 +86,23 @@ Code, documentation and commits are in English.
 
 ## Screenshots
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/document-dark.png"><img src="docs/images/screenshots/document-light.png" alt="OwnLedger: a laptop invoice with its read lines marked on the scan and the details read from it, each with its confidence" width="900"></picture></p>
+<p align="center"><img src="docs/images/hero.gif" alt="A tour of OwnLedger: a laptop invoice with the lines its details were read from, the cost of a car over time, the warranty calendar, the items and the overview" width="100%"></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/item-dark.png"><img src="docs/images/screenshots/item-light.png" alt="OwnLedger: a car's cost of owning per month and per year, what it has cost and its value over time" width="440"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/warranties-dark.png"><img src="docs/images/screenshots/warranties-light.png" alt="OwnLedger: the warranty calendar with the car inspection due this month" width="440"></picture></p>
+<p align="center"><img src="docs/images/boards/item.png" alt="A car's cost of owning per month and per year, what it has cost and its value over time" width="100%"></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/items-dark.png"><img src="docs/images/screenshots/items-light.png" alt="OwnLedger: the items table with price, value today, cost per month and the last twelve months" width="440"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/inbox-dark.png"><img src="docs/images/screenshots/inbox-light.png" alt="OwnLedger: the inbox with the upload area and the documents waiting for review" width="440"></picture></p>
+<p align="center"><img src="docs/images/boards/overview.png" alt="The overview: value of the items, active warranties, what ends within 30 days and the yearly cost of owning" width="100%"></p>
 
-On a phone, a receipt photo is straightened before it is sent:
+<p align="center"><img src="docs/images/boards/warranties.png" alt="The warranty calendar with the car inspection due this month" width="100%"></p>
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/capture-dark.png"><img src="docs/images/screenshots/capture-light.png" alt="OwnLedger on a phone: a receipt photo with its four corners found, ready to be straightened" width="280"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshots/item-phone-dark.png"><img src="docs/images/screenshots/item-phone-light.png" alt="OwnLedger on a phone: the car's costs" width="280"></picture></p>
+<p align="center"><img src="docs/images/boards/items.png" alt="The items table with price, value today, cost per month and the last twelve months" width="100%"></p>
 
-Every view in both themes is in [docs/images/screenshots](docs/images/screenshots); all data in them is made up.
+<p align="center"><img src="docs/images/boards/inbox.png" alt="The inbox with the upload area and the documents waiting for review" width="100%"></p>
+
+<p align="center"><img src="docs/images/boards/phones.png" alt="OwnLedger on three phones: a receipt photo being straightened, the overview and the car's costs" width="100%"></p>
+
+All data in the images is made up. The boards come from an instance seeded by `scripts/demo-seed.mjs`
+(`pnpm readme:shots`, then `pnpm readme:boards`); every view in both themes is in
+[docs/images/screenshots](docs/images/screenshots).
 
 ## Quick start
 
@@ -217,7 +221,7 @@ Contributions are welcome: read [.github/CONTRIBUTING.md](.github/CONTRIBUTING.m
 
 ---
 
-<p align="center"><a href="https://damreboot.pl"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/company-dark.svg"><img src="docs/images/damreboot/company-light.svg" alt="damreboot.pl: company website" height="36"></picture></a><a href="https://www.linkedin.com/in/damian-tchorzewski-3b2388275/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/linkedin-dark.svg"><img src="docs/images/damreboot/linkedin-light.svg" alt="LinkedIn: let's connect" height="36"></picture></a><a href="mailto:damianchabracki@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/email-dark.svg"><img src="docs/images/damreboot/email-light.svg" alt="E-mail: write to me" height="36"></picture></a></p>
+<p align="center"><a href="https://damreboot.pl"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/company-dark.svg"><img src="docs/images/damreboot/company-light.svg" alt="damreboot.pl: company website" height="36"></picture></a><a href="https://www.linkedin.com/in/damian-tchorzewski-3b2388275/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/linkedin-dark.svg"><img src="docs/images/damreboot/linkedin-light.svg" alt="LinkedIn: let's connect" height="36"></picture></a><a href="mailto:damianchabracki@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/email-dark.svg"><img src="docs/images/damreboot/email-light.svg" alt="E-mail: write to me" height="36"></picture></a><a href="https://github.com/DamTchorzewski/self-hosted-receipt-vault/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/release-dark.svg"><img src="docs/images/damreboot/release-light.svg" alt="MIT licence and the latest release" height="36"></picture></a></p>
 
 <p align="center">
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/damreboot/engineered-dark.svg"><img src="docs/images/damreboot/engineered-light.svg" alt="" height="33" align="middle"></picture> Engineered by <b>Damian Chabracki</b> (DamReboot IT)
