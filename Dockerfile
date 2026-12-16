@@ -3,7 +3,7 @@
 # (linux/amd64 + linux/arm64). Standard: reops/standards/java.md (Docker).
 
 # 1. The web app (Vue): static files that the API serves.
-FROM node:22.24.0-trixie-slim AS web
+FROM node:26.14.0-trixie-slim AS web
 WORKDIR /src
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
