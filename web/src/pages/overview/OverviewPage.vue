@@ -1,21 +1,27 @@
 <script setup lang="ts">
 /**
  * The overview: four figures of the current space and what to do next. The value and yearly cost come from the
- * items, the warranty figures from the coverage periods. Until there is data they say so plainly. Below them, what
- * ends next as a countdown, and the latest documents, or how to add the first one.
+ * items, the warranty figures from the coverage periods. Until there is data they say so plainly. Below them, as in
+ * the concept: the last receipt read beside the cost of the item that costs the most a year, then the items as a
+ * table beside what ends next as a countdown, then the latest documents, or how to add the first one.
  */
 import { CalendarClock, Coins, ScanLine, ShieldCheck, TrendingUp } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { useMe } from "@/api/account";
 import { useDocuments } from "@/api/documents";
-import { useItemTotals } from "@/api/items";
+import { useItems, useItemTotals } from "@/api/items";
+import Sparkline from "@/components/charts/Sparkline.vue";
+import CostSpotlight from "@/components/overview/CostSpotlight.vue";
+import LatestReading from "@/components/overview/LatestReading.vue";
 import { useCoverageSummary } from "@/api/warranties";
 import DocumentCard from "@/components/documents/DocumentCard.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import KpiCard from "@/components/KpiCard.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import CoverageRow from "@/components/warranties/CoverageRow.vue";
+import { formatIsoDate } from "@/lib/extraction";
+import { ITEM_CATEGORY_LABELS, money as itemMoney } from "@/lib/items";
 import { useCurrentSpace } from "@/lib/space";
 
 const me = useMe();
@@ -48,6 +54,24 @@ const recent = useDocuments(
   4,
 );
 const latest = computed(() => recent.data.value?.pages[0]?.items ?? []);
+/** The newest document that has been read, for the "last receipt read" panel. */
+const lastRead = computed(() => latest.value.find((d) => d.status === "READY") ?? latest.value[0]);
+const items = useItems(
+  computed(() => space.value?.id),
+  ref({}),
+);
+const owning = computed(() =>
+  (items.data.value?.items ?? [])
+    .filter((item) => !item.disposedOn)
+    .sort((a, b) => b.perYear - a.perYear),
+);
+const topItem = computed(() => owning.value[0]);
+function spent(values: number[], currency: string): string {
+  const total = values.reduce((sum, v) => sum + v, 0);
+  return total === 0
+    ? "Nothing spent in the last 12 months"
+    : `${itemMoney(total, currency)} spent in the last 12 months`;
+}
 </script>
 
 <template>
@@ -95,21 +119,91 @@ const latest = computed(() => recent.data.value?.pages[0]?.items ?? []);
       :icon="Coins"
     />
   </section>
-  <section v-if="next.length" class="mt-10" aria-labelledby="next-title">
-    <div class="mb-3 flex items-baseline justify-between gap-3">
-      <h2 id="next-title" class="text-lg font-bold">Ending next</h2>
-      <RouterLink
-        to="/warranties"
-        class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >All warranties</RouterLink
-      >
-    </div>
-    <ul class="divide-y divide-border rounded-panel border border-border bg-surface">
-      <li v-for="coverage in next" :key="coverage.id" class="p-4">
-        <CoverageRow :coverage="coverage" show-item />
-      </li>
-    </ul>
-  </section>
+  <div v-if="space && (lastRead || topItem)" class="mt-8 grid gap-6 xl:grid-cols-2">
+    <LatestReading v-if="lastRead" :space-id="space.id" :document="lastRead" />
+    <CostSpotlight v-if="topItem" :space-id="space.id" :item="topItem" />
+  </div>
+  <div
+    v-if="owning.length || next.length"
+    class="mt-8 grid gap-6"
+    :class="owning.length && next.length ? 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]' : ''"
+  >
+    <section
+      v-if="owning.length"
+      class="min-w-0 rounded-panel border border-border bg-surface"
+      aria-labelledby="items-title"
+    >
+      <div class="flex items-baseline justify-between gap-3 border-b border-border px-5 py-4">
+        <h2 id="items-title" class="text-lg font-bold">Your items</h2>
+        <RouterLink
+          to="/items"
+          class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >All items</RouterLink
+        >
+      </div>
+      <table class="w-full text-left text-sm">
+        <thead class="text-muted">
+          <tr class="border-b border-border">
+            <th scope="col" class="px-5 py-2.5 font-medium">Item</th>
+            <th scope="col" class="hidden px-3 py-2.5 font-medium md:table-cell">Bought</th>
+            <th scope="col" class="hidden px-3 py-2.5 font-medium lg:table-cell">Kind</th>
+            <th scope="col" class="px-3 py-2.5 text-right font-medium">Price</th>
+            <th scope="col" class="hidden px-3 py-2.5 text-right font-medium sm:table-cell">
+              A year
+            </th>
+            <th scope="col" class="hidden px-5 py-2.5 font-medium xl:table-cell">
+              <span class="sr-only">Last 12 months</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <tr v-for="item in owning.slice(0, 6)" :key="item.id">
+            <th scope="row" class="w-[34%] min-w-[8rem] px-5 py-3 font-semibold">
+              <RouterLink
+                :to="`/items/${item.id}`"
+                class="line-clamp-2 underline-offset-4 hover:underline"
+                >{{ item.name }}</RouterLink
+              >
+            </th>
+            <td class="hidden px-3 py-3 whitespace-nowrap md:table-cell">
+              {{ formatIsoDate(item.purchasedOn) }}
+            </td>
+            <td class="hidden px-3 py-3 lg:table-cell">
+              {{ ITEM_CATEGORY_LABELS[item.category] }}
+            </td>
+            <td class="px-3 py-3 text-right whitespace-nowrap tabular-nums">
+              {{ itemMoney(item.price, item.currency) }}
+            </td>
+            <td class="hidden px-3 py-3 text-right whitespace-nowrap tabular-nums sm:table-cell">
+              {{ itemMoney(item.perYear, item.currency, true) }}
+            </td>
+            <td class="hidden w-28 px-5 py-3 xl:table-cell">
+              <Sparkline :values="item.lastYear" :label="spent(item.lastYear, item.currency)" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section v-if="next.length" class="min-w-0" aria-labelledby="next-title">
+      <div class="mb-3 flex items-baseline justify-between gap-3">
+        <h2 id="next-title" class="text-lg font-bold">Ending next</h2>
+        <RouterLink
+          to="/warranties"
+          class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+          >All warranties</RouterLink
+        >
+      </div>
+      <ul class="grid gap-3">
+        <li
+          v-for="coverage in next"
+          :key="coverage.id"
+          class="rounded-panel border border-border bg-surface p-4"
+        >
+          <CoverageRow :coverage="coverage" show-item />
+        </li>
+      </ul>
+    </section>
+  </div>
   <section v-if="latest.length && space" class="mt-10" aria-labelledby="latest-title">
     <div class="mb-3 flex items-baseline justify-between gap-3">
       <h2 id="latest-title" class="text-lg font-bold">Added lately</h2>

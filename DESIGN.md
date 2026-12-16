@@ -23,6 +23,15 @@ review, items, warranties, TCO, notifications, spaces, settings, sign-in, mobile
   language, PL and EN.
 - "Confidence 99.4 %" without meaning: confidence is per field, shown as High / Check / Low with the reason on hover.
 
+## Overview layout (built 2026-12-16)
+
+- KPI row first; then two panels side by side from `xl`: **Last receipt read** (the newest ready document as a scan
+  with corner marks, its fields as tiles and the lowest confidence as a badge) and **Cost of owning** (the item with
+  the highest yearly cost, as the waterfall and the value curve).
+- Then **Your items** (six rows with price, cost a year and a sparkline; columns drop away on narrow screens) beside
+  **Ending next** (countdown cards), and **Added lately** at the bottom.
+- On a phone everything stacks in the same order; the item table keeps only name and price.
+
 ## Palette: "Titanium Bronze"
 
 Unique to OwnLedger: warm charcoal with bronze-amber, cool steel for neutral data. Tokens as CSS custom properties in
