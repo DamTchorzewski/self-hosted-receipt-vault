@@ -1,0 +1,24 @@
+GREENWAY GARDEN CENTRE
+45 Mill Road, Leeds LS1 4AB
+VAT Reg No: GB 284 6612 09
+Receipt #: 20418
+Date: 12/05/2026  10:41
+Compost 50L           2 @ 6.99     13.98
+Hose reel                          24.50
+Secateurs                          18.00
+SUBTOTAL                           56.48
+VAT included                        9.41
+TOTAL                    £56.48
+CARD                               56.48
+=== expected
+vendor: GREENWAY GARDEN CENTRE
+taxId: GB284661209
+number: 20418
+date: 2026-05-12
+total: 56.48
+currency: GBP
+vat: 9.41
+warrantyMonths: -
+product: Hose reel
+serialNumber: -
+lines: 3

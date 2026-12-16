@@ -1,0 +1,4072 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAPI definition",
+    "version": "v0"
+  },
+  "tags": [
+    {
+      "name": "Exports",
+      "description": "A PDF summary and a ZIP with the receipts of one or more items"
+    },
+    {
+      "name": "Notifications",
+      "description": "Where, when and what to be reminded of, and what was sent"
+    },
+    {
+      "name": "Spaces",
+      "description": "Spaces, their members and invitations"
+    },
+    {
+      "name": "Items",
+      "description": "Things the space owns, what they cost and what they are worth"
+    },
+    {
+      "name": "Sign-in",
+      "description": "Accounts, sessions and single sign-on"
+    },
+    {
+      "name": "Warranties",
+      "description": "Warranties, statutory warranty, insurance, inspections and service dates"
+    },
+    {
+      "name": "System",
+      "description": "What the instance is and can do"
+    },
+    {
+      "name": "Documents",
+      "description": "Receipts, invoices and other files of a space, their text and tags"
+    },
+    {
+      "name": "Search",
+      "description": "Documents found by what they are about, with time words understood"
+    },
+    {
+      "name": "Extraction",
+      "description": "Details read from documents: shop, date, total, lines, warranty"
+    },
+    {
+      "name": "Account",
+      "description": "The signed-in user, their spaces and API tokens"
+    }
+  ],
+  "paths": {
+    "/api/spaces/{spaceId}/items/{itemId}": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "An item with its expenses, costs, value over time and documents",
+        "operationId": "getItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "put": {
+        "tags": ["Items"],
+        "summary": "Change an item",
+        "operationId": "changeItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      },
+      "delete": {
+        "tags": ["Items"],
+        "summary": "Delete an item and its expenses; linked documents stay",
+        "operationId": "deleteItem",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/items/{itemId}/expenses/{expenseId}": {
+      "put": {
+        "tags": ["Items"],
+        "summary": "Change an expense of an item",
+        "operationId": "changeExpense",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      },
+      "delete": {
+        "tags": ["Items"],
+        "summary": "Delete an expense of an item",
+        "operationId": "deleteExpense",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "expenseId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}/extraction": {
+      "get": {
+        "tags": ["Extraction"],
+        "summary": "The details read from a document, each with its confidence, source and reason",
+        "description": "404 `extraction-not-found` while the document is still being read.",
+        "operationId": "getExtraction",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "put": {
+        "tags": ["Extraction"],
+        "summary": "Confirm or correct the details; changed values are kept as examples for the next documents",
+        "operationId": "confirmExtraction",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmationInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractionView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/coverages/{coverageId}": {
+      "get": {
+        "tags": ["Warranties"],
+        "summary": "A warranty or date",
+        "operationId": "getCoverage",
+        "parameters": [
+          {
+            "name": "coverageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "put": {
+        "tags": ["Warranties"],
+        "summary": "Change a warranty or date",
+        "operationId": "changeCoverage",
+        "parameters": [
+          {
+            "name": "coverageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverageInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      },
+      "delete": {
+        "tags": ["Warranties"],
+        "summary": "Delete a warranty or date",
+        "operationId": "deleteCoverage",
+        "parameters": [
+          {
+            "name": "coverageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/me/password": {
+      "put": {
+        "tags": ["Account"],
+        "summary": "Change the password (an account without one sets its first)",
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/me/notifications/settings": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Your reminder settings (defaults until saved)",
+        "operationId": "getNotificationSettings",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Notifications"],
+        "summary": "Save your reminder settings",
+        "operationId": "saveNotificationSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/spaces": {
+      "post": {
+        "tags": ["Spaces"],
+        "summary": "Create a space; the caller becomes its owner",
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpaceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/spaces/{spaceId}/items": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "The space's items, newest purchase first, with value and cost of owning",
+        "description": "`document` lists the items a document is linked to, as their purchase or an expense.",
+        "operationId": "listItems",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "maxLength": 200,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["VEHICLE", "ELECTRONICS", "APPLIANCE", "TOOL", "FURNITURE", "SPORT", "OTHER"]
+            }
+          },
+          {
+            "name": "document",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemList"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "post": {
+        "tags": ["Items"],
+        "summary": "Add an item; the currency defaults to the space's",
+        "operationId": "createItem",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/items/{itemId}/expenses": {
+      "post": {
+        "tags": ["Items"],
+        "summary": "Add an expense to an item, in the item's currency",
+        "operationId": "addExpense",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/invitations": {
+      "get": {
+        "tags": ["Spaces"],
+        "summary": "Invitations not yet used or expired",
+        "operationId": "invitations",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvitationView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "OWNER"
+      },
+      "post": {
+        "tags": ["Spaces"],
+        "summary": "Create an invitation link for one person (7 days unless told otherwise)",
+        "operationId": "invite",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewInvitation"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "OWNER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "Documents of the space, newest first, or the best matches of a full-text query",
+        "operationId": "listDocuments",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "maxLength": 200,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"]
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["RECEIPT", "INVOICE", "WARRANTY", "MANUAL", "OTHER"]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["PROCESSING", "READY", "FAILED"]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0,
+              "minimum": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 24,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPage"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "post": {
+        "tags": ["Documents"],
+        "summary": "Upload a file (PDF, JPEG, PNG, TIFF, WebP); its text is read in the background",
+        "description": "409 `document-exists` with `documentId` when the same file is in the space already.",
+        "operationId": "uploadDocument",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}/read": {
+      "post": {
+        "tags": ["Documents"],
+        "summary": "Read the file again (text, OCR, thumbnail)",
+        "operationId": "readDocumentAgain",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}/extraction/read": {
+      "post": {
+        "tags": ["Extraction"],
+        "summary": "Read the details again in the background; replaces confirmed ones",
+        "operationId": "readExtractionAgain",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted"
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/coverages": {
+      "get": {
+        "tags": ["Warranties"],
+        "summary": "The space's warranties and dates, the soonest to end first",
+        "description": "`from` and `to` keep the periods that overlap those days (a calendar month).",
+        "operationId": "listCoverages",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "enum": ["UPCOMING", "ACTIVE", "ENDING", "EXPIRED"]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": ["string", "null"],
+              "format": "date"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageList"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "post": {
+        "tags": ["Warranties"],
+        "summary": "Add a warranty or a date",
+        "operationId": "createCoverage",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoverageInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/spaces/{spaceId}/coverages/{coverageId}/done": {
+      "post": {
+        "tags": ["Warranties"],
+        "summary": "An inspection or service was done: move it to its next period",
+        "operationId": "markCoverageDone",
+        "parameters": [
+          {
+            "name": "coverageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoverageView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/me/tokens": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "The user's API tokens (without their secrets)",
+        "operationId": "tokens",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TokenView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Account"],
+        "summary": "Create an API token; its secret is shown only in this answer",
+        "operationId": "createToken",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewToken"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/notifications/channels": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Where your reminders go",
+        "operationId": "listChannels",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ChannelView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Add a channel: an Apprise URL such as mailto://, tgram://, discord://, ntfys:// or json://",
+        "operationId": "addChannel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/notifications/channels/{channelId}/test": {
+      "post": {
+        "tags": ["Notifications"],
+        "summary": "Send a test message to a channel",
+        "operationId": "testChannel",
+        "parameters": [
+          {
+            "name": "channelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResult"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/{token}/accept": {
+      "post": {
+        "tags": ["Spaces"],
+        "summary": "Join the invitation's space as the signed-in user",
+        "operationId": "accept",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpaceView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/signup": {
+      "post": {
+        "tags": ["Sign-in"],
+        "summary": "Create an account (the first one, with an invitation, or when sign-up is open) and sign in",
+        "operationId": "signup",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Sign-in"],
+        "summary": "End the session",
+        "operationId": "logout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Sign-in"],
+        "summary": "Sign in with an e-mail and password; starts a session (cookie)",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/spaces/{spaceId}": {
+      "get": {
+        "tags": ["Spaces"],
+        "summary": "A space and the caller's role in it",
+        "operationId": "get",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpaceView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "delete": {
+        "tags": ["Spaces"],
+        "summary": "Delete a space with everything in it",
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "OWNER"
+      },
+      "patch": {
+        "tags": ["Spaces"],
+        "summary": "Rename a space or change its currency",
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpaceChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpaceView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "OWNER"
+      }
+    },
+    "/api/spaces/{spaceId}/members/{userId}": {
+      "delete": {
+        "tags": ["Spaces"],
+        "summary": "Remove a member from a space",
+        "operationId": "removeMember",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "OWNER"
+      },
+      "patch": {
+        "tags": ["Spaces"],
+        "summary": "Change a member's role",
+        "operationId": "changeRole",
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberView"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "OWNER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "A document with the text read from it",
+        "operationId": "getDocument",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      },
+      "delete": {
+        "tags": ["Documents"],
+        "summary": "Delete a document and its files",
+        "operationId": "deleteDocument",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "EDITOR"
+      },
+      "patch": {
+        "tags": ["Documents"],
+        "summary": "Change the title, kind or tags",
+        "operationId": "changeDocument",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentDetail"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "EDITOR"
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": ["Account"],
+        "summary": "The signed-in user and their spaces",
+        "operationId": "me",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Account"],
+        "summary": "Change the display name",
+        "operationId": "rename",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/system/info": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Name, version and optional parts (OCR, local AI) of the running instance",
+        "operationId": "info",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemInfo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/spaces/{spaceId}/search/semantic": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Documents by meaning, e.g. \"the drill I bought last spring\" (needs the local model)",
+        "operationId": "searchByMeaning",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 300,
+              "minLength": 0
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Results"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/members": {
+      "get": {
+        "tags": ["Spaces"],
+        "summary": "The members of a space",
+        "operationId": "members",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MemberView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/items/totals": {
+      "get": {
+        "tags": ["Items"],
+        "summary": "What the items still owned are worth and cost a year, in the space's currency",
+        "operationId": "itemTotals",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Totals"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/extractions/to-review": {
+      "get": {
+        "tags": ["Extraction"],
+        "summary": "Documents whose details wait for a member, newest first",
+        "operationId": "extractionsToReview",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueue"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/exports/items.zip": {
+      "get": {
+        "tags": ["Exports"],
+        "summary": "A ZIP with the summary PDF and every document of the items, for a claim or a sale",
+        "operationId": "exportItemsZip",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "CLAIM",
+              "enum": ["CLAIM", "SALE"]
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/exports/items.pdf": {
+      "get": {
+        "tags": ["Exports"],
+        "summary": "The summary PDF of the items alone, for a claim or a sale",
+        "operationId": "exportItemsPdf",
+        "parameters": [
+          {
+            "name": "item",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "CLAIM",
+              "enum": ["CLAIM", "SALE"]
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}/thumbnail": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "A JPEG preview of the first page or the photo",
+        "operationId": "documentThumbnail",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/{documentId}/file": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "The original file; `download=true` asks the browser to save it",
+        "operationId": "documentFile",
+        "parameters": [
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "download",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/documents/tags": {
+      "get": {
+        "tags": ["Documents"],
+        "summary": "The tags used in the space, most used first",
+        "operationId": "documentTags",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TagCount"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/coverages/summary": {
+      "get": {
+        "tags": ["Warranties"],
+        "summary": "How many are running and ending soon, and the next to end",
+        "operationId": "coverageSummary",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/me/notifications/deliveries": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "The reminders sent to you or tried, the latest first",
+        "operationId": "listDeliveries",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeliveryView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/{token}": {
+      "get": {
+        "tags": ["Spaces"],
+        "summary": "What an invitation link is for; public, the link's secret is the permission",
+        "operationId": "preview",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationPreview"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/options": {
+      "get": {
+        "tags": ["Sign-in"],
+        "summary": "How one can sign in and sign up here; public",
+        "operationId": "options",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthOptions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/spaces/{spaceId}/membership": {
+      "delete": {
+        "tags": ["Spaces"],
+        "summary": "Leave a space",
+        "operationId": "leave",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "VIEWER"
+      }
+    },
+    "/api/spaces/{spaceId}/invitations/{invitationId}": {
+      "delete": {
+        "tags": ["Spaces"],
+        "summary": "Withdraw an invitation",
+        "operationId": "withdraw",
+        "parameters": [
+          {
+            "name": "invitationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "x-space-role": "OWNER"
+      }
+    },
+    "/api/me/tokens/{tokenId}": {
+      "delete": {
+        "tags": ["Account"],
+        "summary": "Revoke an API token",
+        "operationId": "revokeToken",
+        "parameters": [
+          {
+            "name": "tokenId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/me/notifications/channels/{channelId}": {
+      "delete": {
+        "tags": ["Notifications"],
+        "summary": "Remove a channel; its past deliveries stay in the log",
+        "operationId": "deleteChannel",
+        "parameters": [
+          {
+            "name": "channelId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ItemInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "category": {
+            "type": "string",
+            "enum": ["VEHICLE", "ELECTRONICS", "APPLIANCE", "TOOL", "FURNITURE", "SPORT", "OTHER"]
+          },
+          "purchasedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "price": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "[A-Z]{3}"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serialNumber": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          },
+          "depreciation": {
+            "type": "string",
+            "enum": ["NONE", "STRAIGHT_LINE", "DECLINING_BALANCE"]
+          },
+          "lifeMonths": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 1
+          },
+          "ratePercent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "residual": {
+            "type": "number",
+            "minimum": 0
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "salePrice": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": ["category", "depreciation", "name", "price", "purchasedOn"]
+      },
+      "CategoryShare": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": ["UPGRADE", "SERVICE", "PARTS", "INSURANCE", "ENERGY", "OTHER"]
+          },
+          "amount": {
+            "type": "number"
+          }
+        },
+        "required": ["amount", "category"]
+      },
+      "Costs": {
+        "type": "object",
+        "properties": {
+          "purchase": {
+            "type": "number"
+          },
+          "upgrades": {
+            "type": "number"
+          },
+          "care": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          },
+          "costOfOwning": {
+            "type": "number"
+          },
+          "months": {
+            "type": "number"
+          },
+          "perMonth": {
+            "type": "number"
+          },
+          "perYear": {
+            "type": "number"
+          },
+          "byCategory": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryShare"
+            }
+          },
+          "curve": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValuePoint"
+            }
+          },
+          "lastYear": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthSpent"
+            }
+          }
+        },
+        "required": [
+          "byCategory",
+          "care",
+          "costOfOwning",
+          "curve",
+          "lastYear",
+          "months",
+          "paid",
+          "perMonth",
+          "perYear",
+          "purchase",
+          "upgrades",
+          "value"
+        ]
+      },
+      "DocumentLink": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "title"]
+      },
+      "ExpenseView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["UPGRADE", "SERVICE", "PARTS", "INSURANCE", "ENERGY", "OTHER"]
+          },
+          "amount": {
+            "type": "number"
+          },
+          "description": {
+            "type": "string"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentLink"
+          }
+        },
+        "required": ["amount", "category", "description", "id", "spentOn"]
+      },
+      "ItemDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["VEHICLE", "ELECTRONICS", "APPLIANCE", "TOOL", "FURNITURE", "SPORT", "OTHER"]
+          },
+          "purchasedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "price": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "document": {
+            "$ref": "#/components/schemas/DocumentLink"
+          },
+          "serialNumber": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "depreciation": {
+            "type": "string",
+            "enum": ["NONE", "STRAIGHT_LINE", "DECLINING_BALANCE"]
+          },
+          "lifeMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ratePercent": {
+            "type": "number"
+          },
+          "residual": {
+            "type": "number"
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "salePrice": {
+            "type": "number"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/Costs"
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseView"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "costs",
+          "currency",
+          "depreciation",
+          "expenses",
+          "id",
+          "name",
+          "price",
+          "purchasedOn",
+          "residual"
+        ]
+      },
+      "MonthSpent": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "spent": {
+            "type": "number"
+          }
+        },
+        "required": ["month", "spent"]
+      },
+      "ValuePoint": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": ["on", "value"]
+      },
+      "ExpenseInput": {
+        "type": "object",
+        "properties": {
+          "spentOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["UPGRADE", "SERVICE", "PARTS", "INSURANCE", "ENERGY", "OTHER"]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": ["amount", "category", "description", "spentOn"]
+      },
+      "ConfirmationInput": {
+        "type": "object",
+        "properties": {
+          "vendor": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "taxId": {
+            "type": "string",
+            "maxLength": 40,
+            "minLength": 0
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          },
+          "date": {
+            "type": "string",
+            "pattern": "\\d{4}-\\d{2}-\\d{2}"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "-?\\d{1,10}(\\.\\d{1,2})?"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "[A-Z]{3}"
+          },
+          "vat": {
+            "type": "string",
+            "pattern": "-?\\d{1,10}(\\.\\d{1,2})?"
+          },
+          "warrantyMonths": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 600,
+            "minimum": 1
+          },
+          "product": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "serialNumber": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 0
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineInput"
+            },
+            "maxItems": 200,
+            "minItems": 0
+          }
+        },
+        "required": ["lines"]
+      },
+      "LineInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "\\d{1,7}(\\.\\d{1,3})?"
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "-?\\d{1,10}(\\.\\d{1,2})?"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "-?\\d{1,10}(\\.\\d{1,2})?"
+          }
+        },
+        "required": ["name"]
+      },
+      "ExtractionView": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["TO_REVIEW", "CONFIRMED", "FAILED"]
+          },
+          "fields": {
+            "$ref": "#/components/schemas/Fields"
+          },
+          "lowest": {
+            "type": "string",
+            "enum": ["HIGH", "CHECK", "LOW"]
+          },
+          "method": {
+            "type": "string",
+            "enum": ["RULES", "RULES_AND_AI"]
+          },
+          "model": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "extractedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "confirmedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["documentId", "extractedAt", "fields", "lowest", "method", "status"]
+      },
+      "Fields": {
+        "type": "object",
+        "properties": {
+          "vendor": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "taxId": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "number": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "date": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "vat": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "warrantyMonths": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "product": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "serialNumber": {
+            "$ref": "#/components/schemas/Finding"
+          },
+          "lines": {
+            "$ref": "#/components/schemas/Lines"
+          }
+        },
+        "required": ["lines"]
+      },
+      "Finding": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["HIGH", "CHECK", "LOW"]
+          },
+          "source": {
+            "type": "string",
+            "enum": ["RULES", "AI", "MEMORY", "USER"]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": ["confidence", "reason", "source", "value"]
+      },
+      "Line": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "unitPrice": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": ["name"]
+      },
+      "Lines": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            }
+          },
+          "confidence": {
+            "type": "string",
+            "enum": ["HIGH", "CHECK", "LOW"]
+          },
+          "source": {
+            "type": "string",
+            "enum": ["RULES", "AI", "MEMORY", "USER"]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": ["confidence", "items", "reason", "source"]
+      },
+      "CoverageInput": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "repeatMonths": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 120,
+            "minimum": 1
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 0
+          }
+        },
+        "required": ["endsOn", "kind", "startsOn", "title"]
+      },
+      "CoverageView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+          },
+          "title": {
+            "type": "string"
+          },
+          "item": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "document": {
+            "$ref": "#/components/schemas/Link"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "repeatMonths": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "fromReceipt": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["UPCOMING", "ACTIVE", "ENDING", "EXPIRED"]
+          },
+          "daysLeft": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "progress": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": [
+          "daysLeft",
+          "endsOn",
+          "fromReceipt",
+          "id",
+          "kind",
+          "progress",
+          "startsOn",
+          "state",
+          "title"
+        ]
+      },
+      "Link": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "name"]
+      },
+      "PasswordChange": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 10
+          }
+        },
+        "required": ["password"]
+      },
+      "SettingsInput": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "zone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 0
+          },
+          "remindAt": {
+            "type": "string",
+            "pattern": "\\d{2}:\\d{2}"
+          },
+          "daysBefore": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32",
+              "maximum": 365,
+              "minimum": 0
+            },
+            "maxItems": 6,
+            "minItems": 0
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+            },
+            "uniqueItems": true
+          },
+          "quietFrom": {
+            "type": "string",
+            "pattern": "\\d{2}:\\d{2}"
+          },
+          "quietTo": {
+            "type": "string",
+            "pattern": "\\d{2}:\\d{2}"
+          }
+        },
+        "required": ["daysBefore", "enabled", "kinds", "remindAt", "zone"]
+      },
+      "SettingsView": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "remindAt": {
+            "type": "string"
+          },
+          "daysBefore": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"]
+            },
+            "uniqueItems": true
+          },
+          "quietFrom": {
+            "type": "string"
+          },
+          "quietTo": {
+            "type": "string"
+          },
+          "sending": {
+            "type": "boolean"
+          }
+        },
+        "required": ["daysBefore", "enabled", "kinds", "remindAt", "sending", "zone"]
+      },
+      "SpaceRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "[A-Z]{3}"
+          }
+        },
+        "required": ["currency", "name"]
+      },
+      "SpaceView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["VIEWER", "EDITOR", "OWNER"]
+          }
+        },
+        "required": ["currency", "id", "name", "role"]
+      },
+      "InvitationRequest": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["VIEWER", "EDITOR", "OWNER"]
+          },
+          "expiresInDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 30,
+            "minimum": 1
+          }
+        },
+        "required": ["role"]
+      },
+      "InvitationView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["VIEWER", "EDITOR", "OWNER"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["createdAt", "expiresAt", "id", "role"]
+      },
+      "NewInvitation": {
+        "type": "object",
+        "properties": {
+          "invitation": {
+            "$ref": "#/components/schemas/InvitationView"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": ["invitation", "token"]
+      },
+      "DocumentDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["RECEIPT", "INVOICE", "WARRANTY", "MANUAL", "OTHER"]
+          },
+          "originalName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PROCESSING", "READY", "FAILED"]
+          },
+          "pageCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "textSource": {
+            "type": "string",
+            "enum": ["TEXT_LAYER", "OCR", "NONE"]
+          },
+          "hasThumbnail": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content": {
+            "type": "string"
+          },
+          "failure": {
+            "type": "string"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/Layout"
+          }
+        },
+        "required": [
+          "contentType",
+          "hasThumbnail",
+          "id",
+          "kind",
+          "originalName",
+          "sha256",
+          "sizeBytes",
+          "status",
+          "tags",
+          "title",
+          "uploadedAt"
+        ]
+      },
+      "Layout": {
+        "type": "object",
+        "properties": {
+          "width": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScanLine"
+            }
+          }
+        },
+        "required": ["height", "lines", "width"]
+      },
+      "ScanLine": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "x": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "y": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "w": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "h": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["h", "text", "w", "x", "y"]
+      },
+      "TokenRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "expiresInDays": {
+            "type": "integer",
+            "format": "int32",
+            "maximum": 3650,
+            "minimum": 1
+          }
+        },
+        "required": ["name"]
+      },
+      "NewToken": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "$ref": "#/components/schemas/TokenView"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": ["secret", "token"]
+      },
+      "TokenView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["createdAt", "id", "name", "prefix"]
+      },
+      "ChannelInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "pattern": "[a-zA-Z][a-zA-Z0-9+.-]*://.+"
+          }
+        },
+        "required": ["name", "url"]
+      },
+      "ChannelView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scheme": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["createdAt", "id", "name", "scheme"]
+      },
+      "TestResult": {
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": ["sent"]
+      },
+      "SignupRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 320,
+            "minLength": 0
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 10
+          },
+          "invitation": {
+            "type": "string"
+          }
+        },
+        "required": ["displayName", "email", "password"]
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "instanceAdmin": {
+            "type": "boolean"
+          },
+          "hasPassword": {
+            "type": "boolean"
+          },
+          "spaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SpaceView"
+            }
+          }
+        },
+        "required": ["displayName", "email", "hasPassword", "id", "instanceAdmin", "spaces"]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 320,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 0
+          }
+        },
+        "required": ["email", "password"]
+      },
+      "SpaceChange": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "[A-Z]{3}"
+          }
+        }
+      },
+      "RoleChange": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["VIEWER", "EDITOR", "OWNER"]
+          }
+        },
+        "required": ["role"]
+      },
+      "MemberView": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["VIEWER", "EDITOR", "OWNER"]
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["displayName", "email", "joinedAt", "role", "userId"]
+      },
+      "DocumentChange": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["RECEIPT", "INVOICE", "WARRANTY", "MANUAL", "OTHER"]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            "maxItems": 20,
+            "minItems": 0
+          }
+        }
+      },
+      "ProfileChange": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 0
+          }
+        },
+        "required": ["displayName"]
+      },
+      "CapabilityStatus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["ON", "OFF", "PROBLEM"]
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": ["detail", "id", "label", "state"]
+      },
+      "SystemInfo": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CapabilityStatus"
+            }
+          }
+        },
+        "required": ["capabilities", "name", "version"]
+      },
+      "Hit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "datedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "score": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": ["id", "score", "title"]
+      },
+      "Results": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "when": {
+            "$ref": "#/components/schemas/When"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Hit"
+            }
+          },
+          "waiting": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": ["available", "results", "waiting"]
+      },
+      "When": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": ["from", "label", "to"]
+      },
+      "ItemList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["items", "total"]
+      },
+      "ItemSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": ["VEHICLE", "ELECTRONICS", "APPLIANCE", "TOOL", "FURNITURE", "SPORT", "OTHER"]
+          },
+          "purchasedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "price": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "paid": {
+            "type": "number"
+          },
+          "value": {
+            "type": "number"
+          },
+          "perMonth": {
+            "type": "number"
+          },
+          "perYear": {
+            "type": "number"
+          },
+          "disposedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastYear": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "category",
+          "currency",
+          "id",
+          "lastYear",
+          "name",
+          "paid",
+          "perMonth",
+          "perYear",
+          "price",
+          "purchasedOn",
+          "value"
+        ]
+      },
+      "Totals": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "value": {
+            "type": "number"
+          },
+          "perYear": {
+            "type": "number"
+          },
+          "inOtherCurrencies": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["currency", "inOtherCurrencies", "items", "perYear", "value"]
+      },
+      "ReviewItem": {
+        "type": "object",
+        "properties": {
+          "documentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "vendor": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "lowest": {
+            "type": "string",
+            "enum": ["HIGH", "CHECK", "LOW"]
+          },
+          "extractedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["documentId", "extractedAt", "lowest", "title"]
+      },
+      "ReviewQueue": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": ["items", "total"]
+      },
+      "DocumentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": ["items", "total"]
+      },
+      "DocumentSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["RECEIPT", "INVOICE", "WARRANTY", "MANUAL", "OTHER"]
+          },
+          "originalName": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["PROCESSING", "READY", "FAILED"]
+          },
+          "pageCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "textSource": {
+            "type": "string",
+            "enum": ["TEXT_LAYER", "OCR", "NONE"]
+          },
+          "hasThumbnail": {
+            "type": "boolean"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uploadedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "snippet": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contentType",
+          "hasThumbnail",
+          "id",
+          "kind",
+          "originalName",
+          "sizeBytes",
+          "status",
+          "tags",
+          "title",
+          "uploadedAt"
+        ]
+      },
+      "TagCount": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": ["count", "name"]
+      },
+      "CoverageList": {
+        "type": "object",
+        "properties": {
+          "coverages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverageView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "required": ["coverages", "total"]
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "endingSoon": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CoverageView"
+            }
+          }
+        },
+        "required": ["active", "endingSoon", "next"]
+      },
+      "DeliveryView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "daysBefore": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["SENT", "FAILED", "GAVE_UP"]
+          },
+          "attempts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": "string"
+          },
+          "sentAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "attempts",
+          "channel",
+          "daysBefore",
+          "dueAt",
+          "endsOn",
+          "id",
+          "status",
+          "title"
+        ]
+      },
+      "InvitationPreview": {
+        "type": "object",
+        "properties": {
+          "spaceName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["VIEWER", "EDITOR", "OWNER"]
+          },
+          "invitedBy": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": ["expiresAt", "invitedBy", "role", "spaceName"]
+      },
+      "AuthOptions": {
+        "type": "object",
+        "properties": {
+          "signup": {
+            "type": "string",
+            "enum": ["FIRST_ACCOUNT", "OPEN", "INVITE"]
+          },
+          "oidc": {
+            "$ref": "#/components/schemas/OidcOption"
+          }
+        },
+        "required": ["signup"]
+      },
+      "OidcOption": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": ["label", "url"]
+      }
+    }
+  }
+}

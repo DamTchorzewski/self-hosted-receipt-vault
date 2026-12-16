@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/*
+ * OwnLedger design tokens: "Titanium Bronze" (DESIGN.md, docs/frontend.md). Warm charcoal and bronze, cool steel
+ * for neutral data. Light is the base; `.dark` on <html> (the system preference until the user picks, applied by
+ * public/theme-init.js) switches every token at once. Contrast is checked in docs/frontend.md: text >= 4.5:1,
+ * controls >= 3:1, in both themes.
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* static: the chart colours are read by script (lib/charts.ts), never by a utility, so keep every token. */
+@theme static {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-bg: oklch(97.1% 0.006 84.6); /* #F7F5F1 */
+  --color-surface: oklch(100% 0 0); /* #FFFFFF */
+  --color-raised: oklch(94.1% 0.01 81.8); /* #EFEBE4 */
+  --color-border: oklch(87.9% 0.017 79.3); /* #DDD6CB */
+  --color-border-strong: oklch(60.5% 0.024 76.4); /* #8A8072 */
+  --color-text: oklch(20.6% 0.011 80.5); /* #1A1712 */
+  --color-muted: oklch(45.7% 0.02 75.9); /* #5E564B */
+  --color-primary: oklch(53.1% 0.117 64.3); /* #9A5B07 */
+  --color-primary-wash: oklch(94.4% 0.026 78.9); /* #F6EBDA */
+  --color-on-primary: oklch(100% 0 0); /* #FFFFFF */
+  --color-steel: oklch(45.6% 0.04 250); /* #46596D */
+  --color-success: oklch(46.9% 0.104 155.3); /* #196B40 */
+  --color-warning: oklch(53.1% 0.117 64.3); /* #9A5B07 */
+  --color-danger: oklch(50.1% 0.178 28.7); /* #B3261E */
+  --color-danger-wash: oklch(94.8% 0.02 25.2); /* #FBE9E7 */
+  /* Chart series: steel, bronze, sage, clay, slate; darker in light so each bar is ≥ 3:1 on white. */
+  --color-series-1: oklch(45.6% 0.04 250); /* #46596D */
+  --color-series-2: oklch(53.1% 0.117 64.3); /* #9A5B07 */
+  --color-series-3: oklch(50.4% 0.064 142.4); /* #4F6E4C */
+  --color-series-4: oklch(53% 0.099 45.8); /* #9A5838 */
+  --color-series-5: oklch(46.5% 0.048 260.7); /* #4A5A75 */
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  .dark {
+    --color-bg: oklch(16.4% 0.004 84.6); /* #0F0E0C */
+    --color-surface: oklch(19.7% 0.007 78.2); /* #171512 */
+    --color-raised: oklch(22.8% 0.009 75.2); /* #1F1C18 */
+    --color-border: oklch(28.7% 0.012 78.1); /* #2E2A24 */
+    --color-border-strong: oklch(52.8% 0.024 79); /* #736A5C */
+    --color-text: oklch(94.5% 0.012 79.8); /* #F1ECE4 */
+    --color-muted: oklch(70.6% 0.021 77.3); /* #A89F92 */
+    --color-primary: oklch(77.5% 0.142 76.3); /* #E9A83A */
+    --color-primary-wash: oklch(25.4% 0.026 76.3); /* #2A2114 */
+    --color-on-primary: oklch(18.9% 0.028 79.8); /* #1A1205 */
+    --color-steel: oklch(70.7% 0.038 249.7); /* #8FA3B8 */
+    --color-success: oklch(75.5% 0.136 156.2); /* #5BC98B */
+    --color-warning: oklch(80.7% 0.137 78.2); /* #F0B44C */
+    --color-danger: oklch(68.4% 0.167 28.7); /* #EF6A5B */
+    --color-danger-wash: oklch(25% 0.042 18); /* #33191A */
+    --color-series-1: oklch(70.7% 0.038 249.7); /* #8FA3B8 */
+    --color-series-2: oklch(77.5% 0.142 76.3); /* #E9A83A */
+    --color-series-3: oklch(74.7% 0.046 142.1); /* #9DB59A */
+    --color-series-4: oklch(69.1% 0.088 48.1); /* #C98B6B */
+    --color-series-5: oklch(59.2% 0.045 258.8); /* #6E7F99 */
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* Amounts, dates and ids line up in columns. */
+  .figures {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* A KPI card's faint 24 px grid, as on a measuring mat. */
+  .grid-texture {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in oklab, var(--color-border) 55%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in oklab, var(--color-border) 55%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 24px 24px;
+    background-position: -1px -1px;
+  }
+
+  /*
+   * The scan frame: four bronze corner brackets, the frame the scanner draws around a detected receipt. The one
+   * ornament of the app; it marks where something is captured or about to be (sign-in, empty states, review).
+   */
+  .scan-frame {
+    --frame-size: 1.25rem;
+    --frame-line: 2px;
+    --frame-color: var(--color-primary);
+    position: relative;
+    background:
+      linear-gradient(var(--frame-color), var(--frame-color)) top left / var(--frame-size)
+        var(--frame-line),
+      linear-gradient(var(--frame-color), var(--frame-color)) top left / var(--frame-line)
+        var(--frame-size),
+      linear-gradient(var(--frame-color), var(--frame-color)) top right / var(--frame-size)
+        var(--frame-line),
+      linear-gradient(var(--frame-color), var(--frame-color)) top right / var(--frame-line)
+        var(--frame-size),
+      linear-gradient(var(--frame-color), var(--frame-color)) bottom left / var(--frame-size)
+        var(--frame-line),
+      linear-gradient(var(--frame-color), var(--frame-color)) bottom left / var(--frame-line)
+        var(--frame-size),
+      linear-gradient(var(--frame-color), var(--frame-color)) bottom right / var(--frame-size)
+        var(--frame-line),
+      linear-gradient(var(--frame-color), var(--frame-color)) bottom right / var(--frame-line)
+        var(--frame-size);
+    background-repeat: no-repeat;
+    padding: 0.75rem;
+  }
+
+  /* While a document is being read the frame is steel: the scanner is still looking. */
+  .scan-frame-reading {
+    --frame-color: var(--color-steel);
+  }
+
+  /* When reading ends the brackets close in once onto the document (DESIGN.md: 150-220 ms, once). */
+  .scan-frame-lock {
+    animation: scan-frame-lock 220ms cubic-bezier(0.2, 0.8, 0.2, 1) 1;
+  }
+}
+
+/* Registered, so the bracket length can be animated. */
+@property --frame-size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1.25rem;
+}
+
+@keyframes scan-frame-lock {
+  from {
+    --frame-size: 2.75rem;
+  }
+}

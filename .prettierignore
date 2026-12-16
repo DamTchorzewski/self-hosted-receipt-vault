@@ -1,0 +1,16 @@
+node_modules
+pnpm-lock.yaml
+build
+.gradle
+backend
+gradle
+web/dist
+web/dev-dist
+web/src/api/schema.d.ts
+coverage
+test-results
+playwright-report
+docs/images
+CHANGELOG.md
+.scratch
+.claude

@@ -1,0 +1,23 @@
+MODA LEN Sp. z o.o.
+Galeria Północna, ul. Światowida 17
+03-144 Warszawa
+NIP 252-760-18-91
+PARAGON FISKALNY           2026-03-21
+Kurtka przeciwdeszczowa  1 x 299,99   299,99A
+Rabat -20%                            -60,00A
+Czapka                   1 x  49,99    49,99A
+SUMA PTU                               54,22
+SUMA PLN                              289,98
+Zwrot w ciągu 30 dni z paragonem
+=== expected
+vendor: MODA LEN Sp. z o.o.
+taxId: 2527601891
+number: -
+date: 2026-03-21
+total: 289.98
+currency: PLN
+vat: 54.22
+warrantyMonths: -
+product: Kurtka przeciwdeszczowa
+serialNumber: -
+lines: 2

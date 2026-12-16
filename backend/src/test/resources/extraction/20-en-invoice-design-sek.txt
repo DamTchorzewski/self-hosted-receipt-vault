@@ -1,0 +1,24 @@
+Bluefjord Design AB
+Storgatan 14, 111 23 Stockholm
+VAT no. SE556677889901
+Invoice no. 2026-117
+Invoice date 2026-02-27
+Due date 2026-03-29
+Description                Qty   Price      Total
+Logo design package         1   9 500.00   9 500.00
+Business cards (500)        1     800.00     800.00
+Net amount                             10 300.00
+VAT 25%                                 2 575.00
+Amount due SEK                         12 875.00
+=== expected
+vendor: Bluefjord Design AB
+taxId: SE556677889901
+number: 2026-117
+date: 2026-02-27
+total: 12875.00
+currency: SEK
+vat: 2575.00
+warrantyMonths: -
+product: Logo design package
+serialNumber: -
+lines: 2

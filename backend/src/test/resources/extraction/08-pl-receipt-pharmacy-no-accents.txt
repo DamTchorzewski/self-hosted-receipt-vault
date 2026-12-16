@@ -1,0 +1,23 @@
+APTEKA POD ORLEM
+ul. Dluga 15, 80-827 Gdansk
+NIP 993-518-19-04
+PARAGON FISKALNY
+2026-02-11            nr: 118/2026
+Witamina D3 2000      1 x 24,99  24,99B
+Syrop na kaszel       1 x 18,50  18,50B
+SUMA PTU            3,22
+SUMA PLN           43,49
+Gotowka            50,00
+Reszta              6,51
+=== expected
+vendor: APTEKA POD ORLEM
+taxId: 9935181904
+number: 118/2026
+date: 2026-02-11
+total: 43.49
+currency: PLN
+vat: 3.22
+warrantyMonths: -
+product: Witamina D3 2000
+serialNumber: -
+lines: 2

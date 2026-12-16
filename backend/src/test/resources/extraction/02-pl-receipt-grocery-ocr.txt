@@ -1,0 +1,26 @@
+DELIKATESY POD LIPĄ S.C.
+ul. Lipowa 4/2  30-001 Kraków
+NIP 186-091-39-01
+PARAGON FISKALNY          15.04.2026
+Chleb żytni        1 x 6,49   6,49C
+Masło extra        2 x 8,9O  17,80C
+Kawa ziarnista     1 x 42,99 42,99A
+SPRZED. OPOD. PTU A   42,99
+PTU A 23%   8,04
+SPRZED. OPOD. PTU C   24,29
+PTU C 5%   1,16
+SUMA PTU   9,20
+SUMA  PLN  67,28
+Karta płatnicza  67,28
+=== expected
+vendor: DELIKATESY POD LIPĄ S.C.
+taxId: 1860913901
+number: -
+date: 2026-04-15
+total: 67.28
+currency: PLN
+vat: 9.20
+warrantyMonths: -
+product: Kawa ziarnista
+serialNumber: -
+lines: 3

@@ -1,0 +1,50 @@
+Item history for a sale
+Made with OwnLedger on 15 Dec 2026. What the items below cost, the care they had and the warranty they still carry; the receipts
+are in the same ZIP.
+ 
+L aptop Corvo 14
+Kind Electronics
+Bought on 20 Jan 2025
+Price PLN 4,299.00
+Serial number CRV14-2025-0042
+Proof of purchase Faktura Tech Corner (documents/01-faktura-tech-corner.pdf)
+Paid in all PLN 4,698.00 (purchase, upgrades and care)
+Value today PLN 2,865.98 (estimated from its depreciation)
+Notes Bought for the home office.
+ 
+W arranty and dates
+Kind Covers Period On 15 Dec 2026
+Warranty Laptop Corvo 14 20 Jan 2025 to 20 Jan 2027 valid, 36 days left
+by Tech Corner
+Repair or replacement at the
+seller.
+Terms: documents/02-karta.jpg
+Statutory warranty Rękojmia 20 Jan 2025 to 20 Jan 2027 valid, 36 days left
+ 
+C are and upgrades
+Date Kind What Amount
+2 Mar 2026 Upgrade 32 GB of memory PLN 399.00
+K osiarka Trawnik 46
+Kind Garden
+Bought on 11 Apr 2024
+Price PLN 1,599.99
+Serial number not recorded
+Proof of purchase not attached
+Paid in all PLN 1,849.99 (purchase, upgrades and care)
+Value today PLN 900.00 (estimated from its depreciation)
+ 
+W arranty and dates
+Kind Covers Period On 15 Dec 2026
+Warranty Kosiarka Trawnik 46 11 Apr 2024 to 11 Apr 2026 ended 248 days ago
+by Ogród Plus
+ 
+C are and upgrades
+Date Kind What Amount
+6 May 2026 Service Przegląd i ostrzenie noża PLN 250.00
+documents/03-serwis.png
+ 
+F iles in this export
+File Document Size
+documents/01-faktura-tech-corner.pdf Faktura Tech Corner 47 KB
+documents/02-karta.jpg Karta gwarancyjna 1.1 MB
+documents/03-serwis.png Serwis kosiarki 812 B

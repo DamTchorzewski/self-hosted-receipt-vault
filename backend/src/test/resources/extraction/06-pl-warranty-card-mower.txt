@@ -1,0 +1,18 @@
+KARTA GWARANCYJNA
+Produkt: Kosiarka elektryczna KE-38
+Numer seryjny: KE38-2026-004417
+Data sprzedaży: 14.05.2026
+Okres gwarancji: 36 miesięcy
+Gwarant: Ogrody Zielona Łąka sp. z o.o.
+=== expected
+vendor: Ogrody Zielona Łąka sp. z o.o.
+taxId: -
+number: -
+date: 2026-05-14
+total: -
+currency: -
+vat: -
+warrantyMonths: 36
+product: Kosiarka elektryczna KE-38
+serialNumber: KE38-2026-004417
+lines: 0

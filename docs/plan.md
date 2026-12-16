@@ -10,7 +10,7 @@ choice becomes an ADR in `docs/adr/` when it is built. Standards: `reops/standar
 and it reads the shop, date, total and line items for you, tracks warranty and service dates, adds up what each item
 really costs over its life, and reminds you before anything expires.
 
-- Repository: `ownledger`, MIT, holder DamReboot IT Damian Chabracki, private until `v1.0.0`.
+- Repository: `self-hosted-receipt-vault`, MIT, holder DamReboot IT Damian Chabracki, private until `v1.0.0`.
 - About: `Self-hosted receipt, warranty, and asset TCO tracker powered by OCR and local AI. Never miss a warranty expiration again.`
 - Topics: `java`, `spring-boot`, `spring-ai`, `self-hosted`, `docker`, `ocr`, `ollama`, `postgresql`, `homelab`,
   `warranty-tracker`, `receipts`, `personal-finance`.
@@ -89,25 +89,25 @@ Resilience4j, OpenPDF, springdoc-openapi, Testcontainers, ArchUnit, JUnit 5, Ass
 
 ## Milestones
 
-| #  | Branch                    | Delivers                                                                                       | Done when                                                        |
-| -- | ------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| M0 | `chore/bootstrap`         | Gradle project per `java.md`, `web/` app shell, package.json wrapper, CI, compose, `.github/` community files, docs skeleton, ADR 0001-0003 | `pnpm check`, `pnpm test:it` and CI green; `docker compose up -d` serves the shell |
-| M1 | `feat/spaces-auth`        | users, spaces, roles, sessions, OIDC option, space scoping with leak tests                     | security tests for every role; OpenAPI published                 |
-| M2 | `feat/documents`          | upload, blob store adapters, thumbnails, Tika + Tesseract, full-text search, tags              | Testcontainers tests with fixture receipts (PL/EN)               |
-| M3 | `feat/extraction`         | rules + Spring AI pipeline, review UI, confidence, corrections                                  | field accuracy measured on a fixture set, reported in docs       |
-| M4 | `feat/items-tco`          | items, expenses, TCO and depreciation, charts                                                  | calculations unit-tested with worked examples                    |
-| M5 | `feat/warranties-alerts`  | coverage periods, calendar, notification rules, Apprise sidecar, delivery log                  | e2e with a fake Apprise; reminders scheduled correctly across DST |
-| M6 | `feat/exports-search`     | claim/sale PDF + ZIP, semantic search with pgvector                                            | export snapshot tests; search relevance fixtures                 |
-| M7 | `chore/launch`            | backup/restore scripts, hardening (security headers, rate limits), README with hero GIF, docs, multi-arch image, `v1.0.0` | `open-source.md` launch checklist complete                       |
+| #   | Branch                   | Delivers                                                                                                                                    | Done when                                                                          |
+| --- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| M0  | `chore/bootstrap`        | Gradle project per `java.md`, `web/` app shell, package.json wrapper, CI, compose, `.github/` community files, docs skeleton, ADR 0001-0003 | `pnpm check`, `pnpm test:it` and CI green; `docker compose up -d` serves the shell |
+| M1  | `feat/spaces-auth`       | users, spaces, roles, sessions, OIDC option, space scoping with leak tests                                                                  | security tests for every role; OpenAPI published                                   |
+| M2  | `feat/documents`         | upload, blob store adapters, thumbnails, Tika + Tesseract, full-text search, tags                                                           | Testcontainers tests with fixture receipts (PL/EN)                                 |
+| M3  | `feat/extraction`        | rules + Spring AI pipeline, review UI, confidence, corrections                                                                              | field accuracy measured on a fixture set, reported in docs                         |
+| M4  | `feat/items-tco`         | items, expenses, TCO and depreciation, charts                                                                                               | calculations unit-tested with worked examples                                      |
+| M5  | `feat/warranties-alerts` | coverage periods, calendar, notification rules, Apprise sidecar, delivery log                                                               | e2e with a fake Apprise; reminders scheduled correctly across DST                  |
+| M6  | `feat/exports-search`    | claim/sale PDF + ZIP, semantic search with pgvector                                                                                         | export snapshot tests; search relevance fixtures                                   |
+| M7  | `chore/launch`           | backup/restore scripts, hardening (security headers, rate limits), README with hero GIF, docs, multi-arch image, `v1.0.0`                   | `open-source.md` launch checklist complete                                         |
 
 ## Risks
 
-| Risk                                       | Answer                                                                              |
-| ------------------------------------------ | ----------------------------------------------------------------------------------- |
-| OCR quality on crumpled thermal receipts   | image preprocessing (deskew, threshold), vision LLM option, easy manual correction  |
-| LLM hardware needs                         | optional profile; rules-only mode works fully; small model recommended in docs      |
-| data loss on a homelab                     | documented backup (pg_dump + blobs), restore tested in CI                            |
-| tenant data leaks                          | every repository method takes the space; ArchUnit rule + tests per role             |
+| Risk                                     | Answer                                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| OCR quality on crumpled thermal receipts | image preprocessing (deskew, threshold), vision LLM option, easy manual correction |
+| LLM hardware needs                       | optional profile; rules-only mode works fully; small model recommended in docs     |
+| data loss on a homelab                   | documented backup (pg_dump + blobs), restore tested in CI                          |
+| tenant data leaks                        | every repository method takes the space; ArchUnit rule + tests per role            |
 
 ## Owner steps
 

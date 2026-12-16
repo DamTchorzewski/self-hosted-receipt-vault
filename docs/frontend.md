@@ -1,0 +1,55 @@
+# Front end
+
+The web app in `web/`: Vue 3, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Vue Router, vite-plugin-pwa.
+Why Vue: [ADR 0004](adr/0004-vue-front-end.md).
+
+## Design direction: Titanium Bronze
+
+The direction is [DESIGN.md](../DESIGN.md): a warm, calm "ledger room" in charcoal and bronze, with cool steel for
+neutral data. This section records how it is built.
+
+- **Tokens** live in `src/styles/main.css` as OKLCH custom properties (`--color-bg`, `surface`, `raised`, `border`,
+  `border-strong`, `text`, `muted`, `primary`, `primary-wash`, `on-primary`, `steel`, `success`, `warning`,
+  `danger`, `danger-wash`, `series-1…5`). Light is the base, and `.dark` on `<html>` switches every token.
+- **Contrast**, checked with the WCAG formula on the hex values from DESIGN.md:
+
+| Pair                                  | Dark      | Light                                                      |
+| ------------------------------------- | --------- | ---------------------------------------------------------- |
+| `text` on `bg` / `surface`            | 16.4      | 16.4 / 17.9                                                |
+| `muted` on `bg` / `raised`            | 7.4 / 6.5 | 6.6 / 6.1                                                  |
+| `primary` on `bg` / `raised`          | 9.3 / 8.2 | 5.0 / 4.6                                                  |
+| `on-primary` on `primary` (button)    | 8.9       | 5.4                                                        |
+| `success` on `raised`                 | 8.2       | 5.5 (darkened from DESIGN.md's `#1D7A4A`, which gave 4.49) |
+| `danger` on `surface`                 | 6.0       | 6.5                                                        |
+| `border-strong` (inputs) on `surface` | 3.2       | 3.9                                                        |
+
+`border` is a decorative hairline (1.3:1). Every form control uses `border-strong` (≥ 3:1, WCAG 1.4.11).
+axe runs on every page in both themes (`a11y.spec.ts`).
+
+- **Type**: Manrope (variable) for the interface, IBM Plex Mono for versions, ids and secrets; amounts use tabular
+  figures (`.figures`). Both fonts are self-hosted through Fontsource.
+- **The one ornament** is the **scan frame** (`.scan-frame`): four bronze corner brackets, the frame a scanner
+  draws around a detected receipt. It surrounds the sign-in card, empty states and, from M3, the receipt under
+  review. KPI cards carry a faint 24 px grid (`.grid-texture`).
+- **Shape**: radius 8 px for controls and 14 px for panels, 1 px borders, no shadows.
+- **Layout**: a header with the wordmark, version, the command palette (`⌘K` / `Ctrl K`), the system status and
+  the one primary action ("Scan a receipt"); a navigation panel on the left. On phones, a bottom bar with
+  Overview, Inbox, Items and Warranties.
+- **Copy**: sentence case, plain verbs, no all-caps labels; demo data uses fictional shops and products.
+- **Motion**: 150–220 ms, only in answer to an action; `prefers-reduced-motion` turns it off.
+- **Libraries** of DESIGN.md join with the first screen that needs them, so no unused code ships: vue-echarts
+  (TCO waterfall, depreciation, sparklines) and TanStack Table in M4, motion-v with the receipt review in M3.
+
+## Structure
+
+| Path                       | What                                                                      |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `src/styles/main.css`      | tokens (`@theme`), dark mode, base styles, scan frame, grid texture       |
+| `src/layouts/AppShell.vue` | sidebar, phone bars, the page sheet                                       |
+| `src/lib/navigation.ts`    | the sections, their icons and order                                       |
+| `src/api/`                 | the OpenAPI contract, generated types, typed client, query hooks          |
+| `src/components/`          | shared components; `ui/` for the shadcn-style primitives                  |
+| `src/pages/`               | one file per page                                                         |
+| `public/theme-init.js`     | applies the theme before the first paint (CSP-friendly, no inline script) |
+
+The theme follows the system until the user picks one (stored in `localStorage` as `ownledger.theme`).
