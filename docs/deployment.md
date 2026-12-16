@@ -78,7 +78,7 @@ The flow of `standards/release.md`; nothing is tagged by hand except a release c
 3. Release pull request `develop` → `main`, title `chore(release): v1.2.0`, merged with a merge commit.
 4. `release.yml` sees version 1.2.0 on `main` without a tag: it runs CI, tags the merge commit `v1.2.0`, pushes
    `ghcr.io/damtchorzewski/self-hosted-receipt-vault:1.2.0`, `:1.2`, `:1` and `:latest` (amd64 + arm64, SBOM,
-   provenance; the signed attestation only once the repository is public) and creates the GitHub Release with `docker-compose.yml`, `.env.example`, `backup.sh`, `restore.sh`
+   provenance; the signed attestation only once the repository is public) pulls that image on a clean runner and runs the stack test against it (sign-up, OCR, backup, restore), and creates the GitHub Release with `docker-compose.yml`, `.env.example`, `backup.sh`, `restore.sh`
    and `SHA256SUMS.txt`. A failed run is fixed and run again by hand with the tag.
 5. Fast-forward `develop` to `main`.
 
@@ -87,10 +87,10 @@ cannot be undone says so in its notes; restore the backup taken before the updat
 
 ## Workflows
 
-| File          | Runs on                     | Does                                              | Secrets        |
-| ------------- | --------------------------- | ------------------------------------------------- | -------------- |
-| `ci.yml`      | pull requests, called       | format, lint, types, unit, integration, e2e       | none           |
-| `build.yml`   | push to `main`, `develop`   | CI, Docker image, `docker compose up` smoke test  | none           |
-| `release.yml` | push to `main`, `v*-*` tags | tag, CI, multi-arch image to GHCR, GitHub Release | `GITHUB_TOKEN` |
+| File          | Runs on                     | Does                                                                                 | Secrets        |
+| ------------- | --------------------------- | ------------------------------------------------------------------------------------ | -------------- |
+| `ci.yml`      | pull requests, called       | format, lint, types, unit, integration, e2e                                          | none           |
+| `build.yml`   | push to `main`, `develop`   | CI, Docker image, `docker compose up` smoke test                                     | none           |
+| `release.yml` | push to `main`, `v*-*` tags | tag, CI, multi-arch image to GHCR, stack test of the published image, GitHub Release | `GITHUB_TOKEN` |
 
 There are no repository secrets or variables; the image is pushed with the built-in token.
