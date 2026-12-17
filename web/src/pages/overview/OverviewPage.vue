@@ -5,7 +5,7 @@
  * the concept: the last receipt read beside the cost of the item that costs the most a year, then the items as a
  * table beside what ends next as a countdown, then the latest documents, or how to add the first one. On a phone it is
  * its own screen, as in the phone concept: the four figures as small tiles, the warranty countdown, where reminders
- * go, and the latest documents; the shell adds the floating "Scan a receipt" button.
+ * go, and the latest documents; the shell adds the floating "Scan receipt" button.
  */
 import { CalendarClock, Coins, ScanLine, ShieldCheck, TrendingUp } from "lucide-vue-next";
 import { computed, ref } from "vue";

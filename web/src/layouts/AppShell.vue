@@ -1,21 +1,24 @@
 <script setup lang="ts">
 /**
- * The frame of every signed-in page. On a desktop: a header with search, the parts' status and "Scan a receipt", and
- * the sidebar. On a phone it is its own layout, as in the phone concept: a compact header (name, version, one status
+ * The frame of every signed-in page. On a desktop, as in the concept: a header with the name and build tag, a wide
+ * search in the middle, one system status, "Scan receipt" and the avatar menu (space, theme, sign out), and a sidebar
+ * of sections with their counts. On a phone it is its own layout, as in the phone concept: a compact header (name, version, one status
  * line, search, the avatar that opens the account sheet), the tab bar Overview / Items / Documents / Warranties, and
- * a floating "Scan a receipt" button that opens the camera and sends the photo to the inbox to be read.
+ * a floating "Scan receipt" button that opens the camera and sends the photo to the inbox to be read.
  */
-import { LogOut, ScanLine, Search } from "lucide-vue-next";
+import { Plus, ScanLine, Search } from "lucide-vue-next";
 import { computed, ref } from "vue";
 import { RouterLink, RouterView, useRoute, useRouter } from "vue-router";
+import AccountMenu from "@/components/AccountMenu.vue";
 import AccountSheet from "@/components/AccountSheet.vue";
 import CommandPalette from "@/components/CommandPalette.vue";
-import SpaceSwitcher from "@/components/SpaceSwitcher.vue";
 import SystemStatus from "@/components/SystemStatus.vue";
-import ThemeToggle from "@/components/ThemeToggle.vue";
 import Wordmark from "@/components/Wordmark.vue";
 import { useMe, useSignOut } from "@/api/account";
+import { useDocuments } from "@/api/documents";
+import { useItems } from "@/api/items";
 import { useSystemInfo } from "@/api/system";
+import { useCoverageSummary } from "@/api/warranties";
 import { pendingPhotos, statusLine } from "@/lib/capture";
 import { NAVIGATION, TABS } from "@/lib/navigation";
 import { useCurrentSpace } from "@/lib/space";
@@ -34,8 +37,20 @@ const palette = ref(false);
 const account = ref(false);
 const mac = computed(() => /Mac|iPhone|iPad/.test(navigator.userAgent));
 const sections = computed(() =>
-  NAVIGATION.filter((entry) => !entry.admin || me.data.value?.instanceAdmin),
+  NAVIGATION.filter(
+    (entry) => entry.sidebar !== false && (!entry.admin || me.data.value?.instanceAdmin),
+  ),
 );
+/** The counts beside the sections, as in the concept's "Asset Registry (32)", from the same queries as the pages. */
+const spaceId = computed(() => space.value?.id);
+const itemList = useItems(spaceId, ref({}));
+const documentList = useDocuments(spaceId, ref({}), 4);
+const coverage = useCoverageSummary(spaceId);
+const counts = computed<Record<string, number | undefined>>(() => ({
+  items: itemList.data.value?.total,
+  documents: documentList.data.value?.pages[0]?.total,
+  warranties: coverage.data.value?.active,
+}));
 const status = computed(() => statusLine(system.data.value?.capabilities ?? []));
 const initials = computed(() =>
   (me.data.value?.displayName ?? "")
@@ -80,48 +95,50 @@ async function leave() {
 
     <!-- Desktop header -->
     <header
-      class="sticky top-0 z-40 hidden h-16 items-center gap-3 border-b border-border bg-bg/90 px-6 backdrop-blur lg:flex"
+      class="sticky top-0 z-40 hidden h-18 items-center gap-4 border-b border-border bg-bg/90 px-6 backdrop-blur lg:flex"
     >
-      <RouterLink to="/" class="shrink-0 rounded-control"><Wordmark /></RouterLink>
-      <span
-        v-if="system.data.value"
-        class="figures rounded-control border border-border px-2 py-0.5 font-mono text-xs text-muted"
-        >v{{ system.data.value.version }}</span
-      >
+      <div class="flex min-w-0 flex-1 basis-0 items-center gap-3">
+        <RouterLink to="/" class="shrink-0 rounded-control"><Wordmark /></RouterLink>
+        <span
+          v-if="system.data.value"
+          class="figures hidden shrink-0 rounded-control border border-border-strong px-2 py-0.5 font-mono text-xs text-muted xl:inline"
+          data-testid="build-tag"
+          >[Self-Hosted v{{ system.data.value.version
+          }}<template v-if="system.data.value.container"> • Docker</template>]</span
+        >
+      </div>
 
       <button
         type="button"
-        class="ml-6 flex h-10 min-w-0 max-w-md flex-1 items-center gap-3 rounded-control border border-border bg-surface px-3 text-[0.9375rem] text-muted transition-colors hover:border-border-strong"
+        class="flex h-11 w-full max-w-xl min-w-0 items-center gap-3 rounded-control border border-border bg-surface px-3.5 text-[0.9375rem] text-muted transition-colors hover:border-border-strong"
         @click="palette = true"
       >
-        <Search class="size-[1.125rem]" aria-hidden="true" />
-        <span class="truncate">Search and commands</span>
+        <Search class="size-[1.125rem] shrink-0" aria-hidden="true" />
+        <span class="truncate"
+          >Search items, receipts, warranties… ({{ mac ? "⌘" : "Ctrl" }} K)</span
+        >
         <kbd
           aria-hidden="true"
-          class="ml-auto rounded border border-border px-1.5 font-mono text-xs"
+          class="ml-auto hidden rounded border border-border px-1.5 font-mono text-xs 2xl:inline"
           >{{ mac ? "⌘" : "Ctrl" }} K</kbd
         >
       </button>
 
-      <div class="ml-auto flex shrink-0 items-center gap-3 whitespace-nowrap">
+      <div class="flex min-w-0 flex-1 basis-0 items-center justify-end gap-3 whitespace-nowrap">
         <SystemStatus />
         <RouterLink
           to="/inbox"
-          class="inline-flex h-10 items-center gap-2 rounded-control bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary transition-[filter] duration-150 hover:brightness-110"
+          class="inline-flex h-10 shrink-0 items-center gap-2 rounded-control bg-primary px-4 text-[0.9375rem] font-semibold text-on-primary transition-[filter] duration-150 hover:brightness-110"
         >
-          <ScanLine class="size-[1.125rem]" aria-hidden="true" />
-          Scan a receipt
+          <Plus class="size-[1.125rem]" aria-hidden="true" />
+          Scan receipt
         </RouterLink>
-        <ThemeToggle />
-        <button
+        <AccountMenu
           v-if="me.data.value"
-          type="button"
-          class="inline-flex size-9 shrink-0 items-center justify-center rounded-control text-muted transition-colors hover:bg-raised hover:text-text"
-          aria-label="Sign out"
-          @click="leave"
-        >
-          <LogOut class="size-[1.125rem]" aria-hidden="true" />
-        </button>
+          :me="me.data.value"
+          :initials="initials"
+          @sign-out="leave"
+        />
       </div>
     </header>
 
@@ -185,27 +202,28 @@ async function leave() {
 
     <div class="lg:grid lg:grid-cols-[16rem_1fr] lg:gap-6 lg:px-6 lg:pt-6">
       <aside class="hidden lg:block">
-        <div class="sticky top-22 grid gap-4">
-          <SpaceSwitcher />
-          <nav class="rounded-panel border border-border bg-surface p-2" aria-label="Sections">
-            <ul class="grid gap-0.5">
-              <li v-for="entry in sections" :key="entry.name">
-                <RouterLink
-                  :to="entry.path"
-                  class="flex items-center gap-3 rounded-control px-3 py-2.5 text-[0.9375rem] text-muted transition-colors hover:bg-raised hover:text-text aria-[current=page]:bg-raised aria-[current=page]:font-semibold aria-[current=page]:text-text"
-                  :class="{ 'bg-raised font-semibold text-text': within(entry.path) }"
+        <nav
+          class="sticky top-24 rounded-panel border border-border bg-surface p-2"
+          aria-label="Sections"
+        >
+          <ul class="grid gap-0.5">
+            <li v-for="entry in sections" :key="entry.name">
+              <RouterLink
+                :to="entry.path"
+                class="flex items-center gap-3 rounded-control px-3 py-2.5 text-[0.9375rem] text-muted transition-colors hover:bg-raised hover:text-text aria-[current=page]:bg-raised aria-[current=page]:font-semibold aria-[current=page]:text-text"
+                :class="{ 'bg-raised font-semibold text-text': within(entry.path) }"
+              >
+                <component :is="entry.icon" class="size-[1.125rem] shrink-0" aria-hidden="true" />
+                <span
+                  >{{ entry.label
+                  }}<template v-if="counts[entry.name] !== undefined">
+                    <span class="tabular-nums"> ({{ counts[entry.name] }})</span></template
+                  ></span
                 >
-                  <component :is="entry.icon" class="size-[1.125rem] shrink-0" aria-hidden="true" />
-                  {{ entry.label }}
-                </RouterLink>
-              </li>
-            </ul>
-          </nav>
-          <div v-if="me.data.value" class="px-3 text-sm">
-            <p class="truncate font-semibold">{{ me.data.value.displayName }}</p>
-            <p class="truncate text-muted">{{ me.data.value.email }}</p>
-          </div>
-        </div>
+              </RouterLink>
+            </li>
+          </ul>
+        </nav>
       </aside>
 
       <main id="main" class="min-w-0 px-4 pb-40 pt-5 sm:px-6 lg:px-0 lg:pb-12 lg:pt-0">
@@ -216,12 +234,12 @@ async function leave() {
     <!-- Phone: the floating scan button, straight to the camera -->
     <label
       v-if="scanHere"
-      class="fixed right-4 z-40 inline-flex h-13 cursor-pointer items-center gap-2 rounded-full bg-primary px-5 text-[0.9375rem] font-semibold text-on-primary shadow-lg shadow-black/40 transition-[filter] duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary hover:brightness-110 lg:hidden"
+      class="fixed right-4 z-40 inline-flex h-13 cursor-pointer items-center gap-2 rounded-full bg-scan px-5 text-[0.9375rem] font-semibold text-on-scan shadow-lg shadow-black/40 transition-[filter] duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-scan hover:brightness-105 lg:hidden"
       style="bottom: calc(env(safe-area-inset-bottom) + 5rem)"
       data-testid="scan-button"
     >
       <ScanLine class="size-5" aria-hidden="true" />
-      Scan a receipt
+      Scan receipt
       <input
         ref="camera"
         type="file"
@@ -241,10 +259,10 @@ async function leave() {
         <li v-for="entry in TABS" :key="entry.name">
           <RouterLink
             :to="entry.path"
-            class="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.75rem] text-muted aria-[current=page]:font-semibold aria-[current=page]:text-primary"
+            class="flex min-h-16 flex-col items-center justify-center gap-1 text-[0.75rem] font-medium text-muted aria-[current=page]:font-semibold aria-[current=page]:text-primary"
             :class="{ 'font-semibold text-primary': inTab(entry.path) }"
           >
-            <component :is="entry.icon" class="size-5" aria-hidden="true" />
+            <component :is="entry.icon" class="size-6" :stroke-width="1.75" aria-hidden="true" />
             {{ entry.label }}
           </RouterLink>
         </li>

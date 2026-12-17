@@ -567,7 +567,12 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
         });
       case "GET /api/system/info":
         return route.fulfill({
-          json: { name: "OwnLedger", version: "0.1.0", capabilities: state.capabilities },
+          json: {
+            name: "OwnLedger",
+            version: "0.1.0",
+            capabilities: state.capabilities,
+            container: true,
+          },
         });
       case "GET /api/auth/options":
         return route.fulfill({

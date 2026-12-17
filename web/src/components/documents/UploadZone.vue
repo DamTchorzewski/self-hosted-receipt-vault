@@ -22,7 +22,7 @@ const photos = ref<File[]>([]);
 const reviewing = computed(() => photos.value[0] ?? null);
 let depth = 0;
 
-// Photos taken with the phone's "Scan a receipt" button come here to be straightened and read.
+// Photos taken with the phone's "Scan receipt" button come here to be straightened and read.
 watch(
   () => pendingPhotos.value.length,
   (waiting) => {
