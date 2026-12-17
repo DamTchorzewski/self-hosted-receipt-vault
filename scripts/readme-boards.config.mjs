@@ -33,7 +33,7 @@ export default {
     {
       name: "item",
       kind: "feature",
-      index: "01 / 05",
+      index: "01 / 06",
       title: "What a thing really costs",
       subtitle: "Paid in all, worth today and the cost of owning per month",
       desktop: ".scratch/readme-shots/desk-item.png",
@@ -41,7 +41,7 @@ export default {
     {
       name: "overview",
       kind: "feature",
-      index: "02 / 05",
+      index: "02 / 06",
       title: "Overview",
       subtitle: "What you own, what it costs and what ends soon",
       desktop: ".scratch/readme-shots/desk-overview.png",
@@ -49,7 +49,7 @@ export default {
     {
       name: "warranties",
       kind: "feature",
-      index: "03 / 05",
+      index: "03 / 06",
       title: "Warranties and dates",
       subtitle: "Warranty, insurance and inspection dates on a calendar, with reminders",
       desktop: ".scratch/readme-shots/desk-warranties.png",
@@ -57,7 +57,7 @@ export default {
     {
       name: "items",
       kind: "feature",
-      index: "04 / 05",
+      index: "04 / 06",
       title: "Items",
       subtitle: "Price, value today and cost per month for everything you own",
       desktop: ".scratch/readme-shots/desk-items.png",
@@ -65,10 +65,18 @@ export default {
     {
       name: "inbox",
       kind: "feature",
-      index: "05 / 05",
+      index: "05 / 06",
       title: "Inbox",
       subtitle: "Drop receipts and invoices; each is read as soon as it arrives",
       desktop: ".scratch/readme-shots/desk-inbox.png",
+    },
+    {
+      name: "system",
+      kind: "feature",
+      index: "06 / 06",
+      title: "System and logs",
+      subtitle: "Which parts work and the latest lines of the server log",
+      desktop: ".scratch/readme-shots/desk-system.png",
     },
     {
       name: "phones",
@@ -78,6 +86,7 @@ export default {
       phones: [
         { file: ".scratch/readme-shots/mob-capture.png", label: "Scan a receipt" },
         { file: ".scratch/readme-shots/mob-overview.png", label: "Overview" },
+        { file: ".scratch/readme-shots/mob-document.png", label: "Confirm what was read" },
         { file: ".scratch/readme-shots/mob-item.png", label: "An item" },
       ],
     },

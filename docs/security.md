@@ -15,6 +15,7 @@ vulnerability, see [.github/SECURITY.md](../.github/SECURITY.md).
 | Sign-in attempts | each client address may sign in, sign up or answer an invitation 10 times in a row (`OWNLEDGER_SIGNIN_ATTEMPTS`), then once every 30 seconds; past that the answer is 429 with `Retry-After`                                              |
 | Uploads          | the type is read from the file's bytes, not its name; size limited (`OWNLEDGER_MAX_UPLOAD_SIZE`); files are stored under generated keys and served with `Content-Disposition` and `nosniff`                                               |
 | Secrets          | the database password is generated on the first start into a volume ([ADR 0005](adr/0005-generated-secrets-in-compose.md)); there is no default password and no secret in the image                                                       |
+| Server log       | the System page reads the latest 1000 lines of the app's own log from memory (no files, no Docker socket); only the administrator of the instance gets them, anyone else 403 (`ServerLogIT`)                                              |
 | Outgoing data    | nothing leaves the server unless you set it up: Apprise channels, an Ollama URL, S3 storage, OIDC ([privacy.md](privacy.md))                                                                                                              |
 
 ## Headers
