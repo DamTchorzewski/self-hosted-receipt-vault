@@ -69,21 +69,22 @@ for (const [name, path] of [
   ["desk-items", "/items"],
   ["desk-inbox", "/inbox"],
   ["desk-search", "/search?q=pi%C5%82y"],
+  ["desk-system", "/system"],
 ])
   await shoot(desk.page, name, path);
 await desk.context.close();
 
 const mob = await signedIn(phone);
 await shoot(mob.page, "mob-overview", "/");
-await mob.page.goto("/inbox");
-await settle(mob.page);
-await mob.page.getByTestId("camera-input").setInputFiles("build/demo/photo-receipt.jpg");
+// The phone's floating "Scan a receipt" button opens the camera; the photo goes to the inbox to be straightened.
+await mob.page.getByTestId("scan-camera-input").setInputFiles("build/demo/photo-receipt.jpg");
 await mob.page
   .getByRole("dialog", { name: "Straighten the photo" })
   .getByText("edges were found")
   .waitFor();
 await shoot(mob.page, "mob-capture");
 await mob.page.keyboard.press("Escape");
+await shoot(mob.page, "mob-document", `/documents/${laptopInvoice.id}`);
 await shoot(mob.page, "mob-item", `/items/${car.id}`);
 await mob.context.close();
 await browser.close();
