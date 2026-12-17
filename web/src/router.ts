@@ -45,7 +45,8 @@ const sections: RouteRecordRaw[] = [
     path: "items/:id",
     name: "item",
     component: () => import("@/pages/items/ItemPage.vue"),
-    meta: { title: "Item" },
+    // On a phone the item page has its own top bar (back, name, share, actions) instead of the app's header.
+    meta: { title: "Item", phoneBare: true },
   },
   {
     path: "items/:id/edit",

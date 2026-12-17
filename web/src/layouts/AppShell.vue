@@ -134,6 +134,7 @@ async function leave() {
 
     <!-- Phone header -->
     <header
+      v-if="!route.meta.phoneBare"
       class="sticky top-0 z-40 flex items-center gap-3 border-b border-border bg-bg/90 px-4 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.625rem)] backdrop-blur lg:hidden"
       data-testid="phone-header"
     >
@@ -144,8 +145,9 @@ async function leave() {
             <span class="text-[1.0625rem] font-extrabold tracking-[-0.02em]">OwnLedger</span>
             <span
               v-if="system.data.value"
-              class="figures rounded border border-border px-1.5 font-mono text-[0.6875rem] text-muted"
-              >v{{ system.data.value.version }}</span
+              class="figures rounded border border-border px-1.5 font-mono text-[0.6875rem] whitespace-nowrap text-muted"
+              >v{{ system.data.value.version
+              }}<template v-if="system.data.value.container"> • Docker</template></span
             >
           </span>
           <span
@@ -216,7 +218,11 @@ async function leave() {
         </nav>
       </aside>
 
-      <main id="main" class="min-w-0 px-4 pb-40 pt-5 sm:px-6 lg:px-0 lg:pb-12 lg:pt-0">
+      <main
+        id="main"
+        class="min-w-0 px-4 pb-40 sm:px-6 lg:px-0 lg:pb-12 lg:pt-0"
+        :class="route.meta.phoneBare ? 'pt-[calc(env(safe-area-inset-top)+0.75rem)]' : 'pt-5'"
+      >
         <RouterView />
       </main>
     </div>

@@ -7,14 +7,16 @@
  * bar, the value curve, the connected documents and where reminders go.
  */
 import {
-  ArrowLeft,
   CalendarClock,
+  Check,
+  ChevronLeft,
   EllipsisVertical,
   Coins,
   FileText,
   Pencil,
   Plus,
   Package,
+  Share,
   Trash2,
   TrendingDown,
 } from "lucide-vue-next";
@@ -101,6 +103,18 @@ const notFound = computed(
   () => item.error.value instanceof ApiProblem && item.error.value.status === 404,
 );
 const confirming = ref(false);
+/** Shares the page with the phone's share sheet; where there is none, copies its link. */
+const shared = ref(false);
+async function share(): Promise<void> {
+  const url = window.location.href;
+  if (navigator.share) {
+    await navigator.share({ title: data.value?.name, url }).catch(() => {});
+    return;
+  }
+  await navigator.clipboard?.writeText(url).catch(() => {});
+  shared.value = true;
+  setTimeout(() => (shared.value = false), 2000);
+}
 
 const method = computed(() => {
   const d = data.value;
@@ -228,15 +242,26 @@ async function destroy(): Promise<void> {
   <template v-else-if="data && costs">
     <!-- Phone -->
     <div class="lg:hidden" data-testid="phone-item">
-      <div class="-mt-1 mb-4 grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2">
+      <div
+        class="-mt-1 mb-4 grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem_2.75rem] items-center gap-1"
+      >
         <RouterLink
           to="/items"
           class="grid size-11 place-items-center rounded-full text-muted hover:bg-raised hover:text-text"
           aria-label="Back to the items"
         >
-          <ArrowLeft class="size-5" aria-hidden="true" />
+          <ChevronLeft class="size-6" aria-hidden="true" />
         </RouterLink>
         <h1 class="truncate text-center text-[1.0625rem] font-bold">{{ data.name }}</h1>
+        <button
+          type="button"
+          class="grid size-11 place-items-center rounded-full text-muted hover:bg-raised hover:text-text"
+          :aria-label="shared ? 'Link copied' : 'Share'"
+          @click="share"
+        >
+          <Check v-if="shared" class="size-5 text-success" aria-hidden="true" />
+          <Share v-else class="size-5" aria-hidden="true" />
+        </button>
         <details class="group relative">
           <summary
             class="grid size-11 cursor-pointer list-none place-items-center rounded-full text-muted hover:bg-raised hover:text-text [&::-webkit-details-marker]:hidden"
@@ -354,15 +379,15 @@ async function destroy(): Promise<void> {
           class="rounded-panel border border-border bg-surface p-4"
           aria-labelledby="phone-tco-title"
         >
-          <h2
-            id="phone-tco-title"
-            class="mb-3 flex items-baseline justify-between gap-3 font-semibold"
-          >
-            Cost of owning
-            <span class="figures font-mono text-sm font-normal text-muted"
-              >{{ money(costs.perYear, currency, true) }} / year</span
+          <h2 id="phone-tco-title" class="font-semibold">
+            Total cost of ownership
+            <span class="figures font-normal text-muted"
+              >({{ money(costs.paid, currency, true) }})</span
             >
           </h2>
+          <p class="mb-3 text-xs text-muted">
+            {{ money(costs.perYear, currency, true) }} a year of owning it
+          </p>
           <CostBar
             :purchase="costs.purchase"
             :upgrades="costs.upgrades"
@@ -376,15 +401,9 @@ async function destroy(): Promise<void> {
           class="rounded-panel border border-border bg-surface p-4"
           aria-labelledby="phone-value-title"
         >
-          <h2 id="phone-value-title" class="font-semibold">Value over time</h2>
-          <p class="mb-2 text-sm text-muted">
-            Worth
-            <span class="figures font-mono text-primary">{{
-              money(costs.value, currency, true)
-            }}</span>
-            {{ data.disposedOn ? "when sold" : "today" }}.
-          </p>
+          <h2 id="phone-value-title" class="mb-1 font-semibold">Depreciation curve</h2>
           <ValueCurve
+            compact
             :points="costs.curve"
             :today="data.disposedOn ?? today"
             :value="costs.value"

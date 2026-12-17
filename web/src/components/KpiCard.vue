@@ -44,9 +44,9 @@ defineProps<{
         <component :is="icon" class="size-4 lg:size-[1.125rem]" aria-hidden="true" />
       </span>
     </div>
-    <p class="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 lg:mt-1">
+    <p class="mt-2 flex flex-wrap items-baseline gap-x-1 gap-y-1 lg:mt-1 lg:gap-x-1.5">
       <span
-        class="figures text-[1.5rem] font-bold leading-none tracking-[-0.03em] lg:text-[2rem]"
+        class="figures text-[1.375rem] font-bold leading-none tracking-[-0.03em] lg:text-[2rem]"
         :class="{ 'text-primary': highlight }"
         >{{ value }}</span
       >
