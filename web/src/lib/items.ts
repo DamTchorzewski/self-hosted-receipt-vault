@@ -70,6 +70,13 @@ export function money(amount: number, currency: string, whole = false): string {
   }
 }
 
+/** A short amount for a chart label, without the currency: "64K", "5.4K", "27". */
+export function amountShort(amount: number): string {
+  return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(
+    amount,
+  );
+}
+
 /** "1 year 6 months", "4 months", "less than a month". */
 export function duration(months: number): string {
   const whole = Math.floor(months);

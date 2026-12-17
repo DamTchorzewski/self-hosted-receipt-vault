@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { CoverageKind, CoverageState } from "@/api/warranties";
-import { daysLeftText, leadingCoverage, monthGrid, plusMonths } from "./warranties";
+import {
+  daysLeftText,
+  leadingCoverage,
+  monthGrid,
+  plusMonths,
+  warrantyProgress,
+} from "./warranties";
 
 describe("days left", () => {
   it("say when a warranty ends or an inspection is due", () => {
@@ -62,5 +68,21 @@ describe("leadingCoverage", () => {
       leadingCoverage([c("a", "WARRANTY", "EXPIRED", -90), c("b", "WARRANTY", "EXPIRED", -3)])?.id,
     ).toBe("b");
     expect(leadingCoverage([])).toBeUndefined();
+  });
+});
+
+describe("warranty progress", () => {
+  it("counts the days left and the share used", () => {
+    const progress = warrantyProgress("2026-01-01", 24, "2027-01-01");
+    expect(progress.ends).toBe("2028-01-01");
+    expect(progress.daysLeft).toBe(365);
+    expect(progress.used).toBeCloseTo(365 / 730, 2);
+  });
+
+  it("stays between nothing and all used", () => {
+    expect(warrantyProgress("2026-06-01", 12, "2026-01-01").used).toBe(0);
+    const ended = warrantyProgress("2020-01-01", 12, "2026-01-01");
+    expect(ended.used).toBe(1);
+    expect(ended.daysLeft).toBeLessThan(0);
   });
 });

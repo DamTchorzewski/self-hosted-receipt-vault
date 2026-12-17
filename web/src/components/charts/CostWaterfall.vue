@@ -3,7 +3,7 @@
 import VChart from "vue-echarts";
 import { computed } from "vue";
 import { SVG, tooltipStyle, useChartColors } from "@/lib/charts";
-import { money } from "@/lib/items";
+import { amountShort, money } from "@/lib/items";
 
 const props = defineProps<{
   purchase: number;
@@ -11,6 +11,8 @@ const props = defineProps<{
   care: number;
   paid: number;
   currency: string;
+  /** The overview's matrix: no value axis, each amount above its bar, the last bar named TCO. */
+  compact?: boolean;
 }>();
 
 const colors = useChartColors();
@@ -18,7 +20,7 @@ const steps = computed(() => [
   { label: "Purchase", base: 0, value: props.purchase },
   { label: "Upgrades", base: props.purchase, value: props.upgrades },
   { label: "Care", base: props.purchase + props.upgrades, value: props.care },
-  { label: "Paid in all", base: 0, value: props.paid },
+  { label: props.compact ? "TCO" : "Paid in all", base: 0, value: props.paid },
 ]);
 
 const option = computed(() => {
@@ -26,7 +28,9 @@ const option = computed(() => {
   const fill = [c.steel, c.series[2], c.series[3], c.primary];
   return {
     animationDuration: 200,
-    grid: { left: 8, right: 8, top: 16, bottom: 4, containLabel: true },
+    grid: props.compact
+      ? { left: 0, right: 0, top: 26, bottom: 0, containLabel: true }
+      : { left: 8, right: 8, top: 16, bottom: 4, containLabel: true },
     tooltip: {
       ...tooltipStyle(c),
       trigger: "axis",
@@ -41,10 +45,16 @@ const option = computed(() => {
       data: steps.value.map((s) => s.label),
       axisLine: { lineStyle: { color: c.border } },
       axisTick: { show: false },
-      axisLabel: { color: c.muted, fontFamily: "Manrope, sans-serif", fontSize: 12, interval: 0 },
+      axisLabel: {
+        color: c.muted,
+        fontFamily: "Manrope, sans-serif",
+        fontSize: props.compact ? 11 : 12,
+        interval: 0,
+      },
     },
     yAxis: {
       type: "value",
+      show: !props.compact,
       splitLine: { lineStyle: { color: c.border, type: "dashed" } },
       axisLabel: {
         color: c.muted,
@@ -65,7 +75,19 @@ const option = computed(() => {
       {
         type: "bar",
         stack: "waterfall",
-        barMaxWidth: 56,
+        barMaxWidth: props.compact ? 44 : 56,
+        label: {
+          show: !!props.compact,
+          position: "top",
+          color: c.text,
+          fontFamily: "IBM Plex Mono, monospace",
+          fontSize: 11,
+          fontWeight: 600,
+          formatter: (p: { dataIndex: number }) => {
+            const step = steps.value[p.dataIndex];
+            return step ? amountShort(step.value) : "";
+          },
+        },
         data: steps.value.map((s, i) => ({
           value: s.value,
           itemStyle: { color: fill[i], borderRadius: [4, 4, 0, 0] },
@@ -79,7 +101,7 @@ const option = computed(() => {
 <template>
   <figure>
     <!-- the height sits on a wrapper: vue-echarts styles its element unlayered, over Tailwind utilities -->
-    <div class="h-64">
+    <div :class="compact ? 'h-44' : 'h-64'">
       <VChart :option="option" :init-options="SVG" autoresize aria-hidden="true" />
     </div>
     <figcaption class="sr-only">What the item has cost</figcaption>

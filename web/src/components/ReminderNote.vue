@@ -38,8 +38,8 @@ const summary = computed(() =>
       aria-hidden="true"
     />
     <BellRing v-else class="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-    <span>
-      {{ summary.text }}
+    <span :title="compact && summary.short ? summary.text : undefined">
+      {{ compact && summary.short ? summary.short : summary.text }}
       <RouterLink
         v-if="!compact || summary.state !== 'on'"
         to="/settings#reminders"

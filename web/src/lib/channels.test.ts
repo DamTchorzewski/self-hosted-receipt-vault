@@ -60,6 +60,7 @@ describe("reminderSummary", () => {
     ).toEqual({
       state: "on",
       text: "Reminders go to Telegram and Discord 30, 7 and 1 days before.",
+      short: "Reminders active via Telegram and Discord",
     });
     expect(reminderSummary({ ...on, daysBefore: [] }, [{ scheme: "mailtos" }]).text).toBe(
       "Reminders go to e-mail.",

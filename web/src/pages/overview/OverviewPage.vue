@@ -20,7 +20,6 @@ import { useCoverageSummary } from "@/api/warranties";
 import DocumentCard from "@/components/documents/DocumentCard.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import KpiCard from "@/components/KpiCard.vue";
-import PageHeader from "@/components/PageHeader.vue";
 import CoverageRow from "@/components/warranties/CoverageRow.vue";
 import CountdownCard from "@/components/warranties/CountdownCard.vue";
 import ReminderNote from "@/components/ReminderNote.vue";
@@ -79,11 +78,7 @@ function spent(values: number[], currency: string): string {
 </script>
 
 <template>
-  <PageHeader
-    title="Overview"
-    :lead="space ? `What “${space.name}” owns, what it costs, and what ends soon.` : undefined"
-    phone-quiet
-  />
+  <h1 class="sr-only">Overview</h1>
   <section aria-label="Figures" class="grid grid-cols-2 gap-3 lg:gap-4 xl:grid-cols-4">
     <KpiCard
       label="Value of your items"
@@ -93,9 +88,7 @@ function spent(values: number[], currency: string): string {
           ? `Today's value of ${owned} ${owned === 1 ? 'item' : 'items'} after depreciation.${besides}`
           : 'Add items to see what they are worth today.'
       "
-      :short="
-        owned ? `${owned} ${owned === 1 ? 'item' : 'items'}, after depreciation` : 'No items yet'
-      "
+      :short="owned ? `${owned} tracked ${owned === 1 ? 'item' : 'items'}` : 'No items yet'"
       :icon="TrendingUp"
     />
     <KpiCard
@@ -103,17 +96,17 @@ function spent(values: number[], currency: string): string {
       :value="String(active)"
       :unit="active === 1 ? 'item' : 'items'"
       note="Warranties, insurance and dates still running."
-      :short="`${expiring} ending within 30 days`"
+      :short="`${expiring} ending within 30d`"
       :icon="ShieldCheck"
     />
     <KpiCard
-      label="Ending within 30 days"
+      label="Ending soon"
       :value="String(expiring)"
       :unit="expiring === 1 ? 'item' : 'items'"
       :note="
         expiring > 0 ? 'Check them before the dates pass.' : 'Nothing ends in the next 30 days.'
       "
-      :short="expiring > 0 ? 'Check them before the dates pass' : 'Nothing ends soon'"
+      :short="expiring > 0 ? 'Within 30 days, check them' : 'Nothing in the next 30 days'"
       :icon="CalendarClock"
       :highlight="expiring > 0"
     />
@@ -149,7 +142,10 @@ function spent(values: number[], currency: string): string {
     <h2 id="phone-reminders-title" class="mb-2 text-lg font-bold">Notifications</h2>
     <ReminderNote />
   </section>
-  <div v-if="space && (lastRead || topItem)" class="mt-8 hidden gap-6 lg:grid xl:grid-cols-2">
+  <div
+    v-if="space && (lastRead || topItem)"
+    class="mt-6 hidden gap-6 lg:grid xl:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]"
+  >
     <LatestReading v-if="lastRead" :space-id="space.id" :document="lastRead" />
     <CostSpotlight v-if="topItem" :space-id="space.id" :item="topItem" />
   </div>

@@ -13,6 +13,11 @@ const props = defineProps<{
   details: ReadDetails | null;
   /** Where the scan links to: the original. */
   href: string;
+  /**
+   * A small preview: no list of lines under it, the scan cut to the read text with a margin, and the marks in the
+   * scanner's lime.
+   */
+  bare?: boolean;
 }>();
 
 const layout = computed(() => props.document.layout ?? null);
@@ -29,6 +34,31 @@ const corner = computed(() => {
     Math.min(frame.value.w, frame.value.h) / 4,
     Math.min(layout.value.width, layout.value.height) / 10,
   );
+});
+/** The part of the scan shown: all of it, or in a preview the read text with a margin around it. */
+const view = computed(() => {
+  const all = layout.value ? { x: 0, y: 0, w: layout.value.width, h: layout.value.height } : null;
+  if (!props.bare || !frame.value || !all) return all;
+  const pad = Math.max(frame.value.w, frame.value.h) * 0.08;
+  const x = Math.max(0, frame.value.x - pad);
+  const y = Math.max(0, frame.value.y - pad);
+  return {
+    x,
+    y,
+    w: Math.min(all.w, frame.value.x + frame.value.w + pad) - x,
+    h: Math.min(all.h, frame.value.y + frame.value.h + pad) - y,
+  };
+});
+/** Where the image sits in the shown part, in percent, so a cut preview shows the same part as the marks. */
+const picture = computed(() => {
+  const v = view.value;
+  if (!v || !layout.value) return {};
+  return {
+    left: `${(-v.x / v.w) * 100}%`,
+    top: `${(-v.y / v.h) * 100}%`,
+    width: `${(layout.value.width / v.w) * 100}%`,
+    height: `${(layout.value.height / v.h) * 100}%`,
+  };
 });
 const stroke = computed(() =>
   layout.value ? Math.max(1, Math.min(layout.value.width, layout.value.height) / 300) : 1,
@@ -48,23 +78,27 @@ const label = (keys: (keyof ReadDetails)[]) => keys.map((k) => DETAIL_LABELS[k])
       target="_blank"
       rel="noopener"
       class="relative block w-full overflow-hidden rounded-panel border border-border bg-raised"
-      :style="{ aspectRatio: `${layout.width} / ${layout.height}` }"
+      :class="{ 'scan-bare': bare }"
+      :style="{ aspectRatio: `${view?.w ?? layout.width} / ${view?.h ?? layout.height}` }"
     >
       <img
         :src="thumbnailUrl(spaceId, document)"
         alt=""
-        class="absolute inset-0 size-full object-fill"
+        class="absolute max-w-none object-fill"
+        :style="picture"
         decoding="async"
       />
       <svg
         class="absolute inset-0 size-full"
-        :viewBox="`0 0 ${layout.width} ${layout.height}`"
+        :viewBox="
+          view ? `${view.x} ${view.y} ${view.w} ${view.h}` : `0 0 ${layout.width} ${layout.height}`
+        "
         preserveAspectRatio="none"
         aria-hidden="true"
       >
         <g
           v-if="frame"
-          class="text-primary"
+          :class="bare ? 'text-scan-mark' : 'text-primary'"
           fill="none"
           stroke="currentColor"
           :stroke-width="stroke * 3"
@@ -96,7 +130,7 @@ const label = (keys: (keyof ReadDetails)[]) => keys.map((k) => DETAIL_LABELS[k])
       </svg>
       <span class="sr-only">Open the original of {{ document.title }}</span>
     </a>
-    <figcaption v-if="named.length" class="mt-3">
+    <figcaption v-if="named.length && !bare" class="mt-3">
       <p class="text-sm font-semibold">Read from these lines</p>
       <ul class="mt-1.5 grid gap-1 text-sm" aria-label="Lines the details were read from">
         <li v-for="(entry, i) in named" :key="i" class="flex gap-2">
@@ -109,6 +143,9 @@ const label = (keys: (keyof ReadDetails)[]) => keys.map((k) => DETAIL_LABELS[k])
 </template>
 
 <style scoped>
+.scan-bare {
+  --color-primary: var(--color-scan-mark);
+}
 .scan-line {
   fill: none;
   stroke: color-mix(in oklch, var(--color-primary) 35%, transparent);

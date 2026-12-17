@@ -32,6 +32,11 @@
   --color-danger: oklch(50.1% 0.178 28.7); /* #B3261E */
   --color-danger-wash: oklch(94.8% 0.02 25.2); /* #FBE9E7 */
   /* Chart series: steel, bronze, sage, clay, slate; darker in light so each bar is ≥ 3:1 on white. */
+  /* The scanner's lime: the scan button on the phone and the marks of a scan (brackets, scan line, read lines). */
+  --color-scan: oklch(89.5% 0.19 124); /* #CDEB4B */
+  --color-on-scan: oklch(21% 0.035 125); /* #1B2008 */
+  --color-scan-mark: oklch(55% 0.14 131); /* #5A7F1C */
+
   --color-series-1: oklch(45.6% 0.04 250); /* #46596D */
   --color-series-2: oklch(53.1% 0.117 64.3); /* #9A5B07 */
   --color-series-3: oklch(50.4% 0.064 142.4); /* #4F6E4C */
@@ -61,6 +66,7 @@
     --color-warning: oklch(80.7% 0.137 78.2); /* #F0B44C */
     --color-danger: oklch(68.4% 0.167 28.7); /* #EF6A5B */
     --color-danger-wash: oklch(25% 0.042 18); /* #33191A */
+    --color-scan-mark: oklch(89.5% 0.19 124); /* #CDEB4B */
     --color-series-1: oklch(70.7% 0.038 249.7); /* #8FA3B8 */
     --color-series-2: oklch(77.5% 0.142 76.3); /* #E9A83A */
     --color-series-3: oklch(74.7% 0.046 142.1); /* #9DB59A */
