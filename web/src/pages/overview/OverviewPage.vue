@@ -113,7 +113,7 @@ function spent(values: number[], currency: string): string {
     <KpiCard
       label="Yearly cost of owning"
       :value="money.format(perYear)"
-      unit="/ year"
+      unit="/yr"
       :note="
         owned
           ? `Depreciation, repairs, care and insurance of what you own.${besides}`
