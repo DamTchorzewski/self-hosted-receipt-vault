@@ -2,16 +2,19 @@
 /**
  * One item and what it really costs (DESIGN.md: TCO and depreciation): what was paid and what it is worth, the cost
  * of owning it per month and per year, a waterfall of purchase + upgrades + care, its value over time, and its
- * expenses with their receipts.
+ * expenses with their receipts. On a phone the top of the page is its own screen, as in the phone concept: a bar with
+ * the way back and the actions, a summary card with the warranty state, the warranty's progress, the cost as one split
+ * bar, the value curve, the connected documents and where reminders go.
  */
 import {
   ArrowLeft,
   CalendarClock,
+  EllipsisVertical,
   Coins,
   FileText,
   Pencil,
   Plus,
-  Receipt,
+  Package,
   Trash2,
   TrendingDown,
 } from "lucide-vue-next";
@@ -42,6 +45,10 @@ import FormError from "@/components/ui/FormError.vue";
 import SelectField from "@/components/ui/SelectField.vue";
 import TextField from "@/components/ui/TextField.vue";
 import ExportMenu from "@/components/items/ExportMenu.vue";
+import ConnectedDocuments from "@/components/items/ConnectedDocuments.vue";
+import CostBar from "@/components/charts/CostBar.vue";
+import ReminderNote from "@/components/ReminderNote.vue";
+import { exportUrl } from "@/api/exports";
 import { formatIsoDate, toAmount } from "@/lib/extraction";
 import {
   DEPRECIATION_LABELS,
@@ -52,6 +59,7 @@ import {
   money,
 } from "@/lib/items";
 import { useCurrentSpace } from "@/lib/space";
+import { COVERAGE_KIND_LABELS, COVERAGE_STATE_LABELS, leadingCoverage } from "@/lib/warranties";
 
 const route = useRoute();
 const router = useRouter();
@@ -74,6 +82,18 @@ const coverages = useCoverages(
   computed(() => ({ item: id.value })),
 );
 const addingCoverage = ref(false);
+const coverageList = computed(() => coverages.data.value?.coverages ?? []);
+/** The warranty the phone page leads with. */
+const leading = computed(() => leadingCoverage(coverageList.value));
+const leadingPercent = computed(() => Math.round((leading.value?.progress ?? 0) * 100));
+const phoneExports = computed(() =>
+  spaceId.value && data.value
+    ? [
+        { href: exportUrl(spaceId.value, [data.value.id], "CLAIM"), title: "Export for a claim" },
+        { href: exportUrl(spaceId.value, [data.value.id], "SALE"), title: "Export for a sale" },
+      ]
+    : [],
+);
 const costs = computed(() => data.value?.costs);
 const currency = computed(() => data.value?.currency ?? "PLN");
 const today = new Date().toISOString().slice(0, 10);
@@ -193,7 +213,7 @@ async function destroy(): Promise<void> {
 <template>
   <RouterLink
     to="/items"
-    class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-text"
+    class="mb-4 hidden items-center gap-1.5 text-sm font-semibold text-muted hover:text-text lg:inline-flex"
   >
     <ArrowLeft class="size-4" aria-hidden="true" />
     Items
@@ -206,7 +226,184 @@ async function destroy(): Promise<void> {
   />
 
   <template v-else-if="data && costs">
-    <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <!-- Phone -->
+    <div class="lg:hidden" data-testid="phone-item">
+      <div class="-mt-1 mb-4 grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2">
+        <RouterLink
+          to="/items"
+          class="grid size-11 place-items-center rounded-full text-muted hover:bg-raised hover:text-text"
+          aria-label="Back to the items"
+        >
+          <ArrowLeft class="size-5" aria-hidden="true" />
+        </RouterLink>
+        <h1 class="truncate text-center text-[1.0625rem] font-bold">{{ data.name }}</h1>
+        <details class="group relative">
+          <summary
+            class="grid size-11 cursor-pointer list-none place-items-center rounded-full text-muted hover:bg-raised hover:text-text [&::-webkit-details-marker]:hidden"
+            aria-label="Actions"
+          >
+            <EllipsisVertical class="size-5" aria-hidden="true" />
+          </summary>
+          <ul
+            class="absolute right-0 z-30 mt-1 w-60 overflow-hidden rounded-panel border border-border bg-surface shadow-lg"
+          >
+            <li v-if="canEdit" class="border-b border-border">
+              <RouterLink
+                :to="`/items/${data.id}/edit`"
+                class="flex min-h-12 items-center gap-3 px-4 hover:bg-raised"
+              >
+                <Pencil class="size-4 text-muted" aria-hidden="true" />
+                Change
+              </RouterLink>
+            </li>
+            <li v-for="link in phoneExports" :key="link.href" class="border-b border-border">
+              <a
+                :href="link.href"
+                download
+                class="flex min-h-12 items-center gap-3 px-4 hover:bg-raised"
+              >
+                <FileText class="size-4 text-muted" aria-hidden="true" />
+                {{ link.title }}
+              </a>
+            </li>
+            <li v-if="canEdit">
+              <button
+                type="button"
+                class="flex min-h-12 w-full items-center gap-3 px-4 text-danger hover:bg-danger-wash"
+                @click="confirming = true"
+              >
+                <Trash2 class="size-4" aria-hidden="true" />
+                Delete
+              </button>
+            </li>
+          </ul>
+        </details>
+      </div>
+
+      <div class="grid gap-3">
+        <section
+          class="flex items-center gap-3.5 rounded-panel border border-border bg-surface p-4"
+          aria-label="Summary"
+        >
+          <span
+            class="grid size-14 shrink-0 place-items-center rounded-control border border-border text-muted"
+          >
+            <Package class="size-7" :stroke-width="1.5" aria-hidden="true" />
+          </span>
+          <div class="min-w-0">
+            <p class="truncate text-[1.0625rem] font-bold">{{ data.name }}</p>
+            <p class="text-sm text-muted">
+              {{ ITEM_CATEGORY_LABELS[data.category] }} · {{ formatIsoDate(data.purchasedOn) }} ·
+              <span class="figures font-mono text-text">{{ money(data.price, currency) }}</span>
+            </p>
+            <p
+              v-if="data.disposedOn"
+              class="mt-1.5 inline-flex rounded-md border border-border px-2 py-0.5 text-xs font-semibold text-muted"
+            >
+              Sold {{ formatIsoDate(data.disposedOn) }}
+            </p>
+            <p
+              v-else-if="leading"
+              class="mt-1.5 inline-flex rounded-md border px-2 py-0.5 text-xs font-semibold"
+              :class="{
+                'border-success/50 text-success': leading.state === 'ACTIVE',
+                'border-warning/60 text-warning': leading.state === 'ENDING',
+                'border-danger/60 text-danger': leading.state === 'EXPIRED',
+                'border-border text-muted': leading.state === 'UPCOMING',
+              }"
+            >
+              {{ COVERAGE_KIND_LABELS[leading.kind] }}:
+              {{ COVERAGE_STATE_LABELS[leading.state].toLowerCase() }}
+            </p>
+          </div>
+        </section>
+
+        <section
+          v-if="leading"
+          class="rounded-panel border border-border bg-surface p-4"
+          aria-labelledby="phone-progress-title"
+        >
+          <h2 id="phone-progress-title" class="font-semibold">
+            {{ COVERAGE_KIND_LABELS[leading.kind] }} progress
+          </h2>
+          <p class="mt-1 flex items-baseline justify-between gap-3 text-sm">
+            <span class="figures font-semibold text-primary">
+              {{
+                leading.daysLeft >= 0
+                  ? `${leading.daysLeft} ${leading.daysLeft === 1 ? "day" : "days"} left`
+                  : "Ended"
+              }}
+            </span>
+            <span class="text-muted">
+              {{ leading.daysLeft >= 0 ? "Ends" : "Ended" }} {{ formatIsoDate(leading.endsOn) }}
+            </span>
+          </p>
+          <div
+            class="mt-2.5 h-2 overflow-hidden rounded-full bg-raised"
+            role="progressbar"
+            :aria-valuenow="leadingPercent"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            :aria-label="`${leading.title}: ${leadingPercent} % of the period gone`"
+          >
+            <div class="h-full rounded-full bg-primary" :style="{ width: `${leadingPercent}%` }" />
+          </div>
+        </section>
+
+        <section
+          class="rounded-panel border border-border bg-surface p-4"
+          aria-labelledby="phone-tco-title"
+        >
+          <h2
+            id="phone-tco-title"
+            class="mb-3 flex items-baseline justify-between gap-3 font-semibold"
+          >
+            Cost of owning
+            <span class="figures font-mono text-sm font-normal text-muted"
+              >{{ money(costs.perYear, currency, true) }} / year</span
+            >
+          </h2>
+          <CostBar
+            :purchase="costs.purchase"
+            :upgrades="costs.upgrades"
+            :care="costs.care"
+            :paid="costs.paid"
+            :currency="currency"
+          />
+        </section>
+
+        <section
+          class="rounded-panel border border-border bg-surface p-4"
+          aria-labelledby="phone-value-title"
+        >
+          <h2 id="phone-value-title" class="font-semibold">Value over time</h2>
+          <p class="mb-2 text-sm text-muted">
+            Worth
+            <span class="figures font-mono text-primary">{{
+              money(costs.value, currency, true)
+            }}</span>
+            {{ data.disposedOn ? "when sold" : "today" }}.
+          </p>
+          <ValueCurve
+            :points="costs.curve"
+            :today="data.disposedOn ?? today"
+            :value="costs.value"
+            :currency="currency"
+          />
+        </section>
+
+        <section class="pt-2" aria-labelledby="phone-documents-title">
+          <h2 id="phone-documents-title" class="mb-2 font-semibold">Connected documents</h2>
+          <ConnectedDocuments :item="data" :coverages="coverageList" />
+        </section>
+        <section class="pt-2" aria-labelledby="phone-notifications-title">
+          <h2 id="phone-notifications-title" class="mb-2 font-semibold">Notifications</h2>
+          <ReminderNote />
+        </section>
+      </div>
+    </div>
+
+    <header class="mb-8 hidden flex-wrap items-end justify-between gap-4 lg:flex">
       <div class="min-w-0">
         <p class="mb-2 text-sm text-muted">
           {{ ITEM_CATEGORY_LABELS[data.category] }}
@@ -227,14 +424,12 @@ async function destroy(): Promise<void> {
             Serial number <span class="font-mono text-text">{{ data.serialNumber }}</span>.</span
           >
         </p>
-        <RouterLink
-          v-if="data.document"
-          :to="`/documents/${data.document.id}`"
-          class="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-raised px-3 text-sm hover:border-border-strong"
-        >
-          <Receipt class="size-4 text-muted" aria-hidden="true" />
-          {{ data.document.title }}
-        </RouterLink>
+        <ConnectedDocuments
+          v-if="coverages.data.value"
+          class="mt-3"
+          :item="data"
+          :coverages="coverageList"
+        />
       </div>
       <div class="flex flex-wrap gap-3">
         <ExportMenu v-if="spaceId" :space-id="spaceId" :item-ids="[data.id]" />
@@ -253,7 +448,7 @@ async function destroy(): Promise<void> {
       </div>
     </header>
 
-    <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Costs in short">
+    <section class="hidden gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-4" aria-label="Costs in short">
       <KpiCard
         label="Paid in all"
         :value="money(costs.paid, currency, true)"
@@ -283,7 +478,7 @@ async function destroy(): Promise<void> {
       />
     </section>
 
-    <div class="mt-8 grid gap-6 xl:grid-cols-2">
+    <div class="mt-8 hidden gap-6 lg:grid xl:grid-cols-2">
       <section
         class="rounded-panel border border-border bg-surface p-5"
         aria-labelledby="cost-title"
@@ -424,7 +619,7 @@ async function destroy(): Promise<void> {
         <li
           v-for="expense in data.expenses"
           :key="expense.id"
-          class="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3"
+          class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:flex sm:flex-wrap"
         >
           <div class="min-w-0 flex-1">
             <p class="font-semibold">{{ expense.description }}</p>
@@ -441,26 +636,28 @@ async function destroy(): Promise<void> {
               </RouterLink>
             </p>
           </div>
-          <span class="font-mono font-semibold tabular-nums">{{
-            money(expense.amount, currency)
-          }}</span>
-          <div v-if="canEdit" class="flex gap-1">
-            <button
-              type="button"
-              class="grid size-10 place-items-center rounded-control text-muted hover:bg-raised hover:text-text"
-              :aria-label="`Change ${expense.description}`"
-              @click="startEditing(expense)"
-            >
-              <Pencil class="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              class="grid size-10 place-items-center rounded-control text-muted hover:bg-raised hover:text-danger"
-              :aria-label="`Delete ${expense.description}`"
-              @click="askToDelete(expense)"
-            >
-              <Trash2 class="size-4" aria-hidden="true" />
-            </button>
+          <div class="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
+            <span class="whitespace-nowrap font-mono font-semibold tabular-nums">{{
+              money(expense.amount, currency)
+            }}</span>
+            <div v-if="canEdit" class="flex gap-1">
+              <button
+                type="button"
+                class="grid size-10 place-items-center rounded-control text-muted hover:bg-raised hover:text-text"
+                :aria-label="`Change ${expense.description}`"
+                @click="startEditing(expense)"
+              >
+                <Pencil class="size-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                class="grid size-10 place-items-center rounded-control text-muted hover:bg-raised hover:text-danger"
+                :aria-label="`Delete ${expense.description}`"
+                @click="askToDelete(expense)"
+              >
+                <Trash2 class="size-4" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </li>
       </ul>

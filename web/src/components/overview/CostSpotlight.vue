@@ -1,12 +1,15 @@
 <script setup lang="ts">
 /**
  * The overview's cost panel for one item (the one that costs the most a year): what it has cost, as the waterfall
- * from the item page, and its value over time.
+ * from the item page, its value over time, the documents it is connected to, and where reminders go.
  */
 import { Package } from "lucide-vue-next";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { useItem, type ItemSummary } from "@/api/items";
+import { useCoverages } from "@/api/warranties";
+import ReminderNote from "@/components/ReminderNote.vue";
+import ConnectedDocuments from "@/components/items/ConnectedDocuments.vue";
 import CostWaterfall from "@/components/charts/CostWaterfall.vue";
 import ValueCurve from "@/components/charts/ValueCurve.vue";
 import { ITEM_CATEGORY_LABELS, money } from "@/lib/items";
@@ -18,6 +21,10 @@ const detail = useItem(
   computed(() => props.item.id),
 );
 const costs = computed(() => detail.data.value?.costs);
+const coverages = useCoverages(
+  computed(() => props.spaceId),
+  computed(() => ({ item: props.item.id })),
+);
 const today = new Date().toISOString().slice(0, 10);
 </script>
 
@@ -72,6 +79,20 @@ const today = new Date().toISOString().slice(0, 10);
         </div>
       </div>
       <p v-else class="text-muted">Loading the costs…</p>
+      <div class="grid gap-5 border-t border-border pt-4 sm:grid-cols-2">
+        <div class="min-w-0">
+          <h3 class="mb-2 text-sm font-semibold">Connected documents</h3>
+          <ConnectedDocuments
+            v-if="detail.data.value && coverages.data.value"
+            :item="detail.data.value"
+            :coverages="coverages.data.value.coverages"
+          />
+        </div>
+        <div class="min-w-0">
+          <h3 class="mb-2 text-sm font-semibold">Notifications</h3>
+          <ReminderNote />
+        </div>
+      </div>
     </div>
   </section>
 </template>

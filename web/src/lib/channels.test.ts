@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { channelUrl } from "./channels";
+import { channelName, channelUrl, reminderSummary } from "./channels";
 
 describe("channelUrl", () => {
   it("builds a Telegram URL from a bot token and a chat id", () => {
@@ -48,5 +48,34 @@ describe("channelUrl", () => {
       url: "gotify://host/token",
     });
     expect(channelUrl("other", { url: "not a url" })).toHaveProperty("error");
+  });
+});
+
+describe("reminderSummary", () => {
+  const on = { enabled: true, sending: true, daysBefore: [1, 30, 7] };
+
+  it("names each service once, with the days before", () => {
+    expect(
+      reminderSummary(on, [{ scheme: "tgram" }, { scheme: "discord" }, { scheme: "tgram" }]),
+    ).toEqual({
+      state: "on",
+      text: "Reminders go to Telegram and Discord 30, 7 and 1 days before.",
+    });
+    expect(reminderSummary({ ...on, daysBefore: [] }, [{ scheme: "mailtos" }]).text).toBe(
+      "Reminders go to e-mail.",
+    );
+  });
+
+  it("says plainly when nothing will be sent", () => {
+    expect(reminderSummary({ ...on, sending: false }, [{ scheme: "tgram" }]).state).toBe(
+      "cannot-send",
+    );
+    expect(reminderSummary({ ...on, enabled: false }, [{ scheme: "tgram" }]).state).toBe("off");
+    expect(reminderSummary(on, []).state).toBe("no-channel");
+  });
+
+  it("shows an unknown scheme as it is", () => {
+    expect(channelName("pushover")).toBe("pushover");
+    expect(channelName("ntfys")).toBe("ntfy");
   });
 });

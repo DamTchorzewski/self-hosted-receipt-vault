@@ -36,7 +36,7 @@ interface Command {
 }
 
 const commands = computed<Command[]>(() => [
-  ...NAVIGATION.map((entry) => ({
+  ...NAVIGATION.filter((entry) => !entry.admin || me.data.value?.instanceAdmin).map((entry) => ({
     id: `go-${entry.name}`,
     label: entry.label,
     group: "Go to",

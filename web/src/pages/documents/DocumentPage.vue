@@ -140,7 +140,7 @@ async function destroy(): Promise<void> {
 <template>
   <RouterLink
     to="/documents"
-    class="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-text"
+    class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-text"
   >
     <ArrowLeft class="size-4" aria-hidden="true" />
     Documents
@@ -161,7 +161,9 @@ async function destroy(): Promise<void> {
     v-else-if="document.data.value && spaceId"
     class="grid gap-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
   >
-    <aside class="lg:sticky lg:top-24 lg:self-start">
+    <aside
+      class="mx-auto w-full max-w-[17rem] sm:max-w-xs lg:sticky lg:top-24 lg:max-w-none lg:self-start"
+    >
       <div
         class="scan-frame"
         :class="{
