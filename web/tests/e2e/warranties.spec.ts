@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mockApi, trackErrors } from "./helpers";
+import { mockApi, onPhone, trackErrors } from "./helpers";
 
 test("the countdown groups dates by where they stand and the overview counts them", async ({
   page,
@@ -17,9 +17,9 @@ test("the countdown groups dates by where they stand and the overview counts the
   const figures = page.getByRole("region", { name: "Figures" });
   await expect(figures).toContainText("Active warranties2");
   await expect(figures).toContainText("Ending within 30 days1");
-  await expect(page.getByRole("region", { name: "Ending next" })).toContainText(
-    "Lawn mower service",
-  );
+  await expect(
+    page.getByRole("region", { name: onPhone() ? "Warranty countdown" : "Ending next" }),
+  ).toContainText("Lawn mower service");
   expectNoErrors();
 });
 

@@ -33,8 +33,14 @@ axe runs on every page in both themes (`a11y.spec.ts`).
   review. KPI cards carry a faint 24 px grid (`.grid-texture`).
 - **Shape**: radius 8 px for controls and 14 px for panels, 1 px borders, no shadows.
 - **Layout**: a header with the wordmark, version, the command palette (`⌘K` / `Ctrl K`), the system status and
-  the one primary action ("Scan a receipt"); a navigation panel on the left. On phones, a bottom bar with
-  Overview, Inbox, Items and Warranties.
+  the one primary action ("Scan a receipt"); a navigation panel on the left.
+- **Phone layout** (below 1024 px) is its own, after the phone concept, not the desktop squeezed: a compact
+  header (name, version, one status line, search, the avatar that opens the account sheet with the space,
+  inbox, search, system, settings, theme and sign out), the tab bar Overview / Items / Documents / Warranties,
+  and a floating "Scan a receipt" button that opens the camera (`capture="environment"`); the photo goes to
+  the inbox, is straightened and read like any upload. The overview shows the figures as 2 × 2 tiles, the
+  warranty countdown and where reminders go; an item opens with its warranty progress, a split cost bar, the
+  value curve, its connected documents and reminders; a document keeps "Confirm details" above the tab bar.
 - **Copy**: sentence case, plain verbs, no all-caps labels; demo data uses fictional shops and products.
 - **Motion**: 150–220 ms, only in answer to an action; `prefers-reduced-motion` turns it off.
 - **Libraries** of DESIGN.md join with the first screen that needs them, so no unused code ships: vue-echarts

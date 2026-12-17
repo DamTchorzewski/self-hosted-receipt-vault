@@ -1,6 +1,6 @@
 # Status
 
-What works, what is next and what waits for the owner, as of **2026-12-16**. The plan is in [plan.md](plan.md).
+What works, what is next and what waits for the owner, as of **2026-12-17**. The plan is in [plan.md](plan.md).
 
 ## Milestones
 
@@ -133,6 +133,22 @@ What works, what is next and what waits for the owner, as of **2026-12-16**. The
   preview, all made from a seeded instance of the real image by scripts in `scripts/`.
 - Proven by `SecurityIT`, `SignInLimiterTest`, `SecurityHeadersTest`, `KindsTest`, `DocumentsIT`, the stack
   test with backup and restore, and all e2e tests running under the production policy.
+
+## Works (concept pass 2)
+
+- A phone layout of its own after the phone concept ([frontend.md](frontend.md)): compact header, account
+  sheet, tab bar, a floating "Scan a receipt" button straight to the camera and the OCR flow, phone screens
+  for the overview, the item and the document. The differences checked are in
+  [concept-review.md](concept-review.md).
+- Connected documents as chips (the receipt and the documents of an item's expenses and warranties) on the
+  overview's cost panel and the item page.
+- Notifications: where the person's reminders really go (the services of their Apprise channels and the days
+  before), or plainly that they are off or have nowhere to go, with a link to set them up.
+- System and logs: the state of each part and the latest 1000 lines of the server's own log, kept in memory,
+  filtered by level and text, followed live and downloadable; for the administrator of the instance only
+  (`GET /api/system/logs`, 403 for anyone else).
+- Proven by `LogBufferTest`, `ServerLogIT`, unit tests of the reminder summary, connected documents and the
+  phone status line, and e2e tests of every new screen on desktop and phone.
 
 ## Next
 

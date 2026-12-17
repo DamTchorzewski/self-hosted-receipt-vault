@@ -175,11 +175,11 @@ async function leave() {
         v-if="me.data.value"
         type="button"
         class="grid size-10 shrink-0 place-items-center rounded-full border border-primary/60 bg-primary-wash text-sm font-bold text-primary"
-        :aria-label="`Account of ${me.data.value.displayName}`"
         aria-haspopup="dialog"
         @click="account = true"
       >
-        {{ initials || "?" }}
+        <span aria-hidden="true">{{ initials || "?" }}</span>
+        <span class="sr-only">Account of {{ me.data.value.displayName }}</span>
       </button>
     </header>
 
