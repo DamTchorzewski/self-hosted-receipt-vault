@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mockApi, trackErrors } from "./helpers";
+import { mockApi, onPhone, trackErrors } from "./helpers";
 
 const LAPTOP = "/items/0193f2a0-0000-7000-8000-0000000000e1";
 
@@ -31,6 +31,22 @@ test("an item shows what it cost, what it is worth and its expenses", async ({ p
   const expectNoErrors = trackErrors(page);
   await mockApi(page);
   await page.goto(LAPTOP);
+
+  if (onPhone()) {
+    const phone = page.getByTestId("phone-item");
+    const cost = phone.getByRole("region", { name: /Cost of owning/ });
+    await expect(cost).toContainText("Paid in all");
+    await expect(cost).toContainText("PLN 6,900");
+    await expect(
+      phone.getByRole("list", { name: "Connected documents" }).getByRole("link", {
+        name: /Cordless drill invoice/,
+      }),
+    ).toBeVisible();
+    await expect(phone.getByRole("region", { name: "Value over time" })).toBeVisible();
+    await expect(page.getByText("Battery")).toBeVisible();
+    expectNoErrors();
+    return;
+  }
 
   const figures = page.getByRole("region", { name: "Costs in short" });
   await expect(figures).toContainText("Paid in all");
@@ -122,4 +138,43 @@ test("a document lists the items it belongs to", async ({ page }) => {
   await page.goto("/documents/0193f2a0-0000-7000-8000-0000000000d2");
   await page.getByRole("region", { name: "Belongs to" }).getByRole("link").click();
   await expect(page).toHaveURL(/\/items\/0193f2a0-0000-7000-8000-0000000000e1$/);
+});
+
+test("an item names its connected documents and where reminders go", async ({ page }) => {
+  const expectNoErrors = trackErrors(page);
+  const api = await mockApi(page);
+  api.channels.push(
+    { id: "c1", name: "Phone", scheme: "tgram", createdAt: "2026-12-01T10:00:00Z" },
+    { id: "c2", name: "Team", scheme: "discord", createdAt: "2026-12-01T10:00:00Z" },
+  );
+  await page.goto(LAPTOP);
+  const scope = onPhone() ? page.getByTestId("phone-item") : page.locator("main");
+  await expect(
+    scope
+      .getByRole("list", { name: "Connected documents" })
+      .first()
+      .getByRole("link", { name: /Receipt.*Cordless drill invoice/ }),
+  ).toBeVisible();
+  if (onPhone()) {
+    await expect(scope.getByTestId("reminder-note")).toHaveText(
+      /Reminders go to Telegram and Discord 30, 7 and 1 days before\./,
+    );
+  }
+  expectNoErrors();
+});
+
+test("the overview says plainly when reminders have nowhere to go", async ({ page }) => {
+  const expectNoErrors = trackErrors(page);
+  await mockApi(page);
+  await page.goto("/");
+  await expect(page.getByTestId("reminder-note").locator("visible=true")).toContainText(
+    "Reminders have nowhere to go yet.",
+  );
+  await expect(
+    page
+      .getByTestId("reminder-note")
+      .locator("visible=true")
+      .getByRole("link", { name: "Set up reminders" }),
+  ).toHaveAttribute("href", "/settings#reminders");
+  expectNoErrors();
 });

@@ -80,7 +80,7 @@ const more = computed(() =>
           >
             <Sun v-if="theme === 'dark'" class="size-[1.125rem]" aria-hidden="true" />
             <Moon v-else class="size-[1.125rem]" aria-hidden="true" />
-            {{ theme === "dark" ? "Light theme" : "Dark theme" }}
+            {{ theme === "dark" ? "Use the light theme" : "Use the dark theme" }}
           </button>
           <button
             type="button"

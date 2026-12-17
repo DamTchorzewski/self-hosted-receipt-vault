@@ -274,6 +274,20 @@ await call("POST", `${api}/coverages`, {
   repeatMonths: 12,
 });
 
+// Reminders by e-mail to the made-up account: the overview and item pages show where they go. The SMTP server does
+// not exist, so nothing leaves the machine; a due reminder lands in the delivery log as failed.
+await call("POST", "/api/me/notifications/channels", {
+  name: "E-mail",
+  url: "mailtos://smtp.example.test?user=demo%40example.test&pass=demo&from=demo%40example.test&to=demo%40example.test",
+});
+await call("PUT", "/api/me/notifications/settings", {
+  enabled: true,
+  zone: "Europe/Warsaw",
+  remindAt: "09:00",
+  daysBefore: [30, 7, 1],
+  kinds: ["WARRANTY", "STATUTORY", "INSURANCE", "INSPECTION", "SERVICE"],
+});
+
 console.log(
   `seeded ${base}: ${Object.keys(docs).length} documents, 6 items (account in build/demo/account.json)`,
 );

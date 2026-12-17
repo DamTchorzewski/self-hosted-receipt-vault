@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mockApi, trackErrors } from "./helpers";
+import { mockApi, openAccount, trackErrors } from "./helpers";
 
 test("an owner sees the members and creates an invitation link", async ({ page }) => {
   const expectNoErrors = trackErrors(page);
@@ -24,6 +24,7 @@ test("a new API token is shown once", async ({ page }) => {
 test("the space switch is remembered", async ({ page }) => {
   await mockApi(page);
   await page.goto("/settings");
+  await openAccount(page);
   const switcher = page
     .getByRole("combobox", { name: "Space", exact: true })
     .locator("visible=true");

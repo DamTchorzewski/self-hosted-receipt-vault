@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { HOME, mockApi, trackErrors } from "./helpers";
+import { HOME, mockApi, onPhone, trackErrors } from "./helpers";
 
 const LAPTOP = "0193f2a0-0000-7000-8000-0000000000e1";
 
@@ -7,6 +7,19 @@ test("an item is exported for a claim or a sale", async ({ page }) => {
   const expectNoErrors = trackErrors(page);
   await mockApi(page);
   await page.goto(`/items/${LAPTOP}`);
+  if (onPhone()) {
+    await page.getByLabel("Actions").click();
+    await expect(page.getByRole("link", { name: "Export for a claim" })).toHaveAttribute(
+      "href",
+      `/api/spaces/${HOME}/exports/items.zip?item=${LAPTOP}&purpose=CLAIM`,
+    );
+    await expect(page.getByRole("link", { name: "Export for a sale" })).toHaveAttribute(
+      "href",
+      `/api/spaces/${HOME}/exports/items.zip?item=${LAPTOP}&purpose=SALE`,
+    );
+    expectNoErrors();
+    return;
+  }
   await page.getByText("Export", { exact: true }).click();
   const menu = page.getByRole("list", { name: "Export" });
   await expect(menu.getByRole("link", { name: /For a warranty claim/ })).toHaveAttribute(

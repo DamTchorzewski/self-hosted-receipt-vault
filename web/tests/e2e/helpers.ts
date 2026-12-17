@@ -1,4 +1,4 @@
-import { expect, type Page, type Route } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 
 /** Every page of the app, by path and its visible heading. */
 export const ROUTES = [
@@ -390,6 +390,8 @@ export interface FakeApi {
 
 interface Options {
   signedIn?: boolean;
+  /** Whether Ada administers the instance (default true): only then she reads the server log. */
+  admin?: boolean;
   signup?: "FIRST_ACCOUNT" | "OPEN" | "INVITE";
   oidc?: boolean;
   /** Whether search by meaning has a model (default true). */
@@ -539,6 +541,30 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
     }
 
     switch (call) {
+      case "GET /api/system/logs":
+        if (options.admin === false) {
+          return problem(
+            route,
+            403,
+            "not-administrator",
+            "Only the administrator of this server can read its log.",
+          );
+        }
+        return route.fulfill({
+          json: {
+            kept: 1000,
+            startedAt: "2026-12-17T08:00:00Z",
+            lines: SERVER_LOG.filter(
+              (line) =>
+                LEVELS.indexOf(line.level) >=
+                  LEVELS.indexOf(url.searchParams.get("level") ?? "INFO") &&
+                Number(url.searchParams.get("after") ?? 0) < line.seq &&
+                `${line.logger} ${line.message}`
+                  .toLowerCase()
+                  .includes((url.searchParams.get("contains") ?? "").toLowerCase()),
+            ),
+          },
+        });
       case "GET /api/system/info":
         return route.fulfill({
           json: { name: "OwnLedger", version: "0.1.0", capabilities: state.capabilities },
@@ -554,7 +580,7 @@ export async function mockApi(page: Page, options: Options = {}): Promise<FakeAp
         });
       case "GET /api/me":
         return state.signedIn
-          ? route.fulfill({ json: ADA })
+          ? route.fulfill({ json: { ...ADA, instanceAdmin: options.admin ?? true } })
           : problem(route, 401, "unauthenticated", "Sign in first.");
       case "POST /api/auth/login":
         if (body?.password !== "correct horse battery") {
@@ -1005,3 +1031,40 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 }
+
+/** Whether the test runs in the phone project, where the app has its own phone layout. */
+export const onPhone = () => test.info().project.name === "mobile";
+
+/** On a phone, opens the account sheet (space, theme, sign out); on a desktop these are in the header. */
+export async function openAccount(page: Page): Promise<void> {
+  if (onPhone()) await page.getByRole("button", { name: /^Account of / }).click();
+}
+
+const LEVELS = ["TRACE", "DEBUG", "INFO", "WARN", "ERROR"];
+const SERVER_LOG = [
+  {
+    seq: 1,
+    at: "2026-12-17T08:00:01Z",
+    level: "INFO",
+    logger: "p.d.o.OwnLedgerApplication",
+    thread: "main",
+    message: "Started OwnLedgerApplication in 4.1 seconds",
+  },
+  {
+    seq: 2,
+    at: "2026-12-17T08:05:00Z",
+    level: "WARN",
+    logger: "p.d.o.d.i.OcrReader",
+    thread: "reader-1",
+    message: "OCR took 41 s for IMG_2041.jpg",
+  },
+  {
+    seq: 3,
+    at: "2026-12-17T08:06:00Z",
+    level: "ERROR",
+    logger: "p.d.o.n.i.ReminderSweep",
+    thread: "scheduler-1",
+    message: "A reminder was not sent",
+    error: "java.io.IOException: Apprise did not answer",
+  },
+];

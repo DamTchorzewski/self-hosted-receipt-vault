@@ -26,6 +26,12 @@ const ICONS: Record<CoverageKind, LucideIcon> = {
   SERVICE: Wrench,
 };
 
+/** The kind, and the warranty's own name when the card is titled by its item. */
+const subtitle = computed(() => {
+  const kind = COVERAGE_KIND_LABELS[props.coverage.kind];
+  const item = props.coverage.item;
+  return item && props.coverage.title !== item.name ? `${kind} · ${props.coverage.title}` : kind;
+});
 const percent = computed(() => Math.round(props.coverage.progress * 100));
 const badge = computed(() => {
   const days = props.coverage.daysLeft;
@@ -62,9 +68,7 @@ const target = computed(() =>
         <span class="block truncate font-semibold">{{
           coverage.item?.name ?? coverage.title
         }}</span>
-        <span class="block truncate text-xs text-muted">{{
-          COVERAGE_KIND_LABELS[coverage.kind]
-        }}</span>
+        <span class="block truncate text-xs text-muted">{{ subtitle }}</span>
       </span>
       <span
         class="figures shrink-0 rounded-md border px-2 py-0.5 text-xs font-semibold"

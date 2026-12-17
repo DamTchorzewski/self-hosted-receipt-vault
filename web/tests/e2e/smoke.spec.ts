@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ROUTES, expectNoHorizontalScroll, mockApi, trackErrors } from "./helpers";
+import { ROUTES, expectNoHorizontalScroll, mockApi, openAccount, trackErrors } from "./helpers";
 
 for (const route of ROUTES) {
   test(`${route.path} shows its page without errors`, async ({ page }) => {
@@ -27,7 +27,8 @@ test("the theme switch is remembered", async ({ page }) => {
   await mockApi(page);
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Use the dark theme" }).first().click();
+  await openAccount(page);
+  await page.getByRole("button", { name: "Use the dark theme" }).locator("visible=true").click();
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
