@@ -172,7 +172,7 @@ export type ReminderState = "on" | "off" | "no-channel" | "cannot-send";
 export function reminderSummary(
   settings: { enabled: boolean; sending: boolean; daysBefore: number[] },
   channels: { scheme: string }[],
-): { state: ReminderState; text: string } {
+): { state: ReminderState; text: string; short?: string } {
   if (!settings.sending)
     return { state: "cannot-send", text: "This server cannot send reminders yet." };
   if (!settings.enabled) return { state: "off", text: "Reminders are switched off." };
@@ -180,5 +180,9 @@ export function reminderSummary(
   const where = joinNames(channels.map((c) => channelName(c.scheme)));
   const days = [...settings.daysBefore].sort((a, b) => b - a);
   const when = days.length ? ` ${joinNames(days.map(String))} days before` : "";
-  return { state: "on", text: `Reminders go to ${where}${when}.` };
+  return {
+    state: "on",
+    text: `Reminders go to ${where}${when}.`,
+    short: `Reminders active via ${where}`,
+  };
 }

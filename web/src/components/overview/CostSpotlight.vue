@@ -33,14 +33,9 @@ const today = new Date().toISOString().slice(0, 10);
     class="flex flex-col rounded-panel border border-border bg-surface"
     aria-labelledby="spotlight-title"
   >
-    <div class="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
-      <h2 id="spotlight-title" class="text-lg font-bold">Cost of owning</h2>
-      <RouterLink
-        :to="`/items/${item.id}`"
-        class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
-        >Open the item</RouterLink
-      >
-    </div>
+    <h2 id="spotlight-title" class="border-b border-border px-5 py-4 text-lg font-bold">
+      Asset TCO &amp; depreciation matrix
+    </h2>
     <div class="grid flex-1 content-start gap-5 p-5">
       <div class="flex items-center gap-4 border-b border-border pb-4">
         <span
@@ -48,19 +43,28 @@ const today = new Date().toISOString().slice(0, 10);
         >
           <Package class="size-6" :stroke-width="1.5" aria-hidden="true" />
         </span>
-        <div class="min-w-0">
-          <p class="text-sm text-muted">Costs the most a year</p>
+        <div class="min-w-0 flex-1">
+          <p class="text-sm text-muted">Selected item · costs the most a year</p>
           <p class="truncate text-lg font-bold">{{ item.name }}</p>
-          <p class="text-sm text-muted">
+          <p class="truncate text-sm text-muted">
             {{ ITEM_CATEGORY_LABELS[item.category] }} ·
             {{ money(item.perYear, item.currency, true) }} a year
           </p>
         </div>
+        <RouterLink
+          :to="`/items/${item.id}`"
+          class="inline-flex h-10 shrink-0 items-center rounded-control border border-border-strong px-4 text-sm font-semibold hover:bg-raised"
+          >View details<span class="sr-only"> of {{ item.name }}</span></RouterLink
+        >
       </div>
-      <div v-if="costs" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-        <div class="min-w-0">
-          <h3 class="mb-2 text-sm font-semibold">What it has cost</h3>
+      <div v-if="costs" class="grid gap-5 md:grid-cols-2 md:divide-x md:divide-border">
+        <div class="min-w-0 md:pr-5">
+          <h3 class="mb-1 text-sm font-semibold">
+            Total cost of ownership
+            <span class="font-normal text-muted">({{ item.currency }})</span>
+          </h3>
           <CostWaterfall
+            compact
             :purchase="costs.purchase"
             :upgrades="costs.upgrades"
             :care="costs.care"
@@ -68,9 +72,10 @@ const today = new Date().toISOString().slice(0, 10);
             :currency="item.currency"
           />
         </div>
-        <div class="min-w-0">
-          <h3 class="mb-2 text-sm font-semibold">Value over time</h3>
+        <div class="min-w-0 md:pl-5">
+          <h3 class="mb-1 text-sm font-semibold">Depreciation curve</h3>
           <ValueCurve
+            compact
             :points="costs.curve"
             :today="item.disposedOn ?? today"
             :value="costs.value"
@@ -79,7 +84,7 @@ const today = new Date().toISOString().slice(0, 10);
         </div>
       </div>
       <p v-else class="text-muted">Loading the costs…</p>
-      <div class="grid gap-5 border-t border-border pt-4 sm:grid-cols-2">
+      <div class="grid gap-5 border-t border-border pt-4 md:grid-cols-2">
         <div class="min-w-0">
           <h3 class="mb-2 text-sm font-semibold">Connected documents</h3>
           <ConnectedDocuments
@@ -90,7 +95,7 @@ const today = new Date().toISOString().slice(0, 10);
         </div>
         <div class="min-w-0">
           <h3 class="mb-2 text-sm font-semibold">Notifications</h3>
-          <ReminderNote />
+          <ReminderNote compact />
         </div>
       </div>
     </div>

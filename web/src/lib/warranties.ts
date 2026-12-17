@@ -55,6 +55,22 @@ export function plusMonths(iso: string, months: number): string {
   return target.toISOString().slice(0, 10);
 }
 
+/**
+ * How far a warranty of some months from a purchase date has run on a day: when it ends, the days left (negative once
+ * it ended) and the share of it used up, 0 to 1.
+ */
+export function warrantyProgress(
+  bought: string,
+  months: number,
+  today: string,
+): { ends: string; daysLeft: number; used: number } {
+  const ends = plusMonths(bought, months);
+  const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+  const total = Math.max(1, day(ends) - day(bought));
+  const daysLeft = Math.round(day(ends) - day(today));
+  return { ends, daysLeft, used: Math.min(1, Math.max(0, (total - daysLeft) / total)) };
+}
+
 export const isoDay = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
