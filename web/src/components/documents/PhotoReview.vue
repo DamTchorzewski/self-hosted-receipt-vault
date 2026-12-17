@@ -2,7 +2,7 @@
 /**
  * The review of a camera photo before it is uploaded: the receipt's edges are found, shown as four corners that can
  * be dragged (or moved with the arrow keys), and the photo is straightened to them. The photo can also be sent as
- * taken.
+ * taken. On a phone it fills the screen; on a desktop it is a dialog.
  */
 import {
   DialogContent,
@@ -188,7 +188,7 @@ function asTaken(): void {
     <DialogPortal>
       <DialogOverlay class="fixed inset-0 z-50 bg-black/70" />
       <DialogContent
-        class="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-1rem)] w-[min(36rem,calc(100vw-1rem))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-panel border border-border bg-surface p-4 text-text sm:p-6"
+        class="fixed inset-0 z-50 flex flex-col bg-surface px-4 pt-[calc(env(safe-area-inset-top)+1rem)] pb-[calc(env(safe-area-inset-bottom)+1rem)] text-text lg:inset-auto lg:top-1/2 lg:left-1/2 lg:max-h-[calc(100dvh-1rem)] lg:w-[min(36rem,calc(100vw-1rem))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-panel lg:border lg:border-border lg:p-6"
       >
         <DialogTitle class="text-lg font-bold">Straighten the photo</DialogTitle>
         <DialogDescription class="mt-1 text-[0.9375rem] text-muted">
@@ -201,10 +201,10 @@ function asTaken(): void {
         <div class="mt-4 flex min-h-0 flex-1 items-center justify-center">
           <div
             ref="frame"
-            class="relative max-h-full touch-none select-none"
+            class="relative max-h-full touch-none select-none [--photo-height:100dvh] lg:[--photo-height:60dvh]"
             :style="{
               aspectRatio: `${size.width} / ${size.height}`,
-              height: size.height >= size.width ? 'min(60dvh, 100%)' : 'auto',
+              height: size.height >= size.width ? 'min(var(--photo-height), 100%)' : 'auto',
               width: size.height >= size.width ? 'auto' : '100%',
             }"
             @pointermove="drag"

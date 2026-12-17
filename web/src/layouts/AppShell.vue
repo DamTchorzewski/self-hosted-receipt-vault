@@ -4,7 +4,7 @@
  * search in the middle, one system status, "Scan receipt" and the avatar menu (space, theme, sign out), and a sidebar
  * of sections with their counts. On a phone it is its own layout, as in the phone concept: a compact header (name, version, one status
  * line, search, the avatar that opens the account sheet), the tab bar Overview / Items / Documents / Warranties, and
- * a floating "Scan receipt" button that opens the camera and sends the photo to the inbox to be read.
+ * a floating lime "Scan receipt" button that opens the full-screen scan.
  */
 import { Plus, ScanLine, Search } from "lucide-vue-next";
 import { computed, ref } from "vue";
@@ -19,7 +19,7 @@ import { useDocuments } from "@/api/documents";
 import { useItems } from "@/api/items";
 import { useSystemInfo } from "@/api/system";
 import { useCoverageSummary } from "@/api/warranties";
-import { pendingPhotos, statusLine } from "@/lib/capture";
+import { statusLine } from "@/lib/capture";
 import { NAVIGATION, TABS } from "@/lib/navigation";
 import { useCurrentSpace } from "@/lib/space";
 
@@ -67,16 +67,6 @@ const scanHere = computed(
     space.value.role !== "VIEWER" &&
     ["overview", "items", "documents", "warranties"].includes(String(route.name)),
 );
-const camera = ref<HTMLInputElement>();
-
-async function photographed(event: Event): Promise<void> {
-  const input = event.target as HTMLInputElement;
-  const files = Array.from(input.files ?? []);
-  input.value = "";
-  if (!files.length) return;
-  pendingPhotos.value = [...pendingPhotos.value, ...files];
-  await router.push("/inbox");
-}
 
 async function leave() {
   account.value = false;
@@ -231,25 +221,17 @@ async function leave() {
       </main>
     </div>
 
-    <!-- Phone: the floating scan button, straight to the camera -->
-    <label
+    <!-- Phone: the floating scan button, to the full-screen scan -->
+    <RouterLink
       v-if="scanHere"
-      class="fixed right-4 z-40 inline-flex h-13 cursor-pointer items-center gap-2 rounded-full bg-scan px-5 text-[0.9375rem] font-semibold text-on-scan shadow-lg shadow-black/40 transition-[filter] duration-150 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-scan hover:brightness-105 lg:hidden"
+      to="/scan"
+      class="fixed right-4 z-40 inline-flex h-13 items-center gap-2 rounded-full bg-scan px-5 text-[0.9375rem] font-semibold text-on-scan shadow-lg shadow-black/40 transition-[filter] duration-150 hover:brightness-105 focus-visible:outline-scan lg:hidden"
       style="bottom: calc(env(safe-area-inset-bottom) + 5rem)"
       data-testid="scan-button"
     >
       <ScanLine class="size-5" aria-hidden="true" />
       Scan receipt
-      <input
-        ref="camera"
-        type="file"
-        accept="image/*"
-        capture="environment"
-        class="sr-only"
-        data-testid="scan-camera-input"
-        @change="photographed"
-      />
-    </label>
+    </RouterLink>
 
     <nav
       class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"

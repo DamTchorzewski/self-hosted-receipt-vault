@@ -4,12 +4,11 @@
  * a file already in the space links to the document that has it. A camera photo is straightened first.
  */
 import { Camera, CircleAlert, CircleCheck, Copy, LoaderCircle, ScanLine } from "lucide-vue-next";
-import { computed, ref, toRef, watch } from "vue";
+import { computed, ref, toRef } from "vue";
 import { RouterLink } from "vue-router";
 import { useUploads, type UploadState } from "@/api/documents";
 import PhotoReview from "@/components/documents/PhotoReview.vue";
 import Button from "@/components/ui/Button.vue";
-import { pendingPhotos, takePendingPhotos } from "@/lib/capture";
 import { ACCEPTED_FILES, formatBytes } from "@/lib/documents";
 
 const props = defineProps<{ spaceId: string }>();
@@ -21,15 +20,6 @@ const over = ref(false);
 const photos = ref<File[]>([]);
 const reviewing = computed(() => photos.value[0] ?? null);
 let depth = 0;
-
-// Photos taken with the phone's "Scan receipt" button come here to be straightened and read.
-watch(
-  () => pendingPhotos.value.length,
-  (waiting) => {
-    if (waiting) photos.value = [...photos.value, ...takePendingPhotos()];
-  },
-  { immediate: true },
-);
 
 const finished = computed(() =>
   uploads.some((u) => u.state !== "waiting" && u.state !== "sending"),

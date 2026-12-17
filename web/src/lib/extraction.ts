@@ -1,4 +1,4 @@
-import type { Confidence, Fields, FindingSource } from "@/api/extraction";
+import type { Confidence, ConfirmationInput, Fields, FindingSource } from "@/api/extraction";
 
 /** High / Check / Low, as DESIGN.md asks: a word and an icon, never a percentage. */
 export const CONFIDENCE_LABELS: Record<Confidence, string> = {
@@ -92,4 +92,30 @@ export function toAmount(text: string): string | undefined {
       : cleaned.replace(",", ".");
   const value = Number(normalized);
   return Number.isFinite(value) ? value.toFixed(2) : undefined;
+}
+
+/** The details as they were read, to confirm them unchanged (the phone scan's "Save to vault"). */
+export function confirmAsRead(fields: Fields): ConfirmationInput {
+  const text = (value: string | undefined) => (value?.trim() ? value.trim() : undefined);
+  const months = Number.parseInt(fields.warrantyMonths?.value ?? "", 10);
+  return {
+    vendor: text(fields.vendor?.value),
+    date: text(fields.date?.value),
+    total: toAmount(fields.total?.value ?? ""),
+    currency: text(fields.currency?.value)?.toUpperCase(),
+    product: text(fields.product?.value),
+    warrantyMonths: Number.isFinite(months) && months > 0 ? months : undefined,
+    taxId: text(fields.taxId?.value),
+    number: text(fields.number?.value),
+    vat: toAmount(fields.vat?.value ?? ""),
+    serialNumber: text(fields.serialNumber?.value),
+    lines: fields.lines.items
+      .filter((line) => line.name.trim() !== "")
+      .map((line) => ({
+        name: line.name.trim(),
+        quantity: text(line.quantity?.replace(",", ".")),
+        unitPrice: toAmount(line.unitPrice ?? ""),
+        amount: toAmount(line.amount ?? ""),
+      })),
+  };
 }

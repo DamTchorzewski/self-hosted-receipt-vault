@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pendingPhotos, statusLine, systemState, takePendingPhotos } from "./capture";
-
-describe("takePendingPhotos", () => {
-  it("hands the waiting photos over once", () => {
-    const photo = new File(["x"], "receipt.jpg", { type: "image/jpeg" });
-    pendingPhotos.value = [photo];
-    expect(takePendingPhotos()).toEqual([photo]);
-    expect(takePendingPhotos()).toEqual([]);
-  });
-});
+import { statusLine, systemState } from "./capture";
 
 describe("statusLine", () => {
   it("names what is on", () => {

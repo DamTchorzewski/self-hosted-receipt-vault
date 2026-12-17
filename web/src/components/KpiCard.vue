@@ -35,7 +35,7 @@ defineProps<{
         >
           {{ label }}
         </h2>
-        <InfoTip v-if="short" class="max-lg:hidden" :about="label" :text="note" />
+        <span v-if="short" class="max-lg:hidden"><InfoTip :about="label" :text="note" /></span>
       </div>
       <span
         class="grid size-8 shrink-0 place-items-center rounded-control border lg:size-9"
