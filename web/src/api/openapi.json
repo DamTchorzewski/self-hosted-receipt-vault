@@ -3730,9 +3730,12 @@
             "items": {
               "$ref": "#/components/schemas/CapabilityStatus"
             }
+          },
+          "container": {
+            "type": "boolean"
           }
         },
-        "required": ["capabilities", "name", "version"]
+        "required": ["capabilities", "container", "name", "version"]
       },
       "Hit": {
         "type": "object",

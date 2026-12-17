@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import java.lang.management.ManagementFactory;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -29,6 +31,10 @@ import pl.damreboot.ownledger.system.api.SystemInfo;
 @RequestMapping("/api/system")
 @Tag(name = "System", description = "What the instance is and can do")
 class SystemController {
+
+    /** The marker files Docker and Podman put in every container. */
+    private static final boolean CONTAINER =
+            Files.exists(Path.of("/.dockerenv")) || Files.exists(Path.of("/run/.containerenv"));
 
     private final String version;
     private final List<Capability> capabilities;
@@ -62,7 +68,7 @@ class SystemController {
                 .map(Capability::status)
                 .sorted(Comparator.comparing(CapabilityStatus::id))
                 .toList();
-        return new SystemInfo("OwnLedger", version, statuses);
+        return new SystemInfo("OwnLedger", version, statuses, CONTAINER);
     }
 
     @GetMapping("/logs")

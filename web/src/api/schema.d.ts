@@ -1237,6 +1237,7 @@ export interface components {
       name: string;
       version: string;
       capabilities: components["schemas"]["CapabilityStatus"][];
+      container: boolean;
     };
     Hit: {
       /** Format: uuid */
