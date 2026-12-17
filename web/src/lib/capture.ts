@@ -1,18 +1,4 @@
-import { ref } from "vue";
 import { joinNames } from "./channels";
-
-/**
- * Photos taken with the phone's "Scan receipt" button, waiting for the inbox: it takes them, has each one
- * straightened, and uploads it to be read (OCR and the details), as if they had been taken there.
- */
-export const pendingPhotos = ref<File[]>([]);
-
-/** Takes the photos waiting for the inbox, leaving none. */
-export function takePendingPhotos(): File[] {
-  const photos = pendingPhotos.value;
-  pendingPhotos.value = [];
-  return photos;
-}
 
 interface Part {
   id?: string;

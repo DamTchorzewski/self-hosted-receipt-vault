@@ -108,6 +108,13 @@ const entry: RouteRecordRaw[] = [
 ];
 
 export const routes: RouteRecordRaw[] = [
+  {
+    // The phone's full-screen scan, outside the app's frame.
+    path: "/scan",
+    name: "scan",
+    component: () => import("@/pages/scan/ScanPage.vue"),
+    meta: { title: "Scan receipt" },
+  },
   { path: "/", component: AppShell, children: sections },
   { path: "/", component: AuthLayout, children: entry },
   {

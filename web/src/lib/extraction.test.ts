@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatMonths, toAmount } from "./extraction";
+import type { Fields } from "@/api/extraction";
+import { confirmAsRead, formatMonths, toAmount } from "./extraction";
 
 describe("toAmount", () => {
   it("reads amounts as people type them", () => {
@@ -21,5 +22,37 @@ describe("formatMonths", () => {
     expect(formatMonths(12)).toBe("1 year");
     expect(formatMonths("3")).toBe("3 months");
     expect(formatMonths("1")).toBe("1 month");
+  });
+});
+
+describe("confirmAsRead", () => {
+  it("keeps the details as read, in the form the API takes", () => {
+    const finding = (value: string) => ({
+      value,
+      confidence: "HIGH" as const,
+      source: "RULES" as const,
+    });
+    const fields = {
+      vendor: finding(" Harbour Lane "),
+      total: finding("144,00"),
+      currency: finding("gbp"),
+      warrantyMonths: finding("24"),
+      lines: { items: [{ name: "Cordless drill", amount: "129.00" }, { name: " " }] },
+    } as unknown as Fields;
+    expect(confirmAsRead(fields)).toEqual({
+      vendor: "Harbour Lane",
+      date: undefined,
+      total: "144.00",
+      currency: "GBP",
+      product: undefined,
+      warrantyMonths: 24,
+      taxId: undefined,
+      number: undefined,
+      vat: undefined,
+      serialNumber: undefined,
+      lines: [
+        { name: "Cordless drill", quantity: undefined, unitPrice: undefined, amount: "129.00" },
+      ],
+    });
   });
 });
