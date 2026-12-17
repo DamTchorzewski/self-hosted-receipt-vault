@@ -13,5 +13,8 @@ public interface SpaceDirectory {
     /** The currency amounts in the space default to (ISO 4217). */
     Optional<String> currency(SpaceId spaceId);
 
+    /** Whether this account administers the instance (the first account; it may read the server's log). */
+    boolean instanceAdmin(java.util.UUID userId);
+
     record Member(java.util.UUID userId, String email, String displayName, Role role) {}
 }

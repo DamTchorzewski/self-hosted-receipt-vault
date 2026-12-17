@@ -477,6 +477,23 @@ export interface paths {
     patch: operations["rename"];
     trace?: never;
   };
+  "/api/system/logs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The latest lines of this server's log (the administrator of the instance only) */
+    get: operations["getServerLog"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/system/info": {
     parameters: {
       query?: never;
@@ -1190,6 +1207,24 @@ export interface components {
     };
     ProfileChange: {
       displayName: string;
+    };
+    LogLine: {
+      /** Format: int64 */
+      seq: number;
+      /** Format: date-time */
+      at: string;
+      level: string;
+      logger: string;
+      thread: string;
+      message: string;
+      error?: string;
+    };
+    LogView: {
+      lines: components["schemas"]["LogLine"][];
+      /** Format: int32 */
+      kept: number;
+      /** Format: date-time */
+      startedAt: string;
     };
     CapabilityStatus: {
       id: string;
@@ -2435,6 +2470,31 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Me"];
+        };
+      };
+    };
+  };
+  getServerLog: {
+    parameters: {
+      query?: {
+        level?: string;
+        contains?: string;
+        after?: number;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["LogView"];
         };
       };
     };

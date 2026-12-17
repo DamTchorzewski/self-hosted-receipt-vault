@@ -3,7 +3,9 @@
  * The overview: four figures of the current space and what to do next. The value and yearly cost come from the
  * items, the warranty figures from the coverage periods. Until there is data they say so plainly. Below them, as in
  * the concept: the last receipt read beside the cost of the item that costs the most a year, then the items as a
- * table beside what ends next as a countdown, then the latest documents, or how to add the first one.
+ * table beside what ends next as a countdown, then the latest documents, or how to add the first one. On a phone it is
+ * its own screen, as in the phone concept: the four figures as small tiles, the warranty countdown, where reminders
+ * go, and the latest documents; the shell adds the floating "Scan a receipt" button.
  */
 import { CalendarClock, Coins, ScanLine, ShieldCheck, TrendingUp } from "lucide-vue-next";
 import { computed, ref } from "vue";
@@ -20,6 +22,8 @@ import EmptyState from "@/components/EmptyState.vue";
 import KpiCard from "@/components/KpiCard.vue";
 import PageHeader from "@/components/PageHeader.vue";
 import CoverageRow from "@/components/warranties/CoverageRow.vue";
+import CountdownCard from "@/components/warranties/CountdownCard.vue";
+import ReminderNote from "@/components/ReminderNote.vue";
 import { formatIsoDate } from "@/lib/extraction";
 import { ITEM_CATEGORY_LABELS, money as itemMoney } from "@/lib/items";
 import { useCurrentSpace } from "@/lib/space";
@@ -78,8 +82,9 @@ function spent(values: number[], currency: string): string {
   <PageHeader
     title="Overview"
     :lead="space ? `What “${space.name}” owns, what it costs, and what ends soon.` : undefined"
+    phone-quiet
   />
-  <section aria-label="Figures" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  <section aria-label="Figures" class="grid grid-cols-2 gap-3 lg:gap-4 xl:grid-cols-4">
     <KpiCard
       label="Value of your items"
       :value="money.format(value)"
@@ -88,6 +93,9 @@ function spent(values: number[], currency: string): string {
           ? `Today's value of ${owned} ${owned === 1 ? 'item' : 'items'} after depreciation.${besides}`
           : 'Add items to see what they are worth today.'
       "
+      :short="
+        owned ? `${owned} ${owned === 1 ? 'item' : 'items'}, after depreciation` : 'No items yet'
+      "
       :icon="TrendingUp"
     />
     <KpiCard
@@ -95,6 +103,7 @@ function spent(values: number[], currency: string): string {
       :value="String(active)"
       :unit="active === 1 ? 'item' : 'items'"
       note="Warranties, insurance and dates still running."
+      :short="`${expiring} ending within 30 days`"
       :icon="ShieldCheck"
     />
     <KpiCard
@@ -104,6 +113,7 @@ function spent(values: number[], currency: string): string {
       :note="
         expiring > 0 ? 'Check them before the dates pass.' : 'Nothing ends in the next 30 days.'
       "
+      :short="expiring > 0 ? 'Check them before the dates pass' : 'Nothing ends soon'"
       :icon="CalendarClock"
       :highlight="expiring > 0"
     />
@@ -116,16 +126,36 @@ function spent(values: number[], currency: string): string {
           ? `Depreciation, repairs, care and insurance of what you own.${besides}`
           : 'Depreciation, repairs, care and insurance, once you add items.'
       "
+      short="Depreciation, repairs, care"
       :icon="Coins"
     />
   </section>
-  <div v-if="space && (lastRead || topItem)" class="mt-8 grid gap-6 xl:grid-cols-2">
+  <section v-if="next.length" class="mt-7 lg:hidden" aria-labelledby="countdown-title">
+    <div class="mb-3 flex items-baseline justify-between gap-3">
+      <h2 id="countdown-title" class="text-lg font-bold">Warranty countdown</h2>
+      <RouterLink
+        to="/warranties"
+        class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        >All</RouterLink
+      >
+    </div>
+    <ul class="grid gap-2.5">
+      <li v-for="coverage in next" :key="coverage.id">
+        <CountdownCard :coverage="coverage" />
+      </li>
+    </ul>
+  </section>
+  <section v-if="space" class="mt-7 lg:hidden" aria-labelledby="phone-reminders-title">
+    <h2 id="phone-reminders-title" class="mb-2 text-lg font-bold">Notifications</h2>
+    <ReminderNote />
+  </section>
+  <div v-if="space && (lastRead || topItem)" class="mt-8 hidden gap-6 lg:grid xl:grid-cols-2">
     <LatestReading v-if="lastRead" :space-id="space.id" :document="lastRead" />
     <CostSpotlight v-if="topItem" :space-id="space.id" :item="topItem" />
   </div>
   <div
     v-if="owning.length || next.length"
-    class="mt-8 grid gap-6"
+    class="mt-8 hidden gap-6 lg:grid"
     :class="owning.length && next.length ? 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]' : ''"
   >
     <section
@@ -204,7 +234,7 @@ function spent(values: number[], currency: string): string {
       </ul>
     </section>
   </div>
-  <section v-if="latest.length && space" class="mt-10" aria-labelledby="latest-title">
+  <section v-if="latest.length && space" class="mt-8 lg:mt-10" aria-labelledby="latest-title">
     <div class="mb-3 flex items-baseline justify-between gap-3">
       <h2 id="latest-title" class="text-lg font-bold">Added lately</h2>
       <RouterLink
@@ -213,7 +243,7 @@ function spent(values: number[], currency: string): string {
         >All documents</RouterLink
       >
     </div>
-    <ul class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <ul class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       <li v-for="document in latest" :key="document.id" class="flex">
         <DocumentCard class="w-full" :space-id="space.id" :document="document" />
       </li>

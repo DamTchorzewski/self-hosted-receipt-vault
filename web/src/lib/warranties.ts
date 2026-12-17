@@ -75,3 +75,21 @@ export function monthGrid(year: number, month: number): { iso: string; inMonth: 
   } while (day.getMonth() === month);
   return weeks;
 }
+
+/**
+ * The warranty an item's phone page leads with: a running warranty (or statutory one) ending first, else any running
+ * date ending first, else the one that ended last; nothing for an item without dates.
+ */
+export function leadingCoverage<
+  T extends { kind: CoverageKind; state: CoverageState; daysLeft: number },
+>(coverages: T[]): T | undefined {
+  const running = (c: T) => c.state === "ACTIVE" || c.state === "ENDING";
+  const first = (list: T[]) => [...list].sort((a, b) => a.daysLeft - b.daysLeft)[0];
+  return (
+    first(
+      coverages.filter((c) => running(c) && (c.kind === "WARRANTY" || c.kind === "STATUTORY")),
+    ) ??
+    first(coverages.filter(running)) ??
+    [...coverages].sort((a, b) => b.daysLeft - a.daysLeft)[0]
+  );
+}

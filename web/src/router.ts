@@ -66,6 +66,12 @@ const sections: RouteRecordRaw[] = [
     meta: { title: "Search" },
   },
   {
+    path: "system",
+    name: "system",
+    component: () => import("@/pages/system/SystemPage.vue"),
+    meta: { title: "System and logs" },
+  },
+  {
     path: "settings",
     name: "settings",
     component: () => import("@/pages/settings/SettingsPage.vue"),

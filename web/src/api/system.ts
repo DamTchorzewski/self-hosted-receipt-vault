@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/vue-query";
-import { api } from "./client";
+import { api, unwrap, type Schemas } from "./client";
 
 export function useSystemInfo() {
   return useQuery({
@@ -13,4 +13,18 @@ export function useSystemInfo() {
     staleTime: 60_000,
     refetchInterval: 60_000,
   });
+}
+
+export type ServerLog = Schemas["LogView"];
+export type LogLine = ServerLog["lines"][number];
+export type LogLevel = "TRACE" | "DEBUG" | "INFO" | "WARN" | "ERROR";
+
+/** The latest lines of the server's log (administrators only), the newest `limit` at or above `level`. */
+export async function fetchServerLog(query: {
+  level: LogLevel;
+  contains?: string;
+  after?: number;
+  limit?: number;
+}): Promise<ServerLog> {
+  return unwrap(await api.GET("/api/system/logs", { params: { query } }));
 }

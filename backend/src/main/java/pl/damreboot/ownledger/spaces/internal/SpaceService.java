@@ -116,6 +116,12 @@ class SpaceService implements SpaceDirectory {
         return spaces.findById(spaceId.value()).map(Space::currency);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean instanceAdmin(UUID userId) {
+        return users.findById(userId).map(UserAccount::instanceAdmin).orElse(false);
+    }
+
     @Transactional(readOnly = true)
     List<MemberView> memberViews(SpaceId spaceId) {
         var all = memberships.findBySpace(spaceId.value());

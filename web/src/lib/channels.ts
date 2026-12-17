@@ -127,3 +127,58 @@ export function channelUrl(
     }
   }
 }
+
+const SCHEME_NAMES: Record<string, string> = {
+  tgram: "Telegram",
+  telegram: "Telegram",
+  discord: "Discord",
+  mailto: "e-mail",
+  mailtos: "e-mail",
+  ntfy: "ntfy",
+  ntfys: "ntfy",
+  gotify: "Gotify",
+  gotifys: "Gotify",
+  slack: "Slack",
+  matrix: "Matrix",
+  matrixs: "Matrix",
+  signal: "Signal",
+  signals: "Signal",
+  json: "a webhook",
+  jsons: "a webhook",
+  form: "a webhook",
+  forms: "a webhook",
+  xml: "a webhook",
+  xmls: "a webhook",
+};
+
+/** The service a channel's Apprise scheme sends to, for people: `tgram` is Telegram. */
+export function channelName(scheme: string): string {
+  return SCHEME_NAMES[scheme.toLowerCase()] ?? scheme;
+}
+
+/** "Telegram", "Telegram and Discord", "Telegram, Discord and e-mail", each service once. */
+export function joinNames(names: string[]): string {
+  const unique = [...new Set(names)];
+  if (unique.length <= 1) return unique[0] ?? "";
+  return `${unique.slice(0, -1).join(", ")} and ${unique.at(-1)}`;
+}
+
+export type ReminderState = "on" | "off" | "no-channel" | "cannot-send";
+
+/**
+ * Where the signed-in person's reminders go, from their real settings and channels: on (and where to), switched off,
+ * on without a channel, or a server that cannot send at all (no Apprise).
+ */
+export function reminderSummary(
+  settings: { enabled: boolean; sending: boolean; daysBefore: number[] },
+  channels: { scheme: string }[],
+): { state: ReminderState; text: string } {
+  if (!settings.sending)
+    return { state: "cannot-send", text: "This server cannot send reminders yet." };
+  if (!settings.enabled) return { state: "off", text: "Reminders are switched off." };
+  if (!channels.length) return { state: "no-channel", text: "Reminders have nowhere to go yet." };
+  const where = joinNames(channels.map((c) => channelName(c.scheme)));
+  const days = [...settings.daysBefore].sort((a, b) => b - a);
+  const when = days.length ? ` ${joinNames(days.map(String))} days before` : "";
+  return { state: "on", text: `Reminders go to ${where}${when}.` };
+}

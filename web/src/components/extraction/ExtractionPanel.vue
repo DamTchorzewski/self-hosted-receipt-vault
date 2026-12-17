@@ -550,6 +550,7 @@ async function readAgain(): Promise<void> {
       <div v-if="canEdit" class="mt-5 flex flex-wrap gap-3">
         <Button
           v-if="view.status === 'TO_REVIEW'"
+          class="max-lg:hidden"
           :busy="confirm.isPending.value"
           @click="confirmAsRead"
         >
@@ -571,6 +572,21 @@ async function readAgain(): Promise<void> {
         <Button variant="quiet" :busy="again.isPending.value" @click="askingAgain = true">
           <RotateCw class="size-[1.125rem]" aria-hidden="true" />
           Read again
+        </Button>
+      </div>
+      <!-- Phone: confirming stays at hand above the tab bar, as "Save to vault" in the phone concept. -->
+      <div
+        v-if="canEdit && view.status === 'TO_REVIEW'"
+        class="fixed inset-x-0 z-30 border-t border-border bg-bg/95 px-4 py-3 backdrop-blur lg:hidden"
+        style="bottom: calc(env(safe-area-inset-bottom) + 4rem)"
+      >
+        <Button
+          class="w-full justify-center"
+          :busy="confirm.isPending.value"
+          @click="confirmAsRead"
+        >
+          <CircleCheck class="size-[1.125rem]" aria-hidden="true" />
+          Confirm details
         </Button>
       </div>
     </div>

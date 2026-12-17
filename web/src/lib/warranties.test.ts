@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { daysLeftText, monthGrid, plusMonths } from "./warranties";
+import type { CoverageKind, CoverageState } from "@/api/warranties";
+import { daysLeftText, leadingCoverage, monthGrid, plusMonths } from "./warranties";
 
 describe("days left", () => {
   it("say when a warranty ends or an inspection is due", () => {
@@ -31,5 +32,35 @@ describe("monthGrid", () => {
 
   it("gives February 2027, which starts on a Monday, exactly four weeks", () => {
     expect(monthGrid(2027, 1)).toHaveLength(4);
+  });
+});
+
+describe("leadingCoverage", () => {
+  const c = (id: string, kind: CoverageKind, state: CoverageState, daysLeft: number) => ({
+    id,
+    kind,
+    state,
+    daysLeft,
+  });
+
+  it("leads with the running warranty that ends first", () => {
+    expect(
+      leadingCoverage([
+        c("insurance", "INSURANCE", "ENDING", 5),
+        c("long", "WARRANTY", "ACTIVE", 400),
+        c("short", "STATUTORY", "ACTIVE", 200),
+        c("old", "WARRANTY", "EXPIRED", -10),
+      ])?.id,
+    ).toBe("short");
+  });
+
+  it("falls back to any running date, then the one that ended last", () => {
+    expect(
+      leadingCoverage([c("a", "INSURANCE", "ACTIVE", 50), c("b", "SERVICE", "UPCOMING", 90)])?.id,
+    ).toBe("a");
+    expect(
+      leadingCoverage([c("a", "WARRANTY", "EXPIRED", -90), c("b", "WARRANTY", "EXPIRED", -3)])?.id,
+    ).toBe("b");
+    expect(leadingCoverage([])).toBeUndefined();
   });
 });
