@@ -84,9 +84,9 @@ export default {
       title: "OwnLedger on a phone",
       subtitle: "Snap a receipt, straighten it, done",
       phones: [
-        { file: ".scratch/readme-shots/mob-capture.png", label: "Scan a receipt" },
+        { file: ".scratch/readme-shots/mob-capture.png", label: "Scan receipt" },
         { file: ".scratch/readme-shots/mob-overview.png", label: "Overview" },
-        { file: ".scratch/readme-shots/mob-document.png", label: "Confirm what was read" },
+        { file: ".scratch/readme-shots/mob-scan.png", label: "Save to vault" },
         { file: ".scratch/readme-shots/mob-item.png", label: "An item" },
       ],
     },

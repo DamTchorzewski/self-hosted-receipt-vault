@@ -76,15 +76,21 @@ await desk.context.close();
 
 const mob = await signedIn(phone);
 await shoot(mob.page, "mob-overview", "/");
-// The phone's floating "Scan a receipt" button opens the camera; the photo goes to the inbox to be straightened.
-await mob.page.getByTestId("scan-camera-input").setInputFiles("build/demo/photo-receipt.jpg");
+await shoot(mob.page, "mob-document", `/documents/${laptopInvoice.id}`);
+await shoot(mob.page, "mob-item", `/items/${car.id}`);
+// The phone's lime "Scan receipt" button opens the full-screen scan; without a camera in the browser it takes a
+// chosen photo, straightens it full screen, reads it and shows what was read with "Save to vault". Last, as it adds
+// a document.
+await mob.page.goto("/");
+await mob.page.getByTestId("scan-button").click();
+await mob.page.getByTestId("scan-choose-input").setInputFiles("build/demo/photo-receipt.jpg");
 await mob.page
   .getByRole("dialog", { name: "Straighten the photo" })
   .getByText("edges were found")
   .waitFor();
 await shoot(mob.page, "mob-capture");
-await mob.page.keyboard.press("Escape");
-await shoot(mob.page, "mob-document", `/documents/${laptopInvoice.id}`);
-await shoot(mob.page, "mob-item", `/items/${car.id}`);
+await mob.page.getByRole("button", { name: "Use straightened" }).click();
+await mob.page.getByRole("heading", { name: "AI receipt analysis" }).waitFor({ timeout: 120_000 });
+await shoot(mob.page, "mob-scan");
 await mob.context.close();
 await browser.close();
