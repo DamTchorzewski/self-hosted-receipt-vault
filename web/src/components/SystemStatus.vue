@@ -15,7 +15,11 @@ import { systemState } from "@/lib/capture";
 const system = useSystemInfo();
 const me = useMe();
 const capabilities = computed(() => system.data.value?.capabilities ?? []);
-const state = computed(() => systemState(capabilities.value));
+const state = computed(() => {
+  const full = systemState(capabilities.value);
+  const cut = full.text.indexOf(" (");
+  return { ...full, short: cut > 0 ? full.text.slice(0, cut) : full.text };
+});
 const open = ref(false);
 
 const DOT = { ON: "bg-success", OFF: "bg-muted/60", PROBLEM: "bg-warning" } as const;
@@ -34,12 +38,19 @@ const STATE = { ON: "On", OFF: "Off", PROBLEM: "Needs attention" } as const;
         :class="state.tone === 'ok' ? 'bg-success' : 'bg-warning'"
         aria-hidden="true"
       />
-      <span>
+      <!-- Below 1280 px only the state's first word fits ("Active", "Needs attention"); the rest is said to readers -->
+      <span class="hidden xl:block">
         <span class="block font-semibold">System status:</span>
         <span class="block" :class="state.tone === 'ok' ? 'text-success' : 'text-warning'">{{
           state.text
         }}</span>
       </span>
+      <span
+        class="xl:hidden"
+        :class="state.tone === 'ok' ? 'text-success' : 'text-warning'"
+        :title="`System status: ${state.text}`"
+        >{{ state.short }}<span class="sr-only">: system status, {{ state.text }}</span></span
+      >
       <ChevronDown
         class="mt-1 size-3.5 text-muted transition-transform group-aria-expanded:rotate-180"
         aria-hidden="true"
