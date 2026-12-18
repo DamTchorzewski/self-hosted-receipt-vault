@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
 
 /** Every page of the app, by path and its visible heading. */
 export const ROUTES = [
@@ -1041,8 +1041,19 @@ export async function expectNoHorizontalScroll(page: Page): Promise<void> {
 export const onPhone = () => test.info().project.name === "mobile";
 
 /** On a phone, opens the account sheet (space, theme, sign out); on a desktop these are in the header. */
+/** Opens the account: the sheet on a phone, the avatar menu on a desktop. */
 export async function openAccount(page: Page): Promise<void> {
-  if (onPhone()) await page.getByRole("button", { name: /^Account of / }).click();
+  await page
+    .getByRole("button", { name: /^Account of / })
+    .locator("visible=true")
+    .click();
+}
+
+/** An entry of the open account sheet (phone, a button) or avatar menu (desktop, a menu item). */
+export function accountEntry(page: Page, name: string): Locator {
+  return onPhone()
+    ? page.getByRole("button", { name }).locator("visible=true")
+    : page.getByRole("menuitem", { name });
 }
 
 const LEVELS = ["TRACE", "DEBUG", "INFO", "WARN", "ERROR"];

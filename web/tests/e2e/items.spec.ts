@@ -34,15 +34,16 @@ test("an item shows what it cost, what it is worth and its expenses", async ({ p
 
   if (onPhone()) {
     const phone = page.getByTestId("phone-item");
-    const cost = phone.getByRole("region", { name: /Cost of owning/ });
-    await expect(cost).toContainText("Paid in all");
+    const cost = phone.getByRole("region", { name: /Total cost of ownership/ });
+    await expect(cost).toContainText("TCO");
     await expect(cost).toContainText("PLN 6,900");
     await expect(
       phone.getByRole("list", { name: "Connected documents" }).getByRole("link", {
         name: /Cordless drill invoice/,
       }),
     ).toBeVisible();
-    await expect(phone.getByRole("region", { name: "Value over time" })).toBeVisible();
+    await expect(phone.getByRole("region", { name: "Depreciation curve" })).toBeVisible();
+    await expect(page.getByTestId("phone-header")).toHaveCount(0);
     await expect(page.getByText("Battery")).toBeVisible();
     expectNoErrors();
     return;
