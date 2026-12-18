@@ -16,15 +16,15 @@ import { useItems, useItemTotals } from "@/api/items";
 import Sparkline from "@/components/charts/Sparkline.vue";
 import CostSpotlight from "@/components/overview/CostSpotlight.vue";
 import LatestReading from "@/components/overview/LatestReading.vue";
-import { useCoverageSummary } from "@/api/warranties";
+import { useCoverageSummary, useCoverages } from "@/api/warranties";
 import DocumentCard from "@/components/documents/DocumentCard.vue";
 import EmptyState from "@/components/EmptyState.vue";
 import KpiCard from "@/components/KpiCard.vue";
-import CoverageRow from "@/components/warranties/CoverageRow.vue";
 import CountdownCard from "@/components/warranties/CountdownCard.vue";
 import ReminderNote from "@/components/ReminderNote.vue";
 import { formatIsoDate } from "@/lib/extraction";
 import { ITEM_CATEGORY_LABELS, money as itemMoney } from "@/lib/items";
+import { COVERAGE_KIND_LABELS, leadingCoverage } from "@/lib/warranties";
 import { useCurrentSpace } from "@/lib/space";
 
 const me = useMe();
@@ -69,6 +69,30 @@ const owning = computed(() =>
     .sort((a, b) => b.perYear - a.perYear),
 );
 const topItem = computed(() => owning.value[0]);
+/** The warranty or date that matters most for each item, for the table's status column. */
+const coverages = useCoverages(
+  computed(() => space.value?.id),
+  ref({}),
+);
+const leadingByItem = computed(() => {
+  const byItem = new Map<string, NonNullable<typeof coverages.data.value>["coverages"]>();
+  for (const coverage of coverages.data.value?.coverages ?? []) {
+    if (!coverage.item) continue;
+    byItem.set(coverage.item.id, [...(byItem.get(coverage.item.id) ?? []), coverage]);
+  }
+  return new Map([...byItem].map(([id, list]) => [id, leadingCoverage(list)]));
+});
+function status(itemId: string): { text: string; tone: string } {
+  const coverage = leadingByItem.value.get(itemId);
+  if (!coverage) return { text: "–", tone: "text-muted" };
+  const kind = COVERAGE_KIND_LABELS[coverage.kind];
+  if (coverage.state === "EXPIRED") return { text: `${kind} ended`, tone: "text-muted" };
+  if (coverage.state === "UPCOMING") return { text: `${kind} not started`, tone: "text-muted" };
+  return {
+    text: `${kind}, ${coverage.daysLeft} d left`,
+    tone: coverage.state === "ENDING" ? "text-warning" : "text-text",
+  };
+}
 function spent(values: number[], currency: string): string {
   const total = values.reduce((sum, v) => sum + v, 0);
   return total === 0
@@ -152,7 +176,7 @@ function spent(values: number[], currency: string): string {
   <div
     v-if="owning.length || next.length"
     class="mt-8 hidden gap-6 lg:grid"
-    :class="owning.length && next.length ? 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]' : ''"
+    :class="owning.length && next.length ? 'xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]' : ''"
   >
     <section
       v-if="owning.length"
@@ -160,7 +184,7 @@ function spent(values: number[], currency: string): string {
       aria-labelledby="items-title"
     >
       <div class="flex items-baseline justify-between gap-3 border-b border-border px-5 py-4">
-        <h2 id="items-title" class="text-lg font-bold">Your items</h2>
+        <h2 id="items-title" class="text-lg font-bold">Assets</h2>
         <RouterLink
           to="/items"
           class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
@@ -171,11 +195,12 @@ function spent(values: number[], currency: string): string {
         <thead class="text-muted">
           <tr class="border-b border-border">
             <th scope="col" class="px-5 py-2.5 font-medium">Item</th>
-            <th scope="col" class="hidden px-3 py-2.5 font-medium md:table-cell">Bought</th>
-            <th scope="col" class="hidden px-3 py-2.5 font-medium lg:table-cell">Kind</th>
+            <th scope="col" class="hidden px-3 py-2.5 font-medium md:table-cell">Acquired</th>
+            <th scope="col" class="hidden px-3 py-2.5 font-medium lg:table-cell">Category</th>
             <th scope="col" class="px-3 py-2.5 text-right font-medium">Price</th>
+            <th scope="col" class="hidden px-3 py-2.5 font-medium xl:table-cell">Warranty</th>
             <th scope="col" class="hidden px-3 py-2.5 text-right font-medium sm:table-cell">
-              A year
+              Yearly cost
             </th>
             <th scope="col" class="hidden px-5 py-2.5 font-medium xl:table-cell">
               <span class="sr-only">Last 12 months</span>
@@ -200,8 +225,14 @@ function spent(values: number[], currency: string): string {
             <td class="px-3 py-3 text-right whitespace-nowrap tabular-nums">
               {{ itemMoney(item.price, item.currency) }}
             </td>
+            <td
+              class="hidden px-3 py-3 whitespace-nowrap xl:table-cell"
+              :class="status(item.id).tone"
+            >
+              {{ status(item.id).text }}
+            </td>
             <td class="hidden px-3 py-3 text-right whitespace-nowrap tabular-nums sm:table-cell">
-              {{ itemMoney(item.perYear, item.currency, true) }}
+              {{ itemMoney(item.perYear, item.currency, true) }}/yr
             </td>
             <td class="hidden w-28 px-5 py-3 xl:table-cell">
               <Sparkline :values="item.lastYear" :label="spent(item.lastYear, item.currency)" />
@@ -210,22 +241,22 @@ function spent(values: number[], currency: string): string {
         </tbody>
       </table>
     </section>
-    <section v-if="next.length" class="min-w-0" aria-labelledby="next-title">
-      <div class="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="next-title" class="text-lg font-bold">Ending next</h2>
+    <section
+      v-if="next.length"
+      class="min-w-0 rounded-panel border border-border bg-surface p-5"
+      aria-labelledby="next-title"
+    >
+      <div class="mb-4 flex items-baseline justify-between gap-3">
+        <h2 id="next-title" class="text-lg font-bold">Warranty countdown</h2>
         <RouterLink
           to="/warranties"
           class="text-sm font-semibold text-primary underline-offset-4 hover:underline"
           >All warranties</RouterLink
         >
       </div>
-      <ul class="grid gap-3">
-        <li
-          v-for="coverage in next"
-          :key="coverage.id"
-          class="rounded-panel border border-border bg-surface p-4"
-        >
-          <CoverageRow :coverage="coverage" show-item />
+      <ul class="grid gap-2.5">
+        <li v-for="coverage in next" :key="coverage.id">
+          <CountdownCard :coverage="coverage" />
         </li>
       </ul>
     </section>
