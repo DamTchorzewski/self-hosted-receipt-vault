@@ -198,22 +198,32 @@ test("a camera photo can be sent as taken", async ({ page }) => {
   expect((await upload).postDataBuffer()?.toString("latin1")).toContain('filename="IMG_2042.png"');
 });
 
-test("on a phone, the scan button takes a photo that the inbox straightens and uploads", async ({
+test("on a phone, the scan button opens the full-screen scan, which straightens and uploads", async ({
   page,
 }) => {
   test.skip(!onPhone(), "The floating scan button is the phone's.");
   await mockApi(page);
   await page.goto("/");
   const photo = await receiptPhoto(page);
+  await page.getByTestId("scan-button").click();
+  await expect(page).toHaveURL(/\/scan$/);
+  await expect(page.getByTestId("phone-header")).toHaveCount(0);
   await page
-    .getByTestId("scan-camera-input")
-    .setInputFiles({ name: "IMG_2043.png", mimeType: "image/png", buffer: photo });
-  await expect(page).toHaveURL(/\/inbox$/);
+    .getByTestId("scan-choose-input")
+    .setInputFiles({ name: "IMG_2043-copy.png", mimeType: "image/png", buffer: photo });
   const review = page.getByRole("dialog", { name: "Straighten the photo" });
   await expect(review.getByText("The receipt's edges were found.")).toBeVisible();
   const upload = page.waitForRequest(
     (request) => request.method() === "POST" && request.url().endsWith("/documents"),
   );
   await review.getByRole("button", { name: "Send as taken" }).click();
-  expect((await upload).postDataBuffer()?.toString("latin1")).toContain('filename="IMG_2043.png"');
+  expect((await upload).postDataBuffer()?.toString("latin1")).toContain(
+    'filename="IMG_2043-copy.png"',
+  );
+  // The mock has this photo already: the sheet shows the details kept with it.
+  const sheet = page.getByRole("region", { name: "AI receipt analysis" });
+  await expect(sheet).toContainText("already in the vault");
+  await expect(sheet).toContainText("extracted");
+  await sheet.getByRole("button", { name: "Save to vault" }).click();
+  await expect(page).toHaveURL(/\/documents\/[\w-]+$/);
 });

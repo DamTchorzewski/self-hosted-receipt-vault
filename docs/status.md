@@ -134,10 +134,23 @@ What works, what is next and what waits for the owner, as of **2026-12-17**. The
 - Proven by `SecurityIT`, `SignInLimiterTest`, `SecurityHeadersTest`, `KindsTest`, `DocumentsIT`, the stack
   test with backup and restore, and all e2e tests running under the production policy.
 
+## Works (concept pass 3)
+
+- Desktop and phone matched closely to both concepts ([concept-review.md](concept-review.md), third pass):
+  header with the build tag, centred search, one system status and the avatar menu; a sidebar with counts;
+  compact figures; the receipt analysis panel with the warranty progress; the TCO and depreciation matrix; the
+  Assets table and the warranty countdown.
+- The phone scan at `/scan`: live back camera with lime marks and a scan line, the torch where the device has
+  one, full-screen straightening, reading under a "Scanning receipt…" pill and a "Save to vault" sheet.
+- The phone item page with its own top bar (share), a segmented cost bar and a compact depreciation curve.
+- `GET /api/system/info` says whether the server runs in a container (`container`).
+- Proven by unit tests of the camera, the warranty progress, the system status, the short amounts and confirming
+  as read, and the e2e tests of the header, the scan page and the phone screens.
+
 ## Works (concept pass 2)
 
 - A phone layout of its own after the phone concept ([frontend.md](frontend.md)): compact header, account
-  sheet, tab bar, a floating "Scan a receipt" button straight to the camera and the OCR flow, phone screens
+  sheet, tab bar, a floating "Scan receipt" button straight to the camera and the OCR flow, phone screens
   for the overview, the item and the document. The differences checked are in
   [concept-review.md](concept-review.md).
 - Connected documents as chips (the receipt and the documents of an item's expenses and warranties) on the

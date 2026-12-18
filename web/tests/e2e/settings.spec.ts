@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mockApi, openAccount, trackErrors } from "./helpers";
+import { mockApi, onPhone, openAccount, trackErrors } from "./helpers";
 
 test("an owner sees the members and creates an invitation link", async ({ page }) => {
   const expectNoErrors = trackErrors(page);
@@ -25,10 +25,14 @@ test("the space switch is remembered", async ({ page }) => {
   await mockApi(page);
   await page.goto("/settings");
   await openAccount(page);
-  const switcher = page
-    .getByRole("combobox", { name: "Space", exact: true })
-    .locator("visible=true");
-  await switcher.selectOption({ label: "Workshop" });
+  if (onPhone()) {
+    await page
+      .getByRole("combobox", { name: "Space", exact: true })
+      .locator("visible=true")
+      .selectOption({ label: "Workshop" });
+  } else {
+    await page.getByRole("menuitemradio", { name: "Workshop" }).click();
+  }
   await expect(page.getByText("You are its viewer.")).toBeVisible();
   await page.reload();
   await expect(page.getByText("You are its viewer.")).toBeVisible();

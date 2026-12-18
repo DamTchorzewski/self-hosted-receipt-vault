@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { expectNoHorizontalScroll, mockApi, openAccount, trackErrors } from "./helpers";
+import {
+  accountEntry,
+  expectNoHorizontalScroll,
+  mockApi,
+  openAccount,
+  trackErrors,
+} from "./helpers";
 
 test("a signed-out visitor is sent to sign in and comes back afterwards", async ({ page }) => {
   const expectNoErrors = trackErrors(page);
@@ -24,7 +30,7 @@ test("signing out returns to the sign-in page", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
   await openAccount(page);
-  await page.getByRole("button", { name: "Sign out" }).locator("visible=true").click();
+  await accountEntry(page, "Sign out").click();
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
 });
 

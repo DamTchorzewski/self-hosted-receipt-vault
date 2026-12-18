@@ -105,7 +105,7 @@ const notFound = computed(
 const confirming = ref(false);
 /** Shares the page with the phone's share sheet; where there is none, copies its link. */
 const shared = ref(false);
-async function share(): Promise<void> {
+async function sharePage(): Promise<void> {
   const url = window.location.href;
   if (navigator.share) {
     await navigator.share({ title: data.value?.name, url }).catch(() => {});
@@ -257,7 +257,7 @@ async function destroy(): Promise<void> {
           type="button"
           class="grid size-11 place-items-center rounded-full text-muted hover:bg-raised hover:text-text"
           :aria-label="shared ? 'Link copied' : 'Share'"
-          @click="share"
+          @click="sharePage"
         >
           <Check v-if="shared" class="size-5 text-success" aria-hidden="true" />
           <Share v-else class="size-5" aria-hidden="true" />

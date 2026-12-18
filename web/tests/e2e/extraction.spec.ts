@@ -80,7 +80,7 @@ test("the inbox lists what waits for review", async ({ page }) => {
 });
 
 test("the header shows whether OCR and the local AI work", async ({ page }, info) => {
-  test.skip(info.project.name === "mobile", "the status chips are shown on wide screens");
+  test.skip(info.project.name === "mobile", "the system status is in the desktop header");
   const api = await mockApi(page);
   api.capabilities[0] = {
     id: "ai",
@@ -89,10 +89,13 @@ test("the header shows whether OCR and the local AI work", async ({ page }, info
     detail: "Ollama answers, but the model qwen3-vl:4b is not pulled.",
   };
   await page.goto("/");
-  const status = page.getByRole("list", { name: "System status" });
-  await expect(status.getByRole("button")).toHaveText(["Local AI", "OCR"]);
-  await status.getByRole("button", { name: /^Local AI: needs attention/ }).hover();
-  await expect(page.getByRole("tooltip")).toContainText("is not pulled");
+  const status = page.getByTestId("system-status");
+  await expect(status).toContainText("Needs attention (Local AI)");
+  await status.click();
+  await expect(
+    page.getByText("Ollama answers, but the model qwen3-vl:4b is not pulled."),
+  ).toBeVisible();
+  await expect(page.getByText("Photos and scans are read in Polish and English.")).toBeVisible();
 });
 
 test("a viewer reads the details but does not confirm them", async ({ page }) => {

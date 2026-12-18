@@ -32,15 +32,23 @@ axe runs on every page in both themes (`a11y.spec.ts`).
   draws around a detected receipt. It surrounds the sign-in card, empty states and, from M3, the receipt under
   review. KPI cards carry a faint 24 px grid (`.grid-texture`).
 - **Shape**: radius 8 px for controls and 14 px for panels, 1 px borders, no shadows.
-- **Layout**: a header with the wordmark, version, the command palette (`⌘K` / `Ctrl K`), the system status and
-  the one primary action ("Scan a receipt"); a navigation panel on the left.
+- **Layout**, after the desktop concept: a header with the wordmark and the build tag
+  ("[Self-Hosted v1.0.0 • Docker]", Docker only when true), a wide centred search that opens the command palette
+  (`⌘K` / `Ctrl K`), one system status ("Active (Local AI online)", the parts in a popover), the one primary
+  action ("Scan receipt") and the avatar menu (space, settings, theme, sign out); a sidebar card of sections with
+  counts. The overview has no visible title: compact figures with an "i" for the long note, the receipt analysis
+  panel, the TCO and depreciation matrix, the Assets table and the warranty countdown.
+- **The scanner's lime** (`--color-scan`, `--color-scan-mark`) marks only scanning: the phone's scan button, the
+  scan page's corner marks and scan line, and the receipt preview on the overview.
 - **Phone layout** (below 1024 px) is its own, after the phone concept, not the desktop squeezed: a compact
   header (name, version, one status line, search, the avatar that opens the account sheet with the space,
   inbox, search, system, settings, theme and sign out), the tab bar Overview / Items / Documents / Warranties,
-  and a floating "Scan a receipt" button that opens the camera (`capture="environment"`); the photo goes to
-  the inbox, is straightened and read like any upload. The overview shows the figures as 2 × 2 tiles, the
-  warranty countdown and where reminders go; an item opens with its warranty progress, a split cost bar, the
-  value curve, its connected documents and reminders; a document keeps "Confirm details" above the tab bar.
+  and a floating lime "Scan receipt" button that opens `/scan`: the back camera full screen (`getUserMedia`,
+  the torch where the device has one, the system camera as the fallback), the photo straightened full screen,
+  read under a "Scanning receipt…" pill, then a sheet with what was read and "Save to vault". The overview shows
+  the figures as 2 × 2 tiles, the warranty countdown and where reminders go; an item opens without the app
+  header (back, name, share, actions) with its warranty progress, a segmented cost bar, the depreciation curve,
+  its connected documents and reminders; a document keeps "Confirm details" above the tab bar.
 - **Copy**: sentence case, plain verbs, no all-caps labels; demo data uses fictional shops and products.
 - **Motion**: 150–220 ms, only in answer to an action; `prefers-reduced-motion` turns it off.
 - **Libraries** of DESIGN.md join with the first screen that needs them, so no unused code ships: vue-echarts
