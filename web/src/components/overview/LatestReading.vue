@@ -120,7 +120,7 @@ const daysLeft = computed(() => {
       <dl v-if="fields" class="grid content-start gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
         <div class="field">
           <dt>Shop</dt>
-          <dd class="compact line-clamp-2 leading-snug break-words" :title="text(fields.vendor)">
+          <dd class="compact line-clamp-3 leading-snug break-words" :title="text(fields.vendor)">
             {{ text(fields.vendor) }}
           </dd>
         </div>
