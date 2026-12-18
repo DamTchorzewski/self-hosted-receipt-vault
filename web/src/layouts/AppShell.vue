@@ -87,7 +87,7 @@ async function leave() {
     <header
       class="sticky top-0 z-40 hidden h-18 items-center gap-4 border-b border-border bg-bg/90 px-6 backdrop-blur lg:flex"
     >
-      <div class="flex min-w-0 flex-1 basis-0 items-center gap-3">
+      <div class="flex min-w-max flex-1 basis-0 items-center gap-3">
         <RouterLink to="/" class="shrink-0 rounded-control"><Wordmark /></RouterLink>
         <span
           v-if="system.data.value"
@@ -100,12 +100,14 @@ async function leave() {
 
       <button
         type="button"
-        class="flex h-11 w-full max-w-xl min-w-0 items-center gap-3 rounded-control border border-border bg-surface px-3.5 text-[0.9375rem] text-muted transition-colors hover:border-border-strong"
+        class="flex h-11 w-full max-w-xl min-w-0 shrink items-center gap-3 rounded-control border border-border bg-surface px-3.5 text-[0.9375rem] text-muted transition-colors hover:border-border-strong"
         @click="palette = true"
       >
         <Search class="size-[1.125rem] shrink-0" aria-hidden="true" />
-        <span class="truncate"
-          >Search items, receipts, warranties… ({{ mac ? "⌘" : "Ctrl" }} K)</span
+        <span class="min-w-0 truncate"
+          >Search items, receipts, warranties…<span class="hidden min-[1400px]:inline">
+            ({{ mac ? "⌘" : "Ctrl" }} K)</span
+          ></span
         >
         <kbd
           aria-hidden="true"
@@ -114,7 +116,8 @@ async function leave() {
         >
       </button>
 
-      <div class="flex min-w-0 flex-1 basis-0 items-center justify-end gap-3 whitespace-nowrap">
+      <!-- min-w-max on both sides: neither shrinks below its content, only the search gives way -->
+      <div class="flex min-w-max flex-1 basis-0 items-center justify-end gap-3 whitespace-nowrap">
         <SystemStatus />
         <RouterLink
           to="/inbox"
