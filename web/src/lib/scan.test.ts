@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bounds, markedLines, type ScanLine } from "./scan";
+import { bounds, markedLines, previewCrop, type ScanLine } from "./scan";
 
 const line = (text: string, y = 0): ScanLine => ({ text, x: 10, y, w: 100, h: 10 });
 
@@ -43,5 +43,20 @@ describe("bounds", () => {
   it("surrounds every line with a margin, inside the image", () => {
     expect(bounds([line("a", 5), line("b", 50)], 200, 400)).toEqual({ x: 5, y: 0, w: 110, h: 65 });
     expect(bounds([], 10, 10)).toBeNull();
+  });
+});
+
+describe("previewCrop", () => {
+  it("heightens a wide block of text to the preview's shape, around its middle", () => {
+    const crop = previewCrop({ x: 100, y: 500, w: 400, h: 200 }, 1000, 1400, 0.8);
+    expect(crop.w / crop.h).toBeCloseTo(0.8, 5);
+    expect(crop.y + crop.h / 2).toBeCloseTo(600, 5);
+  });
+
+  it("stays inside the image", () => {
+    const crop = previewCrop({ x: 0, y: 0, w: 900, h: 100 }, 1000, 600, 0.8);
+    expect(crop.y).toBeGreaterThanOrEqual(0);
+    expect(crop.h).toBeLessThanOrEqual(600);
+    expect(crop.x + crop.w).toBeLessThanOrEqual(1000);
   });
 });

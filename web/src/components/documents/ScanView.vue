@@ -5,7 +5,7 @@
  */
 import { computed } from "vue";
 import { thumbnailUrl, type DocumentDetail } from "@/api/documents";
-import { DETAIL_LABELS, bounds, markedLines, type ReadDetails } from "@/lib/scan";
+import { DETAIL_LABELS, bounds, markedLines, previewCrop, type ReadDetails } from "@/lib/scan";
 
 const props = defineProps<{
   spaceId: string;
@@ -14,7 +14,7 @@ const props = defineProps<{
   /** Where the scan links to: the original. */
   href: string;
   /**
-   * A small preview: no list of lines under it, the scan cut to the read text with a margin, and the marks in the
+   * A small preview: no list of lines under it, the scan cut to the read text in a portrait shape, and the marks in the
    * scanner's lime.
    */
   bare?: boolean;
@@ -36,18 +36,12 @@ const corner = computed(() => {
   );
 });
 /** The part of the scan shown: all of it, or in a preview the read text with a margin around it. */
+/** A preview's shape, width to height: a portrait receipt. */
+const PREVIEW_ASPECT = 4 / 5;
 const view = computed(() => {
   const all = layout.value ? { x: 0, y: 0, w: layout.value.width, h: layout.value.height } : null;
   if (!props.bare || !frame.value || !all) return all;
-  const pad = Math.max(frame.value.w, frame.value.h) * 0.08;
-  const x = Math.max(0, frame.value.x - pad);
-  const y = Math.max(0, frame.value.y - pad);
-  return {
-    x,
-    y,
-    w: Math.min(all.w, frame.value.x + frame.value.w + pad) - x,
-    h: Math.min(all.h, frame.value.y + frame.value.h + pad) - y,
-  };
+  return previewCrop(frame.value, all.w, all.h, PREVIEW_ASPECT);
 });
 /** Where the image sits in the shown part, in percent, so a cut preview shows the same part as the marks. */
 const picture = computed(() => {
