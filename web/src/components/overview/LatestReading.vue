@@ -14,6 +14,7 @@ import DocumentThumb from "@/components/documents/DocumentThumb.vue";
 import ScanView from "@/components/documents/ScanView.vue";
 import ConfidenceBadge from "@/components/extraction/ConfidenceBadge.vue";
 import { formatIsoDate } from "@/lib/extraction";
+import { money } from "@/lib/items";
 import type { ReadDetails } from "@/lib/scan";
 import { isoDay, warrantyProgress } from "@/lib/warranties";
 
@@ -52,6 +53,8 @@ function text(finding: Finding | undefined): string {
 const total = computed(() => {
   const f = fields.value;
   if (!f?.total?.value) return "–";
+  const amount = Number(f.total.value);
+  if (f.currency?.value && Number.isFinite(amount)) return money(amount, f.currency.value);
   return f.currency?.value ? `${f.total.value} ${f.currency.value}` : f.total.value;
 });
 const months = computed(() => {
@@ -93,9 +96,9 @@ const daysLeft = computed(() => {
         >Open the document</RouterLink
       >
     </div>
-    <div class="grid flex-1 gap-4 p-5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
+    <div class="grid flex-1 gap-4 p-5 sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
       <div
-        class="preview relative grid aspect-[4/5] place-items-center self-start overflow-hidden rounded-control border border-border px-4 py-6"
+        class="preview relative grid place-items-center self-start overflow-hidden rounded-control border border-border p-4"
       >
         <span class="corner tl" aria-hidden="true"></span>
         <span class="corner tr" aria-hidden="true"></span>
@@ -117,17 +120,19 @@ const daysLeft = computed(() => {
       <dl v-if="fields" class="grid content-start gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
         <div class="field">
           <dt>Shop</dt>
-          <dd class="truncate" :title="text(fields.vendor)">{{ text(fields.vendor) }}</dd>
+          <dd class="compact line-clamp-2 leading-snug break-words" :title="text(fields.vendor)">
+            {{ text(fields.vendor) }}
+          </dd>
         </div>
         <div class="field">
           <dt>Date</dt>
-          <dd class="whitespace-nowrap">
+          <dd class="compact whitespace-nowrap">
             {{ fields.date?.value ? formatIsoDate(fields.date.value) : "–" }}
           </dd>
         </div>
         <div class="field">
           <dt>Total</dt>
-          <dd class="truncate tabular-nums" :title="total">{{ total }}</dd>
+          <dd class="compact whitespace-nowrap tabular-nums">{{ total }}</dd>
         </div>
         <div class="field sm:col-span-3">
           <dt>Product</dt>
@@ -199,6 +204,9 @@ const daysLeft = computed(() => {
 .field dd {
   font-size: 0.9375rem;
   font-weight: 600;
+}
+.field dd.compact {
+  font-size: 0.875rem;
 }
 /* The scanner's view: a fine grid with a crosshair through the middle, lime brackets in the corners. */
 .preview {

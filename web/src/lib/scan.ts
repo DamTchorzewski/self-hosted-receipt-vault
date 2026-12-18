@@ -135,3 +135,25 @@ export function bounds(
   const bottom = Math.min(height, Math.max(...lines.map((l) => l.y + l.h)) + margin);
   return { x: left, y: top, w: right - left, h: bottom - top };
 }
+
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * The part of a scan a small preview shows: the read text with a margin, widened or heightened around its middle to
+ * the preview's shape (width / height) so the receipt fills it, kept inside the image.
+ */
+export function previewCrop(text: Box, width: number, height: number, aspect: number): Box {
+  const pad = Math.max(text.w, text.h) * 0.08;
+  let w = Math.min(width, text.w + 2 * pad);
+  let h = Math.min(height, text.h + 2 * pad);
+  if (w / h > aspect) h = Math.min(height, w / aspect);
+  else w = Math.min(width, h * aspect);
+  const centre = (start: number, size: number, part: number, whole: number) =>
+    Math.min(Math.max(0, start + size / 2 - part / 2), whole - part);
+  return { x: centre(text.x, text.w, w, width), y: centre(text.y, text.h, h, height), w, h };
+}
