@@ -95,7 +95,7 @@ const daysLeft = computed(() => {
     </div>
     <div class="grid flex-1 gap-4 p-5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
       <div
-        class="preview relative grid place-items-center overflow-hidden rounded-control border border-border px-5 py-7"
+        class="preview relative grid aspect-[4/5] place-items-center self-start overflow-hidden rounded-control border border-border px-4 py-6"
       >
         <span class="corner tl" aria-hidden="true"></span>
         <span class="corner tr" aria-hidden="true"></span>

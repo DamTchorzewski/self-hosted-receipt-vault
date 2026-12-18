@@ -176,11 +176,11 @@ function spent(values: number[], currency: string): string {
   <div
     v-if="owning.length || next.length"
     class="mt-8 hidden gap-6 lg:grid"
-    :class="owning.length && next.length ? 'xl:grid-cols-[minmax(0,1.85fr)_minmax(0,1fr)]' : ''"
+    :class="owning.length && next.length ? 'xl:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)]' : ''"
   >
     <section
       v-if="owning.length"
-      class="min-w-0 rounded-panel border border-border bg-surface"
+      class="min-w-0 overflow-x-auto rounded-panel border border-border bg-surface"
       aria-labelledby="items-title"
     >
       <div class="flex items-baseline justify-between gap-3 border-b border-border px-5 py-4">
@@ -191,12 +191,14 @@ function spent(values: number[], currency: string): string {
           >All items</RouterLink
         >
       </div>
-      <table class="w-full text-left text-sm">
+      <table
+        class="w-full text-left text-[0.8125rem] [&_td]:px-2.5 [&_th]:px-2.5 [&_tr>*:first-child]:pl-5"
+      >
         <thead class="text-muted">
           <tr class="border-b border-border">
             <th scope="col" class="px-5 py-2.5 font-medium">Item</th>
             <th scope="col" class="hidden px-3 py-2.5 font-medium md:table-cell">Acquired</th>
-            <th scope="col" class="hidden px-3 py-2.5 font-medium lg:table-cell">Category</th>
+            <th scope="col" class="hidden px-3 py-2.5 font-medium xl:table-cell">Category</th>
             <th scope="col" class="px-3 py-2.5 text-right font-medium">Price</th>
             <th scope="col" class="hidden px-3 py-2.5 font-medium xl:table-cell">Warranty</th>
             <th scope="col" class="hidden px-3 py-2.5 text-right font-medium sm:table-cell">
@@ -209,7 +211,7 @@ function spent(values: number[], currency: string): string {
         </thead>
         <tbody class="divide-y divide-border">
           <tr v-for="item in owning.slice(0, 6)" :key="item.id">
-            <th scope="row" class="w-[34%] min-w-[8rem] px-5 py-3 font-semibold">
+            <th scope="row" class="min-w-[7rem] px-5 py-3 font-semibold">
               <RouterLink
                 :to="`/items/${item.id}`"
                 class="line-clamp-2 underline-offset-4 hover:underline"
@@ -219,7 +221,7 @@ function spent(values: number[], currency: string): string {
             <td class="hidden px-3 py-3 whitespace-nowrap md:table-cell">
               {{ formatIsoDate(item.purchasedOn) }}
             </td>
-            <td class="hidden px-3 py-3 lg:table-cell">
+            <td class="hidden px-3 py-3 xl:table-cell">
               {{ ITEM_CATEGORY_LABELS[item.category] }}
             </td>
             <td class="px-3 py-3 text-right whitespace-nowrap tabular-nums">
@@ -234,7 +236,7 @@ function spent(values: number[], currency: string): string {
             <td class="hidden px-3 py-3 text-right whitespace-nowrap tabular-nums sm:table-cell">
               {{ itemMoney(item.perYear, item.currency, true) }}/yr
             </td>
-            <td class="hidden w-28 px-5 py-3 xl:table-cell">
+            <td class="hidden w-20 px-4 py-3 xl:table-cell">
               <Sparkline :values="item.lastYear" :label="spent(item.lastYear, item.currency)" />
             </td>
           </tr>
